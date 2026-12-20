@@ -597,13 +597,18 @@ never attempted:
    throwaway clone; for the full gate, the printed command is the pre-promotion dispatch, which is not run per
    batch (#1131). Then run the `/review-merged-xyz` (step 7) cross-PR review over the recorded inputs and record
    the batch's one verdict as follows:
-   - **Terminal deferral (GH-1325)**, when no covering hosted `clean` is planned and the review found nothing to
+   - **Terminal deferral (GH-1325)**, only for a deferred full gate: the batch's Sweep inputs print
+     **Full sweep deferred to the promotion dispatch** (promotion policy), and no covering hosted `clean` is
+     planned and the review found nothing to
      fix: write only the focused checks you ran, plus the review's result in plain words, to the file with **no
      `verdict:` first line** (the composer refuses that header), and record it with
      `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id> --defer-to-promotion`.
-   - **Otherwise** (the review has findings, or you hold a clean full-suite result): write the
-     `/review-merged-xyz` compact file, which starts with `verdict: clean|findings|deferred`, and record it with
-     `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>` (no `--defer-to-promotion`).
+     The composer refuses every other batch (a Small gate is not deferred), so never use it there.
+   - **Otherwise** (the review has findings, you hold a clean full-suite result, or a Small gate's sweep passed
+     and the review found nothing to fix): write the `/review-merged-xyz` compact file, which
+     starts with `verdict: clean|findings|deferred` (for a passed Small sweep, `verdict: clean` naming the sweep
+     that ran), and record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`
+     (no `--defer-to-promotion`).
    - A batch that will receive a covering hosted `clean` stays pending: record nothing now, and take that verdict
      later with the second form.
 

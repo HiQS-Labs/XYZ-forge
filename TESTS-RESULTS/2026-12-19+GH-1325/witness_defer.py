@@ -181,6 +181,18 @@ record("D22", "SKILL.md Step 6 documents the --defer-to-promotion evidence file 
        at >= 0 and "**no\n     `verdict:` first line**" in step6 and "--record-sweep <file> --batch <id> --defer-to-promotion" in step6
        and "starts with `verdict: clean|findings|deferred`" in step6 and "(no `--defer-to-promotion`)" in step6,
        next((ln.strip() for ln in step6.splitlines() if "--defer-to-promotion" in ln), "(no line)")[:200])
+# CodeRabbit round 2: terminal deferral is only for a batch whose Sweep inputs print the deferred full gate; a passed
+# Small sweep is a `verdict: clean` file for plain --record-sweep (the composer refuses a Small-gate batch, D05)
+at = skill.find("**Terminal deferral (GH-1325)**")
+bullet = skill[at:skill.find("- **Otherwise**", at)] if at >= 0 else ""
+other = skill[skill.find("- **Otherwise**", at):skill.find("(no `--defer-to-promotion`)", at)] if at >= 0 else ""
+record("D23", "SKILL.md Step 6 offers --defer-to-promotion only for a batch whose Sweep inputs print 'Full sweep deferred to the promotion dispatch' (a deferred full gate), never a Small gate, and routes a passed Small sweep to a `verdict: clean` file with plain --record-sweep",
+       "read skills/2-daily/merge-cleanup/SKILL.md, Step 6 terminal-deferral and otherwise bullets", 0,
+       at >= 0 and "Full sweep deferred to the promotion dispatch" in bullet
+       and bullet.index("Full sweep deferred to the promotion dispatch") < bullet.index("--defer-to-promotion")
+       and "Small gate" in bullet and "never use it there" in bullet
+       and "Small gate" in other and "`verdict: clean`" in other and "--batch <id>`" in other,
+       next((ln.strip() for ln in bullet.splitlines() if "Full sweep" in ln), "(no line)")[:200])
 
 print(f"\nSUMMARY: {sum(results)}/{len(results)} witnesses passed")
 sys.exit(0 if all(results) else 1)

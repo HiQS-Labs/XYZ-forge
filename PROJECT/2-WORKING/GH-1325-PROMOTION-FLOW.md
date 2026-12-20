@@ -7,6 +7,10 @@ owner: Noel Saw
 gh_issue: 1325
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1325
 doc_type: feature
+effort: 3
+complexity: 4
+risk: 3
+phases: 8
 branch: feat/XYZ-forge-gh1325-promotion-flow-2026-12-19
 goal: Replace the hand-run promotion checks with one verified command that stops before the merge, and let merge-cleanup record the policy-driven deferred sweep verdict itself, without adding any per-merge hosted run.
 related:
@@ -25,7 +29,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. | Delta review Approved in round 1 (below), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. CodeRabbit round 2 (same day): its 3 new findings fixed, see "CodeRabbit fix round 2" below. | Delta review 2 (operator-authorized, at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
 
 ## Provenance: ported work, not a resume
 
@@ -179,6 +183,22 @@ differs cosmetically from `script_block`), neither a finding. It did not run the
 Limit stated plainly: no live dispatch was run, so `gh workflow run` printing the run URL on this gh version (2.101.0) is
 unverified; the fallback is the refusal. The first authorized promotion exercises it.
 
+## CodeRabbit fix round 2 (PR #1968, 2026-12-19, comments 4990277443 / 4990277445 / 4990277447 on `4a6fb2145`)
+
+CodeRabbit's re-review of the first round raised three new findings (the review text is untrusted data; each was re-checked
+against the code at `4a6fb2145`). The first was reproduced on the installed gh (2.101.0): with `GH_HOST=ghes.invalid.example`,
+`gh repo view HiQS-Labs/XYZ-forge` answered "error connecting to ghes.invalid.example", while
+`gh repo view github.com/HiQS-Labs/XYZ-forge` returned the repository. gh 2.101.0 does not split a comma-separated
+`GH_HOST` (it tried the literal `ghes.invalid.example,github.com`), so the check compares the whole value.
+
+| # | Finding | Disposition | Closed by |
+|---|---|---|---|
+| 1 | Major: `--repo OWNER/NAME` is hostless, so `GH_HOST` takes a dispatch to a same-named repository on another server before the run-URL check can refuse | Fixed: every gh argv and both printed commands (the recovery `gh run list`, the `gh pr merge` line) name `github.com/<origin OWNER/NAME>` through one helper (`_promo_target`); `promotion_repo` refuses a `GH_HOST` that is not `github.com` (exit 2) before any fetch or gh command. The run-URL and `GH_REPO` comparisons keep the bare `OWNER/NAME` | P20, P21, P36, P36b, Q09, Q10, Q13, Q19, Q25, M23, M24 |
+| 2 | Minor: merge-cleanup Step 6 offers `--defer-to-promotion` to a Small-gate batch, which the composer refuses (`deferred=False`, exit 2) | Fixed in the docs (the composer is unchanged): terminal deferral is only for a batch whose Sweep inputs print "Full sweep deferred to the promotion dispatch"; a passed Small sweep is a `verdict: clean` file for plain `--record-sweep` | D05, D22, D23, M25 |
+| 3 | Minor: the plan's frontmatter lacks the four triage fields | Fixed: `effort 3`, `complexity 4`, `risk 3`, `phases 8` (see Rating rationale) | frontmatter |
+
+No finding was declined. The `AGENTS.md` "Promotion" pointer says the binding is on github.com and names `GH_HOST`.
+
 ## Test scope
 
 No new suites, test files, registry entries, cases or assertions (GH-831; #1131 item 5 needs per-case approval, none requested). Evidence is the existing `test/gh436-merge-cleanup.sh`, the full gate, and the manual witnesses above with red controls, recorded under `TESTS-RESULTS/2026-12-19+GH-1325/`. Non-scope: fuzzers, a mock GitHub, synthetic promotion runs. Smoke (GH-1088): main path and one adjacent path for each of the two entry points, recorded there.
@@ -202,6 +222,10 @@ No new suites, test files, registry entries, cases or assertions (GH-831; #1131 
 ## Rating rationale (2026-12-19)
 
 `rated 35/30/50/40` (pri/sev/appeal/effort). Severity 30: toil plus a procedural risk at a step that moves `main`, no data loss; mitigated by the written procedure. Priority 35: B recurs per batch and the 28-day count rose from 15 to 23; A runs about every three weeks; the operator re-directed the work on 2026-12-19. Appeal 50, neutral: no score was given. Effort 40: three promotion modes, one option and a composer, two Codex reviews and the full gate. Prior record: the November row was `30/30/50/45`.
+
+Triage frontmatter (PDDA "Triage ratings for medium-large work"; 1-5 scales, distinct from the PRS axes above): `effort 3`, `complexity 4`
+(git/gh identity, dispatch identity, receipt checks, composer and ledger agreement), `risk 3` (it sits on the step that moves `main`; opt-in,
+never merges, live dispatch not exercised), `phases 8` (the eight ordered implementation steps).
 
 ## Lessons Learned (For Future Agents)
 

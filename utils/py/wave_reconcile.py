@@ -2694,8 +2694,9 @@ def reconcile_delivered_issue(repo_root, issue_num, pr_number, base="development
 # `--verify-promotion` only reads. `--dispatch-promotion` starts one hosted run and `--open-promotion-pr` opens one
 # PR; neither merges or pushes, and nothing calls them automatically. They live here, beside the receipt writer and
 # its reader, because the GH-777 inventory ratchet forbids a new script for a new verb. Every live mode fetches first and a
-# failed fetch stops it: a cached ref is not evidence. `--dry-run` fetches nothing (a fetch writes refs). Every gh call is
-# bound to the repository origin names; a conflicting GH_REPO stops the mode before it acts. Exit: 0 ok; 1 a check failed (named); 2 usage, fetch or GitHub error.
+# failed fetch stops it: a cached ref is not evidence. `--dry-run` fetches nothing (a fetch writes refs). Every gh call and
+# printed command names the repository origin names on github.com; a conflicting GH_REPO or GH_HOST stops the mode before it
+# acts. Exit: 0 ok; 1 a check failed (named); 2 usage, fetch or GitHub error.
 
 PROMOTION_WORKFLOW = "wave-reconcile.yml"
 PROMOTION_DEFERRED_LINE = re.compile(r"wave-reconcile: deferred (?:PR #|commit )")
@@ -2706,14 +2707,15 @@ def _promo_sh(argv, root, timeout=300):
     return r.returncode, r.stdout, r.stderr.strip()
 
 
-_PROMO_REPO = None  # OWNER/NAME resolved from origin by promotion_main; every gh call below is bound to it
+_PROMO_REPO = None  # OWNER/NAME resolved from origin by promotion_main; every gh call below is bound to it, on github.com
 _PROMO_ORIGIN = re.compile(r"^(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)"
                            r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 
 
 def promotion_repo(root):
     """One repository identity for git and gh: origin's. GH_REPO would otherwise silently redirect gh (dispatch,
-    run, PR) to another repository than the one whose receipts git reads, so a conflict stops everything first."""
+    run, PR) to another repository than the one whose receipts git reads, and GH_HOST a hostless repository name to
+    another server, so either conflict stops everything first."""
     rc, out, _ = _promo_sh(["git", "config", "--get", "remote.origin.url"], root)
     match = _PROMO_ORIGIN.match(out.strip()) if rc == 0 else None
     if not match:
@@ -2723,13 +2725,23 @@ def promotion_repo(root):
     if env and env.lower() != repo.lower():
         raise ReconcileError(f"GH_REPO={env} conflicts with origin {repo}; unset GH_REPO or point origin at that "
                              "repository before promoting", code=2)
+    host = os.environ.get("GH_HOST", "").strip()
+    if host and host.lower().rstrip("/") != "github.com":  # gh's default host for a hostless repository name
+        raise ReconcileError(f"GH_HOST={host} is not github.com, the host of origin {repo}; unset GH_HOST before "
+                             "promoting", code=2)
     return repo
+
+
+def _promo_target():
+    """What every gh argv and printed command names: origin's repository on github.com. A hostless OWNER/NAME follows
+    GH_HOST, so an inherited enterprise host would take a dispatch to a same-named repository there first."""
+    return f"github.com/{_PROMO_REPO}"
 
 
 def _promo_gh(args):
     if not _PROMO_REPO:
         raise ReconcileError("promotion repository not resolved", code=2)
-    return ["gh", *args, "--repo", _PROMO_REPO]
+    return ["gh", *args, "--repo", _promo_target()]
 
 
 def _promo_gh_json(root, args, what):
@@ -2848,7 +2860,7 @@ def promotion_dispatch(root, args):
     match = PROMOTION_RUN_URL.search(f"{out}\n{err}")
     if not match:
         raise ReconcileError(f"{PROMOTION_WORKFLOW} was dispatched but gh did not print the run URL; find the run with "
-                             f"`gh run list --workflow {PROMOTION_WORKFLOW} --repo {_PROMO_REPO}` and continue with "
+                             f"`gh run list --workflow {PROMOTION_WORKFLOW} --repo {_promo_target()}` and continue with "
                              "--verify-promotion <run id>", code=2)
     if match.group(1).lower() != _PROMO_REPO.lower():
         raise ReconcileError(f"the dispatch returned a run in {match.group(1)}, not {_PROMO_REPO}; check run "
@@ -2921,7 +2933,7 @@ def promotion_open_pr(root, args):
         return 1
     print(f"promotion: READY TO MERGE PR #{number} at {snap}: verified as of now, not merged. The merge is yours, "
           f"and the quiet window holds until it. The command refuses if the PR head moved after this check: "
-          f"gh pr merge {number} --repo {_PROMO_REPO} --merge --match-head-commit {snap}")
+          f"gh pr merge {number} --repo {_promo_target()} --merge --match-head-commit {snap}")
     return 0
 
 
