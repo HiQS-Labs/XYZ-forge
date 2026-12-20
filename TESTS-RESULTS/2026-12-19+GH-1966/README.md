@@ -36,3 +36,36 @@ Also checked:
 Not done, by scope: the race probes were not executed (they drive the pre-push hook against a seeded suite copy);
 hosted CI routes `TESTS-RESULTS/*` as docs (`utils/ci-route.sh:65`) and skips its shellcheck steps, so it is not
 evidence for this change. No commit-time check was built; see the PR for the recommendation.
+
+## Part B: pre-push shellcheck of pushed `.sh` files (operator decision 2026-12-19)
+
+Hook commit `9a7f6667192c1ae6809475c4f904d0385ea04d7d`. All runs in a disposable full clone (identity bracket unchanged)
+or, for the probe, a throwaway repo under one `mktemp -d` directory that the probe's `EXIT` trap removed.
+
+### Real pushes through the real hook (`hook-probe.sh`, output `hook-probe-output.txt`)
+
+`bash hook-probe.sh <task clone> 9a7f6667192c 94e0e8b38a76` clones the candidate, keeps the canonical `origin` URL (gate
+admission reads it), and pushes `development` to a second remote, a local bare repository seeded at the candidate. The
+docs route runs the real PDDA gate. Local paths are redacted as `<PROBE_DIR>`.
+
+| Case | Push | Observed |
+|---|---|---|
+| A | adds shebang-less `TESTS-RESULTS/2026-12-19+GH-1966-probe/probe.sh`, new hook | SC2148 on that path, `shellcheck of the pushed .sh files (GH-1966) RED (exit 1) after 0s — push REFUSED`; push exit 1; remote stays at the candidate |
+| E (red control) | the same commit, hook from `94e0e8b38` | docs route, PDDA GREEN, push exit 0; remote advances to it |
+| B | adds the shebang to that file, new hook | `shellcheck -S error on 1 added/modified .sh file(s)`, `shellcheck clean`, docs route GREEN, push exit 0 |
+| C | changes only a `.md`, new hook | no shellcheck line at all; docs route GREEN, push exit 0 |
+| D | adds another shebang-less `.sh` with `shellcheck` removed from `PATH` (precondition printed: not on PATH) | `WARNING — shellcheck is not installed, so 1 added/modified .sh file(s) in this push were NOT linted`; docs route GREEN, push exit 0 |
+
+Cases A-D use the resolved update range (`_base_ok=1`). The fallback ranges (remote SHA, or the empty tree when no base
+resolves) are exercised by the gh544 fixtures below: with the old fixtures their pushes are refused by this lint.
+
+### Existing suites (`suite-*.log`)
+
+| Suite at `9a7f66671` | Result |
+|---|---|
+| `test/gh544-pre-push-gate.sh` with the fixtures from before this change (`suite-gh544-old-fixtures.log`) | 101 pass, 20 fail: every failing case pushes the shebang-less `utils/hq/hq.sh`, which the new lint refuses before the route under test runs. This is why the twelve fixture lines now write a shebang. |
+| `test/gh544-pre-push-gate.sh` | 121 pass, 0 fail |
+| `test/gh365-shellcheck-parallel.sh` | 10 passed, 0 failed (S1 now names three scan sites, found 3) |
+| `test/gh35-test-tiers.sh` | 72 pass, 0 fail |
+
+No suite, `validate.sh` entry or assertion was added (GH-831).

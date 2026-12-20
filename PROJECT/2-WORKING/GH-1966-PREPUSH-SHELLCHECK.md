@@ -1,6 +1,6 @@
 ---
 title: Shebangs for the GH-1910 race probes, and pre-push shellcheck of pushed .sh files
-status: Plan amended (operator scope addition 2026-12-19) — awaiting delta plan QA
+status: Implemented and verified — awaiting final QA
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Part A (shebangs) plan QA Approved round 1 (`relay-system/2026-12-19/gh1966-plan-qa.md`), implemented (`7c04c6454`) and verified (`TESTS-RESULTS/2026-12-19+GH-1966/`). Operator added Part B the same day. | Delta plan QA on Part B (`relay-system/2026-12-19/gh1966-plan-qa-2.md`), then implement, verify, final QA. |
+| Part A approved and verified. Part B delta plan QA Approved round 1 (`relay-system/2026-12-19/gh1966-plan-qa-2.md`), implemented (`9a7f66671`), hook suites green and real-push probe A-E as planned (`TESTS-RESULTS/2026-12-19+GH-1966/`). | Final Codex QA on the committed diff, then `ci-local.sh --fast` and the full-gate push from a disposable clone; ready PR. |
 
 ## Problem (observed)
 
