@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-20.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+The plan proposes a localized Radar skill prose change: require evidence of recurrence and scope product-only E5 advice to a bounded investigation. It also fixes time cutoffs and aligns the recommendation's wording across coaching and sinks, with synthetic manual evidence and independent review.
+
+**How the existing system works, per this document**
+The document says Step 2c currently has a threshold but no explicit repair unit, allowing product-only recurrence to trigger a general pause and a CI declaration. Step 0 can pin a future observation end; a separate signal 8 route scores forty, while adopted SOP precedence, recovery exits and declaration rules must remain intact.
+
+**What it’s not**
+This is not deployment, a report run, a scoring or persistence change, a new suite, or an edit to other skills or installed copies. Input boundary: these statements were recorded after reading only the relay instructions and the complete plan; no Radar source, issue, ledger or other repository source had yet been read.
+
+swept file: yes
+
+**VERDICT: PASS**
+
+**Basis:** The complete 62-line plan is proportionate and implementable against the current Radar text and the fetched public #1972 acceptance. Approval is for the plan, not implementation, historical incident claims or future gate results. No pre-existing defects found in the plan outside its proposed changes.
+
+- [Pass] **Coverage and baseline rejection.** Plan lines 46–56 require distinct dated incidents, burst collapse, overlap identity comparison, disconfirmation, negative/missing-evidence cases and a base red control exposing both blanket advice and forced declaration. This addresses the concrete current E5 row (`skills/3-weekly/radar/SKILL.md:486`), broad no-SOP wording (`skills/3-weekly/radar/SKILL.md:505`) and mandatory Sink B item (`skills/3-weekly/radar/SKILL.md:762`). A threshold-only edit cannot satisfy that acceptance.
+- [Pass] **Cutoff and overlap stability.** `PROJECT/2-WORKING/GH-1972-RADAR-E5.md:43` requires last-complete-day or explicit partial cutoffs, equal comparisons, historical pins and separately timed live facts, including an exact-cutoff example; line 47 requires identities compared across overlaps. These preserve the historical/live distinction in `skills/3-weekly/radar/SKILL.md:109` while correcting the future-midnight exposure at line 97. Final review should follow the exact-cutoff example through the tally recipe at line 134 as part of this existing acceptance, rather than checking Step 0 alone.
+- [Pass] **Thresholds, scores and policy exceptions.** Plan lines 49–55 preserve five repeats/fourteen days, the independent forty-point route, unavailable inputs, declaration rule, adopted-policy precedence and open recovery exits. They explicitly contrast seven evidenced days with a snapshot and exercise a verified override. This maps to Radar's adopted-policy exception, trigger table and recovery branch (`skills/3-weekly/radar/SKILL.md:470`, `:478`, `:496`, `:499`); score calculation and umbrella membership remain owned by signal 8 (`:287`).
+- [Pass] **DRY scope, dependencies and rollback.** “Amend the existing Radar skill only” and “Align exact wording, coaching, both sinks and fallback” (`PROJECT/2-WORKING/GH-1972-RADAR-E5.md:43`, `:52`) address projections of one decision without adding a runner or separate system. Existing scoring/persistence/CI and installed copies are excluded at lines 60–62; no new runtime dependency is proposed. Skill consumers are the named blast radius (line 33), with withdrawal by reverting the skill edit (line 62): Easy to reverse for this localized prose change, with consumer advice as the principal failure mode.
+- [Pass] **Ratings and operator authority.** The plan's effort/complexity/risk/phases are 1/2/2/1 (lines 10–14), reasonable for localized prose with multi-surface verification. Its PRS 72/55/50/85 claim (line 35) matches the committed `releases.sql:1193` row; this is dump consistency, not a live RELEASES check. The explicit operator boundary (line 33), bounded review/exit/escalation and intact gates (lines 53–54) retain Radar's proposal-only authority (`skills/3-weekly/radar/SKILL.md:68`).
+- [Pass] **Issue mapping.** Public #1972 was fetched read-only through the GitHub connector: its acceptance says “Deduplicate repair bursts and distinguish new from carried incidents” and “Bound future windows”; the remaining acceptance requires preserved thresholds/unknowns/policy/authority and targeted product-only stabilization. Plan lines 43–56 cover these requirements. No private evidence was used to justify recurrence, and the plan explicitly says trend unknown (lines 36–39).
+
+**Verification limits:** Read-only source inspection and issue fetch only; no suites, executable fixtures, report runs, external mutations or git commands. The initial `gh issue view 1972 --repo HiQS-Labs/XYZ-forge --json title,body,comments` exited 1 with `error connecting to api.github.com`; the read-only GitHub connector subsequently returned the open issue and its three acceptance bullets successfully. RELEASES, PDDA, classified push gate and final relay remain future acceptance gates under plan line 60; no later automatic gate is assumed.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the approved plan and obtain the required final review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
