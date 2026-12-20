@@ -1,0 +1,25 @@
+GH-1969 review follow-up in a disposable full clone
+Revision 00205854361738cae15184ea1443368f9e1c0192
+Started Sun Dec 20 01:04:56 UTC 2026
+Pre/post identity unchanged: HEAD as above, core.bare=false, canonical HTTPS origin (fetch and push), local user.email unset, clean status.
+
+$ utils/pdda/pdda.sh run
+exit 0
+SUMMARY [pdda-check-frontmatter] errors=0 warns=0 info=0
+SUMMARY [pdda-check-status-table] errors=0 warns=0 info=0
+SUMMARY [pdda-check-hardcoded-paths] errors=0 warns=0 info=0
+SUMMARY [pdda-check-roadmap] errors=0 warns=0 info=1
+SUMMARY [pdda-check-roadmap-coverage] errors=0 warns=0 info=163
+SUMMARY [pdda-check-changelog] errors=0 warns=0 info=1
+SUMMARY [pdda-stale-working-docs] errors=0 warns=0 info=0
+SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=125 info=0
+SUMMARY [pdda-check-releases] errors=0 warns=0 info=1
+SUMMARY [pdda-check-governance] errors=0 warns=8 info=1
+SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+PDDA run complete: no errors, 142 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+
+$ ./validate.sh --auto origin/development..HEAD
+exit 0
+validate.sh: --auto classified tier 1 — docs-only (GH-35)
+tier 1: documentation gate GREEN
