@@ -195,4 +195,13 @@ Basis: The plan meets the issue's two-line ASK and provides a falsifiable accept
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-20T02:32:38Z
+task: RELAY-gh1966-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 10478199f021db4f576a128e46b2a13937692df8
+added-range: 15413+5529
+added-sha256: 145c353cfa73bcbd251d62a2782a1efa04d7dcef546be185aa79c0cc1621e803
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
