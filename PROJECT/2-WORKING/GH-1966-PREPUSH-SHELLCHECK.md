@@ -1,6 +1,6 @@
 ---
 title: Shebangs for the GH-1910 race probes, and pre-push shellcheck of pushed .sh files
-status: Implemented and verified — awaiting final QA
+status: Final QA Approved — qualifying for a ready PR
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Part A approved and verified. Part B delta plan QA Approved round 1 (`relay-system/2026-12-19/gh1966-plan-qa-2.md`), implemented (`9a7f66671`), hook suites green and real-push probe A-E as planned (`TESTS-RESULTS/2026-12-19+GH-1966/`). | Final Codex QA on the committed diff, then `ci-local.sh --fast` and the full-gate push from a disposable clone; ready PR. |
+| Final QA Approved round 2 (`relay-system/2026-12-19/gh1966-final-qa.md`; F1, the gh365 S1 census that could not fail, fixed with red/green controls). Plan QA: Part A and Part B each Approved round 1. | Qualify the approved head (`ci-local.sh --fast`, full-gate push from a disposable clone), open the ready PR, await merge. |
 
 ## Problem (observed)
 
