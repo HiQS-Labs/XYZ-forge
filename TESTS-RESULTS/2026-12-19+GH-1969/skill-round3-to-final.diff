@@ -1,0 +1,52 @@
+--- wk-e/skill.md	2026-12-19 14:53:20
++++ final/skill.md	2026-12-19 15:06:59
+@@ -51,7 +51,7 @@
+ missing into **one** question: a target `current-session` holds, an owed item that needs a
+ decision. Ask nothing when nothing is missing. An item that depends on the answer is `[!]` until it
+ comes; everything else carries on. Before the question the only state this skill creates is
+-`todo-list`'s resume note, its native task list and its one watchdog job: no GitHub write, body
++`todo-list`'s resume note, its native task list and at most one watchdog job: no GitHub write, body
+ edit, commit, push or removal.
+ 
+ **Preview.** `--preview`, `--hold`, "report only" or "dry run" runs neither `todo-list` nor
+@@ -117,15 +117,16 @@
+    - That last gap is not atomic. When the read-back differs by anything other than the ticks,
+      report `unknown`, show the difference and do not write again.
+    - Never untick, add, remove, reorder or reword a line, and never edit a title.
+-   - A fully ticked `## Acceptance` list lets a merge close the issue (`PROJECT/PDDA.md`, "Closing
+-     an issue at merge"), so its last box needs the same observed evidence as any other.
++   - A fully ticked `## Acceptance` list is closing authority: it lets a PR write `Closes #N`
++     (`PROJECT/PDDA.md`, "Closing an issue at merge"). Its last box needs the same observed
++     evidence as any other.
+    - A checklist a script owns is updated only through its owner, or reported as drift: the Daily
+      Work Ledger (`daily-planner`), merge plan and merge batch issues (`merge-prepare`,
+      `merge-cleanup`), the radar issue (`radar`).
+    - Each applied tick goes into that target's comment in the next step, with its evidence. A tick
+      that was not applied is listed as **Proposed ticks (not applied)** with the reason: in that
+-     comment when the target is in Scope, and in the Step 6 report only when it is not. Nothing
+-     is added to a draft the operator approved for an out-of-Scope target.
++     comment when the target is in Scope, and in the Step 6 report only when it is not. A proposed
++     tick is never added to a draft the operator approved for an out-of-Scope target.
+ 3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
+    routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
+    (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
+@@ -159,8 +160,8 @@
+ 
+ | Where the work is | Route |
+ |---|---|
+-| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--retire-published-pr <N> --checkout <abs>`: preview, then the same scope with `--execute` |
+-| Landed on the integration branch, remote branch gone | `merge-cleanup` `--teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
++| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <primary> --retire-published-pr <N> --checkout <candidate>`: preview, then the same scope with `--execute` |
++| Landed on the integration branch, remote branch gone | `merge-cleanup` `--primary <primary> --teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
+ | Branch on origin with no PR | preserve. A pushed branch is not proof ([`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md), section 7). Report: "open a non-draft PR, then the first route applies" |
+ | Anything else | preserve |
+ 
+@@ -180,7 +181,7 @@
+ Left for you: <every [!] and [p] with the decision or action needed; untracked findings and route>
+ ```
+ 
+-Finish with `todo-list`'s teardown. When nothing is left, say so in one line.
++Finish with `todo-list`'s teardown (a preview has none). When nothing is left, say so in one line.
+ 
+ Without a shell or an authenticated `gh`, the owners' degraded modes apply (`todo-list` tiers,
+ `current-session` paste-ready drafts) and Step 5 is report-only.
