@@ -170,4 +170,13 @@ Reviewed the whole plan and whole hook, including pre-existing code; no addition
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-20T02:48:47Z
+task: RELAY-gh1966-plan-qa-2
+reviewer: codex
+status: Approved
+reviewed-head: 06cc45020a9058b005130e96b204b4c1e5240c21
+added-range: 13640+5410
+added-sha256: 4f532c23c4a5e05db5c4f16642f216567691444e544f1b88d2a47b86fef571fb
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
