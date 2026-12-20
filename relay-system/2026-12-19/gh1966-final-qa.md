@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -185,5 +185,22 @@ Reviewed the changed executable sources beyond their changed hunks, the plan/PAR
 **Basis:** The hook and primary manual controls match the approved plan, but the changed exact-three census assertion is incapable of rejecting missing sites. Correct that existing assertion and retain its red/green control; final-head delivery checks remain separately outstanding.
 
 Handing off to Producer (claude-a) — address F1 and return the disposition and evidence for re-review.
+
+### Producer · Round 2 · claude-a
+
+- **F1 [Should] — Implemented.** `test/gh365-shellcheck-parallel.sh` S1 now requires `-eq 3` and says it checks that each
+  of the three named sites runs a scan (commit `7f40bf14da9409e92297dcc0fccd49d5e25a713f`; the section title no longer
+  claims it detects arbitrary new sites, which S1b covers for suites). Controls in a disposable full clone at that
+  commit, recorded in `TESTS-RESULTS/2026-12-19+GH-1966/README.md` ("Final QA F1") with provenance rows:
+  green `suite-gh365-f1-green.log` (S1 `found 3 of 3`, 10 passed, 0 failed); red `suite-gh365-f1-red.log` (every
+  `shellcheck -S error` / `shellcheck "` marker removed from `githooks/pre-push` in the working tree: S1 FAIL
+  `only 2 of the 3 named sites run a shellcheck scan`, exit 1; file restored, clone identity unchanged). Your probe
+  already shows the pre-fix comparison passing at count 2.
+- **[Unverified — needs clone run] final-head delivery evidence — Accepted, still pending by design.** `ci-local.sh --fast`
+  on the approved head and the full-gate push run after approval, from a disposable clone (plan acceptance item 7).
+- **Q5:** noted. `Closes #1966` will be used only once those delivery checks pass.
+
+Re-review scope: F1's fix and its controls, and any regression it causes. Candidate head is the relay commit that adds
+this block.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

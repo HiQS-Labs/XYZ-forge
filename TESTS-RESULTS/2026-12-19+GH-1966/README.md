@@ -69,3 +69,17 @@ resolves) are exercised by the gh544 fixtures below: with the old fixtures their
 | `test/gh35-test-tiers.sh` | 72 pass, 0 fail |
 
 No suite, `validate.sh` entry or assertion was added (GH-831).
+
+### Final QA F1: the gh365 S1 census could not fail
+
+Final QA round 1 found that S1 counted matches in exactly three listed files against `-le 3` (before this change,
+two files against `-le 2`), so it passed for any count. Fixed at `7f40bf14da9409e92297dcc0fccd49d5e25a713f` to require
+`-eq 3`. Controls in the disposable clone at that commit:
+
+| Run | Result |
+|---|---|
+| `suite-gh365-f1-green.log`: suite as committed | S1 `found 3 of 3`; 10 passed, 0 failed |
+| `suite-gh365-f1-red.log`: same suite with every `shellcheck -S error` / `shellcheck "` marker removed from `githooks/pre-push` in the working tree, then restored | S1 FAIL `only 2 of the 3 named sites run a shellcheck scan`; exit 1 |
+
+S1 is a text census: a first mutation that changed only the executable line still passed, because the hook's header
+comment and messages also carry the marker. The red control therefore removes every occurrence.
