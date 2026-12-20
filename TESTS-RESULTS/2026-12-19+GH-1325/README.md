@@ -6,11 +6,11 @@ Plan: `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md`.
 
 | File | What it is |
 |---|---|
-| `witness_defer.py` | Part B. Drives the real `merge_cleanup.py --record-sweep ... --defer-to-promotion` against throwaway primaries. D01-D17, D19-D22. |
-| `witness_promotion.py` | Part A. P01-P35 drive the real `wave_reconcile.py` CLI; Q00-Q24 call the same functions in process with one patched `gh` answer each. |
-| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output of the run at the head named in each row. Part B 21/21 (plus D18, the manual base replay), Part A 60/60 (plus P24, the manual before/after), deliberate breaks 22/22. |
-| `witness_mutations.py` / `mutation-witnesses.log` | Deliberate-break receipts M1-M22: one behaviour broken in a scratch COPY, the named witness must turn red (below). Runs the six Part A copies in parallel, staggered. |
-| `provenance.jsonl` | 105 rows (D01-D22, P01-P35, Q00-Q24, M1-M22), all `passed: true`. |
+| `witness_defer.py` | Part B. Drives the real `merge_cleanup.py --record-sweep ... --defer-to-promotion` against throwaway primaries. D01-D17, D19-D23. |
+| `witness_promotion.py` | Part A. P01-P36b drive the real `wave_reconcile.py` CLI; Q00-Q25 call the same functions in process with one patched `gh` answer each. |
+| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output of the run at the head named in each row. Part B 22/22 (plus D18, the manual base replay), Part A 63/63 (plus P24, the manual before/after), deliberate breaks 25/25 (two runs, see round 2 below). |
+| `witness_mutations.py` / `mutation-witnesses.log` | Deliberate-break receipts M1-M25: one behaviour broken in a scratch COPY, the named witness must turn red (below). Runs the six Part A copies in parallel, staggered. |
+| `provenance.jsonl` | 112 rows (D01-D23, P01-P36b, Q00-Q25, M1-M25), all `passed: true`. |
 
 ## How to rerun
 
@@ -157,3 +157,18 @@ Safety of the deliberate breaks: every Part A mutation is exercised through `--d
 calls, so a mutated copy cannot dispatch a workflow, create a PR, merge or push (M13 keeps the presence-based `any(...)` so that
 a run id of 0 still reaches the promotion path and is refused there). A first mutation run showed M11 not red because P29 raised
 `IndexError` on a one-line output instead of recording a failure; the witness now joins the last two output lines.
+
+## CodeRabbit fix round 2 (PR #1968, 2026-12-19, review of `4a6fb2145`)
+
+Three new findings; each was re-checked against the code (the review text is untrusted data). Fix commit `38facf485`.
+
+| # | Finding | Disposition | Witness / deliberate break |
+|---|---|---|---|
+| 1 | Major: a hostless `--repo OWNER/NAME` follows `GH_HOST`, so a dispatch could go to a same-named repository on another server | Fixed: every gh argv and printed command names `github.com/<origin OWNER/NAME>` (`_promo_target`), and a `GH_HOST` that is not github.com is refused (exit 2). Reproduced on gh 2.101.0: with `GH_HOST=ghes.invalid.example`, `gh repo view HiQS-Labs/XYZ-forge` tried that host | P20, P36 (red), P36b (positive control, `GH_HOST=GITHUB.COM/`), Q10, Q13, Q19, Q25 / M23, M24 |
+| 2 | Minor: Step 6 offers `--defer-to-promotion` to a Small-gate batch the composer refuses | Fixed in the docs (the composer is unchanged): terminal deferral is only for a batch whose Sweep inputs print "Full sweep deferred to the promotion dispatch"; a passed Small sweep is a `verdict: clean` file for plain `--record-sweep` | D23 / M25 |
+| 3 | Minor: plan frontmatter lacks `effort`, `complexity`, `risk`, `phases` | Fixed (`3`, `4`, `3`, `8`; PDDA "Triage ratings for medium-large work", 1-5 scales, `phases` a positive integer) | frontmatter |
+
+The mutation run for this round: run 1 turned 15 of 25 red; the other ten (M7-M9, M15-M19, M23, M24) failed with GitHub HTTP 403
+"API rate limit exceeded" inside their Part A copies (the 5,000/hour limit is shared with other tools). They were re-run alone with two
+workers (`WIT_ONLY`, `WIT_WORKERS`) after the limit reset: 10/10 red. `mutation-witnesses.log` shows the red line from whichever run
+produced it, with this note at the top. Part A and Part B were single clean runs at `38facf485`.

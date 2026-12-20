@@ -131,7 +131,7 @@ def run_one(index, spec):
 
 only = set(os.environ.get("WIT_ONLY", "").split())  # optional: rerun just these ids
 SELECTED = [m for m in MUTATIONS if not only or m[0] in only]
-with ThreadPoolExecutor(max_workers=6) as pool:
+with ThreadPoolExecutor(max_workers=int(os.environ.get("WIT_WORKERS", "6"))) as pool:
     outcomes = list(pool.map(lambda iv: run_one(*iv), enumerate(SELECTED)))
 for ac, title, fname, cmd, expect, red, rc in outcomes:
     ok = expect <= red and rc == 1

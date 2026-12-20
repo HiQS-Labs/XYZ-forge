@@ -1,6 +1,6 @@
 ---
 title: Script the development → main promotion and auto-record the deferred sweep verdict
-status: Implemented; final Codex QA Approved (fourth restricted review); awaiting the full gate and PR
+status: Implemented; PR #1968 open (final QA Approved; two operator-authorized delta reviews for the CodeRabbit rounds)
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -29,7 +29,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. CodeRabbit round 2 (same day): its 3 new findings fixed, see "CodeRabbit fix round 2" below. | Delta review 2 (operator-authorized, at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. CodeRabbit round 2 (same day): its 3 new findings fixed (Part A 63/63, Part B 22/22, breaks 25/25), see "CodeRabbit fix round 2" below. | Delta review 2 (operator-authorized, at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
 
 ## Provenance: ported work, not a resume
 
