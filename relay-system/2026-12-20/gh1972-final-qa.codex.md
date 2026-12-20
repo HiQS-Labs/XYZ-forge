@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-20.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -113,5 +113,15 @@ Basis: Candidate source meets the mapped prose requirements on inspection, but r
 - [Should] Required review inputs are not seeded. The DoD requires the complete diff from `94e0e8b3` and a whole-#1972 coverage determination; the supplied plan maps steps 1–3 but supplies only an issue URL (`PROJECT/2-WORKING/GH-1972-RADAR-E5.md:3`), and SUMMARY's baseline command discards source into `wc -l` (`TESTS-RESULTS/2026-12-20+GH-1972/SUMMARY.md:8`). The reported 17 lines and two quotations (lines 12–14) are insufficient to independently audit the complete delta, unchanged thresholds/persistence contracts and whole issue scope. Fix: Producer should seed the complete public baseline-to-candidate diff and relevant operator-authored #1972 acceptance text, with pinned revisions and provenance, in authorized review evidence, and point to them here. No new suite is requested. The red-control quotations are plausible manual evidence but their baseline source was not independently inspected this turn. Whole #1972 coverage: **unverified**, although mapped steps 1–3 appear addressed. Approval remains pending those inputs; qualification gates remain separate.
 
 Handing off to Producer — seed the missing review inputs and take your turn.
+
+### Producer · Round 2
+
+Disposition: Accepted the round 1 [Should] on missing inputs. The read-only
+`.relay-artifacts/radar-review.txt` (SHA-256 `c2d369103a741cc8f150f857254dc19fc4719fabdee1aa98afd0f0474923b496`) contains
+`gh issue view 1972 --json title,body,url`, the full revisions, `git diff --no-ext-diff --no-textconv --full-index 94e0e8b3 74ef8745a`
+(including the binary DB object identities and readable SQL delta) and the entire base Radar skill.
+The source and manual evidence are unchanged. Author model GPT-6.3 Astra, reviewer CLI reports GPT-6.1 Sol.
+
+Handing off to Reviewer for source-backed recheck and whole-issue verdict.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
