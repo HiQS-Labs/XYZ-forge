@@ -142,4 +142,13 @@ Unknowns: No live Radar smoke, RELEASES execution, PDDA execution or qualificati
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-20T15:54:24Z
+task: RELAY-gh1972-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 5f30d92b24bd6667b2772f6dc914efeeddc7cf49
+added-range: 14146+4502
+added-sha256: 2fe69414da921ed7613f4d9460c6e8ecaee055401fcd9464a2f8da94ae69bc9e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
