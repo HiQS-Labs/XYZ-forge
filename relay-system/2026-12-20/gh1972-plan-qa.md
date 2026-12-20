@@ -127,4 +127,13 @@ swept file: yes
 
 Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the approved plan and obtain the required final review.
 
+
+### Attestation · relay-drive — 2026-12-20T15:48:06Z
+task: RELAY-gh1972-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 290ba590950087fd99778d44c3e4c2ece283e0f8
+added-range: 10047+5439
+added-sha256: 6f2df6d0d4936621edbc856c2d42fa866a05cc4f6c41a6782a5ba3c152f1663f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
