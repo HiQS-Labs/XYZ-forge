@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -148,5 +148,42 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+
+Reviewed the changed executable sources beyond their changed hunks, the plan/PARKED record, prior relay decisions, and retained evidence. The pre-existing census weakness below is in a changed assertion; no additional blocking pre-existing runtime defect was found. No Git command, suite, executable fixture, or phase gate was run. Review-only writes are Easy to reverse; only this relay file was edited.
+
+- [Should] **F1 / Q3–4 — make the existing S1 assertion reject a missing named scan site.** Observed input: `test/gh365-shellcheck-parallel.sh:22` enumerates exactly three files, so its count cannot exceed three; line 23 tests `-le 3`, while line 24 reports “exactly the three canonical scan sites.” This assertion therefore cannot fail for any successful enumeration, including zero matches. Narrow source-fragment probe (wrapper exit 0):
+
+  ```python
+  import pathlib, subprocess
+  lines = pathlib.Path('test/gh365-shellcheck-parallel.sh').read_text().splitlines()
+  fragment = '\n'.join(lines[22:25])
+  for n in (0, 1, 2, 3):
+      script = 'pass(){ echo "PASS: $*"; }; fail(){ echo "FAIL: $*"; return 1; }; _sites=' + str(n) + '\n' + fragment
+      r = subprocess.run(['/bin/bash', '-uc', script], text=True, capture_output=True)
+      print('count', n, 'exit', r.returncode, r.stdout.strip())
+  ```
+
+  Decisive output: `count 0 exit 0 PASS: S1: exactly the three canonical scan sites (ci-local.sh + pre-push changed files + hosted workflow; found 0)`; counts 1, 2 and 3 also exit 0 with PASS. Affected scope: the existing S1 census assertion and its stated exact-three contract; no hook behavior or new assertion is requested. Fix: change this existing comparison to require three, and describe it as checking the three named sites rather than detecting arbitrary new sites elsewhere (its fixed file list cannot establish the latter). Retain a manual red control of this assertion with count 2 and a green control with count 3, or equivalent marker removal on a scratch copy; use existing coverage in a disposable clone if running the suite. Falsifier: the current extracted assertion exits nonzero for count 2 and zero for count 3; the observed output falsifies that expectation today. This is an existing assertion correction under GH-831, not a new test/suite/gate.
+
+- [Pass] **Q1 — hook matches the approved range/content policy.** `githooks/pre-push:465-511` uses resolved pairs only when `_base_ok=1`, otherwise remote-SHA/empty-tree fallback per ref, notes unreadable non-commit objects, refuses failed diffs, and uses `--no-renames --diff-filter=AM` plus `git show` and the existing `pipefail` at line 45. Missing binary warns and continues (492-497); no evidence-directory exclusion or forced shell is present. `IFS= read -r` and quoted blob specs preserve ordinary spaces (483-502). Narrow command `/bin/bash -uc 'f() { local files=(); echo "${#files[@]}"; }; f'` → exit 0, output `0`; `/bin/bash --version` reports 3.2.57. Empty iteration is guarded at 471 and 481, and nonempty files are established at 491 before expansion at 500. No new Bash-3.2 empty-array hazard found.
+
+- [Pass] **Q2 — dispatch coverage.** Lint dispatch at `githooks/pre-push:544` precedes docs, tier 2, full-receipt reuse and full validation. Delete-only and explicit bypass exits at 83-91 intentionally precede it. Successful pairs include every nondelete ref (resolve loop, 343-416); fallback rebuilds all pairs (471-479). Commit-valued tags can be peeled by `^{commit}` and used as tree-ish/blob specs; a non-commit tag receives the explicit unreadable-commit note. No unexpected bypass found for these routes, ordinary spaced paths, or multiple refs. These are source-review conclusions, not fresh push executions.
+
+- [Pass] **Q3 — fixture and wording scope, apart from F1.** The twelve `hq.sh` fixture edits retain the `x` body and add a Bash shebang, preserving route intent (`test/gh544-pre-push-gate.sh:259,277,339,367,423,475,506,568,584,629,650,677`). Existing assertions remain the route checks. Census wording is updated at `ci-local.sh:191-193` and `validate.sh:301`; the PARKED note retains its dated original below “Reversed 2026-12-19.” The literal search for obsolete pre-push/no-shellcheck and one-local-scan claims found historical records and the plan's description of prior behavior, rather than another live contradictory contract.
+
+- [Pass] **Q4 — primary acceptance evidence is discriminating.** `TESTS-RESULTS/2026-12-19+GH-1966/hook-probe-output.txt:2-24` shows case A refused with SC2148 and remote still `9a7f66671`; lines 26-738 show the same `bbb1b4e67` commit accepted by the old hook. B is clean/accepted at 740-1454, C has no lint line at 1456-2175, and D records absent-tool precondition, warning and acceptance at 2177-2908. Existing suite summaries are gh544 `121 pass, 0 fail` (suite-gh544-pre-push-gate.log:141), gh35 `72 pass, 0 fail` (suite-gh35-test-tiers.log:74), gh365 `10 passed, 0 failed` (suite-gh365-shellcheck-parallel.log:14); the latter does not close F1. Old gh544 fixtures give `101 pass, 20 fail` (suite-gh544-old-fixtures.log:141). Part A scan logs contain two SC2148 errors before and `exit=0` after; both probes now start with `#!/usr/bin/env bash` (each line 1). A read-only Python SHA-256 check of every provenance entry with a log digest found all eight nonempty logs matching, and the hook-probe script digest matching (wrapper exit 0). Historical blob equality and the complete base-to-head delta were not independently rederived because Git is forbidden this turn.
+
+- [Unverified — needs clone run] **Final-head delivery evidence remains outstanding.** The Setup explicitly says `ci-local.sh --fast` on the approved head and the full-gate push have not run; `PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md:137` retains them as acceptance item 7. No phase gate is configured here, and no later gate is assumed. Existing evidence is tied to the earlier cited implementation revisions.
+
+- [Pass] **Q5–6 — delivery intent and sizing.** Yes, the implemented scope addresses #1966's shebang failure and the operator's push-time decision, so `Closes #1966` is justified once F1 and the explicitly pending delivery checks are resolved; it is not a present merge-readiness attestation. The persisted row at `releases.sql:1193` and read-only DB query both show 40/25/50/75 and the active plan pointer; the accepted-start event is at `releases.sql:7541`. The low runtime severity and small existing-hook addition fit the plan's rating explanation. No additional machinery is warranted. An ad-hoc in-memory whole-dump import probe errored on the portable dump's schema assumptions (`schema_migrations`, then `marathons.repo_gid`); it supplies no whole-ledger consistency result and is not evidence of a ledger defect.
+
+**VERDICT: FAIL**
+**Basis:** The hook and primary manual controls match the approved plan, but the changed exact-three census assertion is incapable of rejecting missing sites. Correct that existing assertion and retain its red/green control; final-head delivery checks remain separately outstanding.
+
+Handing off to Producer (claude-a) — address F1 and return the disposition and evidence for re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
