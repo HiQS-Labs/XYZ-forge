@@ -19,6 +19,10 @@
 # path also routes fast and belongs on the full gate. Every narrower route fails closed to the
 # one above it.
 #
+# GH-1966 (operator decision 2026-12-19, reversing the GH-1455 pause): before any route runs, the .sh files the push
+# adds or modifies are linted with `shellcheck -S error`, on every route including docs. A finding refuses the push.
+# Without the shellcheck binary it warns and continues. See check_pushed_scripts below.
+#
 # WHAT THIS IS NOT: promotion evidence. `ci-local.sh` is the qualifying run — sequential, and it
 # writes the gate record. This hook is a guard against pushing something obviously broken, not an
 # attestation. Nothing here writes a record.
@@ -450,6 +454,63 @@ run_tier2_gate() {
   "$REPO/validate.sh" --paths-file "$paths_file"
 }
 
+# GH-1966: lint the .sh files this push adds or modifies, by their PUSHED bytes, before any route runs. The operator reversed
+# the GH-1455 pause on 2026-12-19 (PARKED/2026-11-13-pre-push-shellcheck.md): utils/ci-route.sh routes TESTS-RESULTS/* as
+# docs, so neither the documentation gate below nor hosted CI lints a script committed there, and four such scripts were
+# found only at a later ci-local.sh qualifying run. Same severity as ci-local.sh. No TESTS-RESULTS/ exclusion and no global
+# shell=bash: either would hide SC2148 (no shebang), the most common finding. Range: the bases resolved above (the ones
+# classify_push used); when they did not resolve, each pair's remote SHA if this clone has it, else the empty tree (every
+# .sh in the pushed commit; the full gate runs on that path anyway). A missing shellcheck binary warns and continues:
+# ci-local.sh requires it, and refusing every push here would teach --no-verify, which skips the whole gate.
+check_pushed_scripts() {
+  local empty pair lsha base list p out bad=0 pairs=() files=()
+  if [ "$_base_ok" -eq 1 ]; then
+    pairs=("${_base_pairs[@]}")
+  else
+    empty="$(git hash-object -t tree /dev/null)" || return 1
+    for pair in ${_real_ref_pairs[@]+"${_real_ref_pairs[@]}"}; do
+      IFS='|' read -r lsha base _ <<<"$pair"
+      if ! git cat-file -e "$lsha^{commit}" 2>/dev/null; then
+        echo "pre-push: ${lsha:0:10} is not a readable commit here — its .sh files were not linted (GH-1966)." >&2
+        continue
+      fi
+      git cat-file -e "$base^{commit}" 2>/dev/null || base="$empty"
+      pairs+=("$lsha|$base")
+    done
+  fi
+  for pair in ${pairs[@]+"${pairs[@]}"}; do
+    IFS='|' read -r lsha base <<<"$pair"
+    if ! list="$(git -c core.quotePath=false diff --no-renames --name-only --diff-filter=AM "$base" "$lsha" -- '*.sh')"; then
+      echo "pre-push: could not list the .sh files changed by ${lsha:0:10} — REFUSING rather than linting a partial push." >&2
+      return 1
+    fi
+    while IFS= read -r p; do
+      [ -n "$p" ] && files+=("$lsha:$p")
+    done <<<"$list"
+  done
+  [ "${#files[@]}" -gt 0 ] || return 0
+  if ! command -v shellcheck >/dev/null 2>&1; then
+    cat >&2 <<EOF
+pre-push: WARNING — shellcheck is not installed, so ${#files[@]} added/modified .sh file(s) in this push were NOT linted (GH-1966).
+pre-push:   Install it: brew install shellcheck   (ci-local.sh requires it; hosted CI skips TESTS-RESULTS/ scripts)
+EOF
+    return 0
+  fi
+  echo "pre-push: shellcheck -S error on ${#files[@]} added/modified .sh file(s) in this push (GH-1966)."
+  for p in "${files[@]}"; do
+    # pipefail (set at the top) makes an unreadable blob a failure too, never a silent pass.
+    if ! out="$(git show "$p" | shellcheck -S error - 2>&1)"; then
+      bad=$((bad + 1))
+      printf 'pre-push: shellcheck finding in %s (pushed commit %s):\n%s\n' "${p#*:}" "${p%%:*}" "$out" >&2
+    fi
+  done
+  if [ "$bad" -gt 0 ]; then
+    echo "pre-push: $bad pushed .sh file(s) fail shellcheck -S error. A missing shebang is SC2148: add '#!/usr/bin/env bash' as line 1." >&2
+    return 1
+  fi
+  echo "pre-push: shellcheck clean."
+}
+
 _base_ok=0
 resolve_base_pairs && _base_ok=1
 if [ "$_base_ok" -ne 1 ] && [ -n "$_base_note" ]; then
@@ -478,7 +539,10 @@ fi
 _gate_name="full validation"
 _start=$SECONDS
 _paths_file=""
-if [ "$_route" = "docs" ]; then
+if ! check_pushed_scripts; then
+  _gate_name="shellcheck of the pushed .sh files (GH-1966)"
+  _rc=1
+elif [ "$_route" = "docs" ]; then
   _gate_name="deterministic documentation gate"
   echo "pre-push: docs-only update — running the documentation gate, not validate.sh."
   if run_docs_gate; then
