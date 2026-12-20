@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-20.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -98,5 +98,20 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+Reviewer: codex (GPT-6). swept file: yes
+
+VERDICT: FAIL
+Basis: Candidate source meets the mapped prose requirements on inspection, but required independent baseline/scope verification is incomplete. No suites, Git commands, external actions or executable fixtures were run; a later gate is not assumed to qualify this review.
+
+- [Pass] Complete Radar skill read, including pre-existing sections through Boundaries. E5 retains five repeat fixes / fourteen days and the independent score-40 route (`skills/3-weekly/radar/SKILL.md:493`); route availability, baseline exclusion, episode collapse, overlap and causal limits are explicit at lines 503–526. Declaration/streak and adopted-policy precedence are retained at lines 528–540. No E5 logic defect found in the sweep.
+- [Pass] Product-only guidance has a hard deadline, review, measurable exit and escalation, keeps unrelated work and gates running (`skills/3-weekly/radar/SKILL.md:545`), and propagates through coaching, Sink A, operator checkbox, Top 3 and no-SOP fallback (lines 640–641, 805–808, 891–895, 951). Step 0 bounds observations and separates live tracker facts (lines 97–119); Step 1 handles Git's inclusive seconds (lines 139–153). This extends the existing skill rather than adding a parallel mechanism.
+- [Pass] Ledger row `releases.sql:1193` matches the plan's 72/55/50/85 rating (`PROJECT/2-WORKING/GH-1972-RADAR-E5.md:35`). Synthetic walkthroughs explicitly identify their limits (`TESTS-RESULTS/2026-12-20+GH-1972/SUMMARY.md:3`), exercise distinct repeats versus a burst, route unavailability, seven days versus one observation, SOP override, product wording and cutoff (lines 18–58), and record a boundary probe (lines 65–73). These are manual evidence, not live smoke receipts.
+- [Pass] Narrow non-mutating probe: `PYTHONDONTWRITEBYTECODE=1 python3` reading SUMMARY.md bytes, computing `hashlib.sha256`, and comparing against its provenance JSON (exit 0) printed `summary bytes 3984 receipt 3984`, matching SHA-256 `6b618baefcf28bad8e8d88d45bc02265079005f38a2c0041859dafe88ed61631`, and `matches True`. A folded-description character count printed `953`, below 1024. Sources: `TESTS-RESULTS/2026-12-20+GH-1972/provenance.jsonl:1`; `skills/3-weekly/radar/SKILL.md:3`.
+- [Should] Required review inputs are not seeded. The DoD requires the complete diff from `94e0e8b3` and a whole-#1972 coverage determination; the supplied plan maps steps 1–3 but supplies only an issue URL (`PROJECT/2-WORKING/GH-1972-RADAR-E5.md:3`), and SUMMARY's baseline command discards source into `wc -l` (`TESTS-RESULTS/2026-12-20+GH-1972/SUMMARY.md:8`). The reported 17 lines and two quotations (lines 12–14) are insufficient to independently audit the complete delta, unchanged thresholds/persistence contracts and whole issue scope. Fix: Producer should seed the complete public baseline-to-candidate diff and relevant operator-authored #1972 acceptance text, with pinned revisions and provenance, in authorized review evidence, and point to them here. No new suite is requested. The red-control quotations are plausible manual evidence but their baseline source was not independently inspected this turn. Whole #1972 coverage: **unverified**, although mapped steps 1–3 appear addressed. Approval remains pending those inputs; qualification gates remain separate.
+
+Handing off to Producer — seed the missing review inputs and take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
