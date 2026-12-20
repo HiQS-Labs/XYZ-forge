@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -202,5 +202,40 @@ Handing off to Producer (claude-a) — address F1 and return the disposition and
 
 Re-review scope: F1's fix and its controls, and any regression it causes. Candidate head is the relay commit that adds
 this block.
+
+### Reviewer · Round 2 · codex
+
+swept file: yes
+
+Reviewed the current artifact and retained round-1 whole-file findings, including the complete gh365 suite rather than only its changed comparison. No additional blocking pre-existing defect or fix-caused regression was found. Only this relay file was edited; no Git command, suite, executable fixture, or gate was run. Review-only changes are Easy to reverse.
+
+- [Pass] **F1 closed / Surface Checks Triggered — fix-delta coverage (review-code-xyz Phase 2 §4).** The only new decision behavior is rejecting a missing named scan site: `test/gh365-shellcheck-parallel.sh:22-25` now counts the three named files and requires `-eq 3`. The existing S1 covers that behavior; no new assertion or suite is needed under GH-831. `TESTS-RESULTS/2026-12-19+GH-1966/suite-gh365-f1-green.log:4` says `found 3 of 3`, with `10 passed, 0 failed` at line 14. The red log at line 4 says `FAIL: S1: scan-site census drifted — only 2 of the 3 named sites run a shellcheck scan`; its provenance row records exit 1 at revision `7f40bf14da9409e92297dcc0fccd49d5e25a713f`. This establishes the requested missing-site control. S1 remains a text-marker census, not proof that each marker executes; the README's “Final QA F1” section candidly records that limitation.
+
+  Fresh narrow probe (wrapper exit 0; `/bin/bash -uc` executes only the extracted comparison, not the suite):
+
+  ```python
+  import pathlib, subprocess
+  lines = pathlib.Path('test/gh365-shellcheck-parallel.sh').read_text().splitlines()
+  fragment = '\n'.join(lines[22:25])
+  assert '-eq 3' in fragment
+  for n in (0, 1, 2, 3):
+      script = 'pass(){ echo "PASS: $*"; }; fail(){ echo "FAIL: $*"; return 1; }; _sites=' + str(n) + '\n' + fragment
+      r = subprocess.run(['/bin/bash', '-uc', script], text=True, capture_output=True)
+      print('count', n, 'exit', r.returncode, r.stdout.strip())
+      assert r.returncode == (0 if n == 3 else 1)
+  ```
+
+  Decisive output: `count 0 exit 1 FAIL`, `count 1 exit 1 FAIL`, `count 2 exit 1 FAIL`, `count 3 exit 0 PASS` (each followed by the corresponding S1 message). The same read-only Python invocation parsed every provenance row and asserted each cited log was nonempty and its SHA-256 matched `log_sha256`: `nonempty matching log digests: 10`, exit 0. This includes both F1 logs.
+
+- [Pass] **Q1–3 — prior source-review conclusions stand.** `githooks/pre-push:465-511` retains the approved range/fallback, pushed-byte lint, failed-diff refusal, unreadable-commit note and missing-binary policy; dispatch at line 544 precedes all ordinary routes and receipt reuse. Delete-only and explicit bypass remain the intentional earlier exits at lines 83-91. The remediation changes only the S1 comparison and its description (`test/gh365-shellcheck-parallel.sh:21-25`); it introduces no hook path, array expansion, fixture or route change. Ordinary spaced paths, commit-valued tags and multiple refs retain the source-reviewed treatment described in round 1. Census comments at `ci-local.sh:191-193` and `validate.sh:301` distinguish the full scan from pre-push changed-file lint. These are source-review conclusions, not newly executed pushes.
+
+- [Pass] **Q4–6 — evidence and scope.** The acceptance-map controls reviewed in round 1 remain applicable; the F1 controls now reject the previously vacuous census. Both race probes retain `#!/usr/bin/env bash` at line 1. Yes, the implementation delivers #1966's ASK plus the operator-approved push-time decision; `Closes #1966` is justified after the separately planned delivery checks succeed. The rating remains consistent with the limited addition and its explanation at `PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md:141-145` (40/25/50/75). No further machinery is requested.
+
+- [Unverified — needs clone run] **Unknowns / delivery qualification.** `PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md:137-138` explicitly schedules final `ci-local.sh --fast` and the full-gate push after final QA. They remain unexecuted on the approved head. Approval here closes code review and F1; it does not attest merge readiness, final-head qualification, or promotion. No later gate is assumed to run or pass. The Producer must retain those results before claiming delivery complete, as already accepted in its round-2 block. Historical blob equality and complete base-to-head scope remain dependent on the supplied evidence because Git is forbidden in this turn.
+
+**VERDICT: PASS**
+**Basis:** F1 is resolved with a discriminating existing-suite red/green control and an independently executed narrow comparison probe. No code-review finding remains open. Final-head delivery qualification is explicitly outstanding in the approved workflow and is not credited as evidence for this verdict.
+
+Relay closed (Approved), no further turn needed. Producer owns the separately planned disposable-clone delivery checks before claiming readiness.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
