@@ -23,7 +23,7 @@ related: [skills/2-daily/advance/SKILL.md, skills/1-hourly/8-minutes/SKILL.md, s
 
 | What was just completed | What's next |
 |---|---|
-| Provisioned fresh task clone off `origin/development@a73124880`, completed recon, PRS pickup (`70/52/50/85`), and revised plan after Codex Plan QA Round 1 (`R1`, `R2`). | Complete Codex Plan QA Round 2, then admit start and execute Steps 1–4. |
+| Plan QA approved by Codex (`bbf7b570e`); `--accepted-start` & `attempt-start` recorded; edited `advance`, `8-minutes`, and `recon` (`handsfree` untouched); passed `releases_app.py check`, `pdda.sh run`, and `ci-route.sh` (`tier=1`). | Write `TESTS-RESULTS/2026-12-21+GH-1981/` walkthroughs + red controls, run Codex Final QA, push from disposable clone, open PR, run own QA, merge, and redeploy via `skills-army-hq`. |
 
 ## Why & Grounded Recon (`development@a73124880`)
 
@@ -97,3 +97,9 @@ Test non-scope (GH-831): No new `test/` suite, `validate.sh` TESTS entry, or run
 - **Final QA:** Independent Codex relay review (`relay-system/2026-12-21/gh1981-final-qa.codex.md`) on the exact committed diff and `TESTS-RESULTS/2026-12-21+GH-1981/` evidence.
 - **Push & Merge:** Push exact approved commit from a separate disposable push clone with installed/verified pre-push hook; verify hosted CI on exact PR head SHA; run operator-requested post-PR QA round before merge, post-merge local `wave_reconcile.py`, checkout retirement, and `skills-army-hq` redeployment of `advance`, `8-minutes`, and `recon` from verified merged `development`.
 - **Rollback:** Revert the single commit (pure Markdown wording changes); re-sync previous revision via `skills-army-hq` if already deployed.
+
+## Lessons Learned (For Future Agents)
+
+- **Separate requirement evidence from unmet-state evidence:** Static ownership files (such as `CODEOWNERS`) prove potential reviewers, not an active mandatory unmet gate. Keeping `Unknown` (missing proof) distinct from `Confirmed` (live-verified unmet on the critical path) prevents proactive lookahead from generating speculative noise.
+- **Preserve the non-terminal forecast carve-out and termination split:** In `/8-minutes`, non-blocking upcoming human/team forecasts must never trigger `required decision` / `hard blocker` termination. When an actual blocker stops observation, a separately owned watch cancels and verifies inactivity (`line 41`), whereas factory mode reusing an owner job marks only the observer note terminal (`line 16`) and R9 ends observation without landing or refresh (`line 14`).
+- **Repo-wide `LESSONS-LEARNED.md` admission:** `NO_ENTRY` — single-run skill documentation change with no recurring repo-wide incident.
