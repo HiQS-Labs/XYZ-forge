@@ -608,9 +608,7 @@ Every `--super` run requires **four distinct model-family slots**:
     reversible fixes may be applied locally; in report-only callers (`review-pr-xyz --super`), the
     reviewer **never** edits, commits, or pushes and instead hands remediation back to the PR author.
   - Recompute blast radius from the remediation delta; when a fix moves into a shared surface (formatter,
-    middleware, helper, base component), trace the affected callers under Phase 1 Lane A. A fix that stays
-    within the named findings keeps scoped delta verification **only when it does not alter design**; edits
-    that extend beyond the named findings **or** alter design still take the mandatory full Stage 1+2 re-run.
+    middleware, helper, base component), trace the affected callers under Phase 1 Lane A.
   - After remediation, re-verify required tests/CI and lint delta at the new revision and run scoped
     delta verification with an independent family different from both author and all fixers (or a full
     Stage 1+2 re-run if edits extend beyond named findings or alter design).

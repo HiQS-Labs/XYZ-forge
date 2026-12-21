@@ -319,8 +319,9 @@ doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models
        `hold: slow-path` intact and route to human review. Staged AI runs only as prep if requested,
        or under an operator-authorized eligible non-author procedural override per repo policy (never
        self-override, never on the Human-Mandatory Floor, never over `CHANGES_REQUESTED`, never
-       waiving required CI or the Fast Path floor), which still posts a SHA-bound receipt and hands
-       off to a human for landing.
+       waiving required CI or the Fast Path floor), which posts a SHA-bound receipt only as
+       [§4](#4-sha-bound-slow-path-receipt--freshness-invariant) allows (none while a gating `Unknown`
+       is unresolved) and hands off to a human for landing.
      - **Eligible AI Panel route** (e.g., `PR# % 3 == 0` outside the Human-Mandatory Floor): run
        canonical [`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review)
        Stages 1–2 (and Stage 3 delta verification after author remediation if needed) in the
