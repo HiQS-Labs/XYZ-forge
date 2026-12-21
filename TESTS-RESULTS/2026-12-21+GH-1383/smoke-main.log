@@ -1,0 +1,117 @@
+{
+ "label": "main",
+ "rc": 4,
+ "secs": 2555.6,
+ "events": [
+  {
+   "op": "clone",
+   "args": [
+    "--quiet",
+    "<smoke-root>/origin.git",
+    "<tmp>/merge-cleanup-local-v4wtuetn/repo"
+   ],
+   "rc": 0,
+   "secs": 2.9,
+   "hook": []
+  },
+  {
+   "op": "full_suite",
+   "secs": 1507.0,
+   "result": ""
+  },
+  {
+   "op": "push",
+   "args": [
+    "--force-with-lease=refs/heads/development:7fc4a29d70454cb5a938cf5d4d5a8ba68325aa67",
+    "origin",
+    "refs/heads/development:refs/heads/development"
+   ],
+   "rc": 0,
+   "secs": 355.1,
+   "hook": []
+  },
+  {
+   "op": "writer",
+   "secs": 31.4,
+   "result": true
+  },
+  {
+   "op": "push",
+   "args": [
+    "origin",
+    "HEAD:development"
+   ],
+   "rc": 0,
+   "secs": 425.7,
+   "hook": []
+  }
+ ],
+ "origin_log": "26ac4f2ab 45c74bcec chore: reconcile after PRs #1, #2\n45c74bcec c84eee595 72f6eb706 Merge pull request #2 from smoke/b\nc84eee595 7fc4a29d7 52facc9b8 Merge pull request #1 from smoke/a\n72f6eb706 7fc4a29d7 smoke: ledger-only edit on smoke/b\n52facc9b8 7fc4a29d7 smoke: ledger-only edit on smoke/a\n7fc4a29d7 36b86572b feat(GH-1383): document --landing-plan local and default_landing_plan",
+ "pr_states": {
+  "1": [
+   "MERGED",
+   "c84eee5953ac22ef95617368f38cd6910d71e961"
+  ],
+  "2": [
+   "MERGED",
+   "45c74bcec4467bfd9e145bf5de28864aea97539e"
+  ]
+ },
+ "writer_calls": [
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,state,isDraft,title,body,mergeable,headRefOid,headRefName,baseRefName,labels,mergeCommit,url,reviewDecision"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "files"
+  ],
+  [
+   "pr",
+   "view",
+   "1",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ]
+ ]
+}
+
+--- stdout ---
+merge-cleanup: Landing will close: none
+merge-cleanup: Landing will close: none
+merge-cleanup: PR #1: merged locally as c84eee5953
+merge-cleanup:   B1: classification: keep=theirs generation ours/theirs=(3712, 3712) replay=1 op(s)
+merge-cleanup:   B1: check --rebuild on the kept side: rc=0
+merge-cleanup:   B1: roadmap update GH-223 (raw_text): rc=0 
+merge-cleanup:   B1: releases-merge-resolve.sh: rc=0
+merge-cleanup:   B1: removed verified rebuild backup: releases.db.bak
+merge-cleanup: PR #2: merged locally as 45c74bcec4
+merge-cleanup: Landing will close: none
+merge-cleanup: closing keywords in 7fc4a29d70..45c74bcec4 against 2 pinned member PR(s):
+merge-cleanup:   none
+merge-cleanup: Running the full suite once on the candidate 45c74bcec4 (./validate.sh --parallel 4)...
+merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
+merge-cleanup:   pre-push: documentation gate GREEN in 354s — pushing.
+merge-cleanup: --landing-plan local published 7fc4a29d70..45c74bcec4 to origin/development (2 merge commits, one push)
+merge-cleanup: GitHub confirms #1, #2 MERGED at their pins
+merge-cleanup: ✅ local wave_reconcile for PRs #1, #2 passed
+merge-cleanup: ✅ chore: reconcile after PRs #1, #2 committed; primary is clean at origin/development
+merge-cleanup: Landing clone kept for the sweep command: <tmp>/merge-cleanup-local-v4wtuetn/repo
+merge-cleanup: STATUS: landed, QA pending — record a verdict with --record-sweep <file> --batch batch-20261221T231318Z-1 (batch: https://example.invalid/issues/900)
+merge-cleanup:   sweep: T=$(mktemp -d) && git clone --no-local <tmp>/merge-cleanup-local-v4wtuetn/repo "$T" && cd "$T" && bash validate.sh --sequential --subsystem small
+merge-cleanup:   review: the separate post-merge regression review (SKILL.md drive loop step 7) over 7fc4a29d70..26ac4f2ab0
+
+--- stderr ---

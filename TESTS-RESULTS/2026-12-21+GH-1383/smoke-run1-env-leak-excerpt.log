@@ -1,0 +1,16 @@
+[parallel] gh777-start-task-prior-art.sh rc=1
+[parallel] gh267-express-skill.sh rc=1
+FAILED in parallel (rc=1): gh777-start-task-prior-art.sh — re-running it alone to see if that verdict survives
+AttributeError: 'str' object has no attribute 'get'
+FAILED in parallel (rc=1): gh267-express-skill.sh — re-running it alone to see if that verdict survives
+  FAIL: issue #999 remained open
+  FAIL: manifest item state: dialed_in
+  FAIL: active doc not reconciled
+  FAIL: remote development out of sync
+  FAIL: express-resumed tick missing
+  FAIL: second resume failed: express-refused: rule=resume-identity — native issue read failed: Traceback (most recent call last):
+IsADirectoryError: [Errno 21] Is a directory: '/tmp/gh267-express.tdFkuN/gh-state'
+  FAIL: post-ship resume failed: express-refused: rule=resume-identity — native issue read failed: Traceback (most recent call last):
+IsADirectoryError: [Errno 21] Is a directory: '/tmp/gh267-express.tdFkuN/gh-state'
+  FAIL: post-ship doc not reconciled
+  FAIL: resume succeeded despite reconcile failure
