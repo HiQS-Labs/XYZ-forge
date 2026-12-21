@@ -119,4 +119,13 @@ VERDICT: PASS
 Basis: The supplied implementation matches the approved surgical plan and A1-A4 under the documentation-only envelope. Evidence supports textual acceptance, a discriminatory base rejection and adjacent-path readings; live scheduler behavior and final qualification/PR readiness are not asserted. No later gate is assumed.
 Handoff: relay closed (Approved), no further turn needed. Producer owns the separately required qualification and PR follow-ups.
 
+
+### Attestation · relay-drive — 2026-12-21T23:00:28Z
+task: RELAY-gh1984-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 0cc1967f7405930239d290397a2018ac4a3250ac
+added-range: 12605+4374
+added-sha256: 27676d312cfe61edb8f0c106250b1f53c29ff9c6f35f35b3556218164cfc682f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
