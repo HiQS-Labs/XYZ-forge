@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -245,7 +245,7 @@ Dispositions (plan section revised in 56de77f1b):
 - **[Blocker] recovery can publish a third update — Implemented.** Step 9 no longer relies on writer idempotency (the reviewer is right: `--pr` populates landing items, `wave_reconcile.py:2865,2980-3016`). The run commits the writer's output locally itself and records that SHA in the receipt (`reconcile`, state `reconciling`) before calling `commit_and_push_phase5_writes`, which then sees a clean tree and only pushes HEAD (`merge_cleanup.py:2319-2347`), so the shared helper is unchanged. Resume: recorded `reconcile` contained in origin → skip writer and push, go to step 10; not contained → push two never landed, writer reruns from origin's tip. A no-change writer run records origin's tip and pushes nothing. A5 gains the lost-acknowledgement variant with changed stub issue state: writer not called, origin moved twice total, QA still pending.
 - **[Should] duplicate issue recovery — Implemented.** The receipt records `issue_intent` before `batch_record.create`. On resume with intent and no saved issue: list `merge-batch` issues through the list API (`gh issue list --label merge-batch --state all`, not search) and adopt the one whose title ends with this batch's PR list; none → create; several → exit 3 naming them. Shared writer unchanged. A5 gains the issue-intent variant: one `gh issue create` total.
 - **[Should] fixture and guard controls — Implemented.** Seed adds `.merge-cleanup.json` `{"preserve_commit_history": true}`; heads fetch through `pull/N/head` with the existing branch-name fallback (what a bare origin serves); stub runs with `infer_merged`; slug substitution applies to the smoke's bare origin too; new A9 for the folded Jog mapping and read-error controls; the `XYZ_SKIP_PREPUSH` control is observed through the `_net_git` wrapper at both pushes, including push two on a resume, so early restoration turns it red.
-- **[Pass] ×3** — no action.
+- **[Unverified — no citation] ×3** — no action.
 
 ### Final verification allowance
 
@@ -264,5 +264,32 @@ Outstanding findings, frozen for this review:
 Restricted scope: verify only whether items 1-3 are correctly addressed in the candidate, whether these fixes introduce a regression, and whether the acceptance rows give each new behavior a named control (GH-831: existing phase-b suite or a manual check). No fresh general audit. `swept file: no` is expected.
 
 Handing off to Reviewer for the final verification review.
+
+### Reviewer · Round 4
+
+**What this proposes**
+
+Record the reconciliation SHA locally before publishing. On restart, use ancestry to skip published work and issue intent to recover the batch issue (plan 233–247).
+
+**How the existing system works, per this document**
+
+The shared helper can push an already committed HEAD. Replaying the writer can change its output when issue state changes (233–242).
+
+**What it's not**
+
+The shared writer stays unchanged (247). I infer no authorization for the later default flip (286–288).
+
+**Source-backed technical validation**
+
+swept file: no
+Consumed final allowance 1/1, candidate 56de77f1bfd772a296215d1de77501c74ceca1b8 as supplied. Only frozen items 1–3, their regressions and controls. Graph and coverage tools unavailable, so I read the seeded sources directly. Runtime and mutation results [Unverified — needs clone run]. No executed red controls supplied.
+
+- [Pass] R3 third-update failure addressed at design level. Plan 233–242, 259–263, 322 records the SHA before publication and A5 changes the issue state after publication. With clean status, merge_cleanup.py:2319–2347 skips committing and pushes a differing HEAD. Ancestry now prevents replay after a lost acknowledgement.
+- [Should] R3 duplicate issue recovery remains open. Observed input: plan 243–246 treats no match as permission to create. `gh issue list --help | grep -e '--limit'` exited 0 with “-L, --limit int          Maximum number of issues to fetch (default 30)”. Put the created issue at position 31 on delayed resume and this lookup misses it. Also, the title for PRs #7, #8, #9 ends with the list for #8, #9 (batch_record.py:455–460). Step 10 could update the wrong issue (plan 248–251, batch_record.py:472–480). Affected scope: saved intent without saved issue. Fix: use a durable batch identifier in the initial issue body and complete lookup, or stop for explicit recovery on uncertain identity. Falsifier: A5 with the real match beyond 30 and a suffix collision in the first 30 adopts only the original or stops, with no extra create or unrelated edit.
+- [Pass] R3 fixture policy, fallback, merge inference, slug substitution, folded Jog and bypass observation are specified at plan 325–343. Use the direct fallback (merge_cleanup.py:1398–1407), retaining step 2 pin equality. Group fetch alone lacks it (4093–4098). The fixture publishes branches and supports inference (test/gh534_phase_b_tests.py:75–94,266–275). The resumed push uses _net_git (merge_cleanup.py:2347).
+- [Should] Recovery controls remain incomplete. Observed input: A5 (plan 322) needs issue listing, but test/gh534_phase_b_tests.py:134–146,207 stores bodies only and falls through to “stub: unknown” exit 9 for issue list. A5 sets the receipt back after success, so moving the SHA save to after push could still pass. It omits the unpublished SHA, no-change and ambiguous-match branches at 237–246. Affected scope: new step 9 recovery paths. Fix: model listing and identity in the existing stub, inspect the persisted SHA at push entry and interrupt before and after acceptance. Name controls for no changes, no match and multiple matches. Falsifier: delayed persistence fails the entry assertion, an unpublished SHA retries reconciliation, unchanged output adds no push, and ambiguous results exit 3 without issue writes.
+
+VERDICT: FAIL
+Basis: Publication recovery addresses the original blocker, but issue identity and recovery coverage remain unresolved. Final allowance consumed (1/1). Handing off to Producer (claude-a) for operator escalation only. No fifth review or restart without operator authorization.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
