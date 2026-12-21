@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Planned (Round 2 QA folded; awaiting Codex plan QA Round 3)
+status: Planned (Round 3 QA folded; awaiting final verification of the two Round 3 fixes)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,7 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Round 2 returned Changes Requested on `fbfe569a0`; its findings are folded here (see [dispositions](#plan-qa-dispositions-round-2)). No skill file has been edited. | Codex plan QA Round 3. After approval only: accepted start, attempt booking, then the implementation list below. |
+| Codex plan QA Round 3 left two exact recipe bugs (failed sweep not propagated; probe step floored at 1 s, cleanup deadline per call); both are fixed here (see [dispositions](#plan-qa-dispositions-round-3)). No skill file has been edited. | Restricted final verification of those two fixes. After approval only: accepted start, attempt booking, then the implementation list below. |
 
 ## Quad Concepts
 
@@ -341,8 +341,9 @@ rule 5, GH-564, with "Containers: see Container Safety Rail below.").**
 >    timeout all end in the same teardown: it drops the recorded ID, or, with no ID, discovers by **both**
 >    ownership labels. A create that returned no ID and lists nothing is **residual uncertainty**, never
 >    clean: the daemon may still finish it. **One monotonic deadline** covers create, start, readiness,
->    fixture load and probes; each step gets only what is left, and none starts after it. Inventory and
->    cleanup have their own 30 s. Every `docker` call that can block runs under `wd` (stock macOS has no
+>    fixture load and probes; each step gets exactly what is left (no floor), and none starts after it.
+>    Inventory and cleanup run in their own windows, **one shared 30 s deadline per phase** (the start sweep,
+>    the exit teardown), opened once and spent across all that phase's calls, never 30 s per call. Every `docker` call that can block runs under `wd` (stock macOS has no
 >    `timeout`); it returns 124 on expiry, and killing the client does not stop the container, so the exit
 >    trap removes it. Use `CLOCK_MONOTONIC`: stock macOS `time.monotonic()` restarts in every process.
 >
@@ -357,10 +358,13 @@ rule 5, GH-564, with "Containers: see Container Safety Rail below.").**
 >    print(now + float(sys.argv[1]))" "$1"; }   # absolute deadline, N seconds from now
 >    wd() { python3 -c "$T
 >    end = float(sys.argv[1])
->    if now >= end: sys.exit(124)
->    try: sys.exit(subprocess.run(sys.argv[2:], timeout=max(1, end - now)).returncode)
+>    rem = end - now
+>    if rem <= 0: sys.exit(124)   # spent: do not launch the child
+>    try: sys.exit(subprocess.run(sys.argv[2:], timeout=rem).returncode)   # exact remainder, no floor
 >    except subprocess.TimeoutExpired: sys.exit(124)" "$@"; }
->    tidy() { wd "$(at 30)" "$@"; }   # inventory and cleanup: own bound, never the probe budget
+>    CLEAN=0   # cleanup deadline of the current phase; 0 = already spent
+>    window() { CLEAN=$(at 30) || CLEAN=0; }   # open ONE 30 s window per phase (sweep, teardown)
+>    tidy() { wd "$CLEAN" "$@"; }   # every inventory and cleanup call shares that window, never the probe budget
 >    drop() {  # exact ID, its anonymous volumes, then proof
 >      local vols v out left
 >      vols=$(tidy "${D[@]}" inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1") || echo "RESIDUAL? mounts unreadable: $1"
@@ -374,6 +378,7 @@ rule 5, GH-564, with "Containers: see Container Safety Rail below.").**
 >    cid= tried=
 >    teardown() {
 >      local ids= id nets
+>      window
 >      if [ -n "$cid" ]; then drop "$cid"
 >      elif [ -n "$tried" ]; then
 >        ids=$(tidy "${D[@]}" ps -aq --filter label=xyz.super.review=1 --filter "label=xyz.super.run=$RUN" \
@@ -384,15 +389,16 @@ rule 5, GH-564, with "Containers: see Container Safety Rail below.").**
 >      nets=$(tidy "${D[@]}" network ls -q --filter "label=xyz.super.run=$RUN") && [ -z "$nets" ] || echo "RESIDUAL? network for run $RUN"
 >    }
 >    sweep() {  # SWEEP = item 6 selector; any failed inventory aborts the whole sweep and says so
->      local old json picks id
->      old=$(tidy "${D[@]}" ps -aq --filter label=xyz.super.review=1) || { echo "RESIDUAL? sweep aborted, ps failed (rc=$?)"; return 1; }
+>      local old json picks id rc
+>      window
+>      old=$(tidy "${D[@]}" ps -aq --filter label=xyz.super.review=1) || { rc=$?; echo "RESIDUAL? sweep aborted, ps failed (rc=$rc)"; return $rc; }
 >      [ -n "$old" ] || return 0
->      json=$(tidy "${D[@]}" inspect $old) || { echo "RESIDUAL? sweep aborted, inspect failed (rc=$?)"; return 1; }
->      picks=$(printf '%s' "$json" | python3 -c "$SWEEP" "$(date +%s)" "$(hostname)") || { echo "RESIDUAL? sweep aborted, selector failed (rc=$?)"; return 1; }
+>      json=$(tidy "${D[@]}" inspect $old) || { rc=$?; echo "RESIDUAL? sweep aborted, inspect failed (rc=$rc)"; return $rc; }
+>      picks=$(printf '%s' "$json" | python3 -c "$SWEEP" "$(date +%s)" "$(hostname)") || { rc=$?; echo "RESIDUAL? sweep aborted, selector failed (rc=$rc)"; return $rc; }
 >      for id in $picks; do drop "$id"; done
 >    }
 >    trap teardown EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
->    sweep
+>    sweep || exit $?   # failed inventory: stop with its status before any create; the trap still tears down
 >    DEADLINE=$(at "$BUDGET_S") || exit
 >    tried=1
 >    cid=$(wd "$DEADLINE" "${D[@]}" create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 \
@@ -415,8 +421,8 @@ rule 5, GH-564, with "Containers: see Container Safety Rail below.").**
 >    before creating, pass `docker inspect` of the containers labeled `xyz.super.review=1` to the selector
 >    below and `drop` only the IDs it prints: both ownership labels, over 2 hours old, same host, and the
 >    owning script process gone. Anything else, including a reused PID, is left in place (name stale ones in
->    the report). A failed `ps`, `inspect` or selector aborts the sweep with a `RESIDUAL?` line; it is never
->    read as "no orphans". Never run `docker system prune` or any other prune.
+>    the report). A failed `ps`, `inspect` or selector aborts the sweep with a `RESIDUAL?` line **and the
+>    script exits with that status before any `create`**; it is never read as "no orphans". Never run `docker system prune` or any other prune.
 >
 >    ```python
 >    # argv: <now epoch> <this host>; stdin: `docker inspect` JSON
@@ -555,8 +561,10 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
      fresh-owned, unlabeled, one-label-only and other-host → prints the stale inactive ID only. Red control:
      remove the liveness check → the active ID appears. Then a live unlabeled bystander survives a real
      sweep (remove it afterwards by ID). Failed inventory: a throwaway `docker` shim makes the sweep's
-     `ps` exit 124 and, separately, its `inspect` exit 1 → a `RESIDUAL? sweep aborted` line with that status
-     and no `rm`. Red control: the bare `old=$(…) && …` form stays silent.
+     `ps` exit 124 and, separately, its `inspect` exit 1 → a `RESIDUAL? sweep aborted` line with that status,
+     the script exits non-zero with that same status, and the shim records zero `create` and zero `rm` calls.
+     Red controls: the bare `old=$(…) && …` form stays silent; a bare `sweep` (no `|| exit $?`) goes on to
+     `create`.
    - **D3** `--pull never` with an uncached tag → the specific refusal (`No such image: <ref>`), not merely a
      nonzero exit; image list unchanged; argv recorded. **Offline success:** set `HTTPS_PROXY` and
      `HTTP_PROXY` to a closed port and show `docker manifest inspect` failing to connect in that environment;
@@ -573,7 +581,11 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
      shim withholds the ID, then interrupted → both-label discovery removes it; ID absent.
      **Never-ready:** `READY=(false)` and a small `BUDGET_S` → exit 124 within the budget plus cleanup, exact
      ID absent; on macOS run it with `/usr/bin/python3` too. Red control: give the readiness loop a fresh
-     deadline per call → it outlives an outer bound.
+     deadline per call → it outlives an outer bound. **Exact remainder:** a 0.5 s step under a 0.3 s remaining
+     deadline exits 124, not 0 (red control: the old `max(1, remaining)` floor lets it succeed); a spent
+     deadline launches no child. **One cleanup window:** several slow cleanup calls (shim sleeps) together
+     stop at the one 30 s window, not 30 s each (scaled down for the test; red control: a fresh window per
+     call runs N times as long).
    - **D5** `mariadb:10.11` and `redis:7-alpine` start within the limits and tear down clean. Red control:
      without tmpfs, record the anonymous volume name, show the label-only volume check is empty while that
      volume exists, then `rm -fv` and confirm by exact name that it is gone.
@@ -665,6 +677,23 @@ Reviewer: Codex, on `4331fe8d6`. Verdict: Changes Requested. All findings accept
 | 15 | Nit | #1789 counted as a review-skill incident | Labelled adjacent relay QA evidence. |
 | 16 | Nit | Equal-length `description` rewrite would pass S5 | S5 compares values byte for byte. |
 
+## Plan QA Dispositions (Round 3)
+
+Reviewer: Codex (Sol, high), on `bd2b123b6`. Closed all Round 2 follow-ups except two recipe bugs; both accepted.
+
+| # | Severity | Finding scope | Disposition |
+|---|---|---|---|
+| 1 | Blocker | C12.5, D2: a failed sweep returned non-zero but the bare `sweep` call ignored it and went on to `create` | `sweep || exit $?`; `sweep` now returns the failing step's own status; the `EXIT` trap still tears down and does not mask the status. D2 asserts `RESIDUAL?`, a non-zero exit with that status and zero `create`/`rm` calls. |
+| 2 | Blocker | C12.5, D4: `max(1, remaining)` gave a spent or nearly spent deadline a 1 s floor; cleanup got a fresh 30 s per call | `wd` computes `rem = end - now`, returns 124 without launching when `rem <= 0`, else passes the exact `rem` as the timeout. `window` opens one 30 s deadline per cleanup phase (start sweep, exit teardown); `tidy` passes it to every `ps`, `inspect`, `rm`, `volume inspect` and `network ls` call. One window per phase, not one per script, because the sweep runs at the start and the teardown at the end of a probe that may use 300 s. D4 adds the 0.5 s-under-0.3 s and shared-window cases. |
+
+Authoring check (not acceptance evidence): the recipe was extracted from this file and run under `/bin/bash`
+3.2 with stock Python 3.9 against a fake `docker`. A failed `ps` (rc 124) and a failed `inspect` (rc 1) each
+printed `RESIDUAL? sweep aborted`, exited with that status and recorded zero `create` and zero `rm`; the bare
+`sweep` form went on to `create`. A 0.5 s command under a 0.3 s remainder exited 124 (the `max(1, …)` form
+exited 0); a spent deadline launched no child. With each cleanup call slowed to 0.6 s and the window scaled
+to 1.0 s, teardown stopped at the one window (6 calls, 1.98 s total); a fresh window per call ran 8 calls in
+3.85 s. No real daemon call was part of this run.
+
 ## Plan QA Dispositions (Round 2)
 
 Reviewer: Codex, on `fbfe569a0`. Verdict: Changes Requested (3 Blockers, 2 Shoulds, 3 adjudicated items). All
@@ -675,7 +704,7 @@ accepted. Where this table differs from Round 1 rows (registry-verified digest, 
 | 1 | Blocker | C12.5–6, D4: interrupted `create` read as clean; failed sweep inventory silently continued | Recorded ID used when present; fallback needs both ownership labels; a `create` with no ID and nothing listed is residual uncertainty with run label and recovery command; `ps`, `inspect` or selector failure aborts the sweep with a `RESIDUAL?` line; D2 and D4 add the failure and in-flight cases. |
 | 2 | Blocker | B3, B1: host-script fence not proven independently | Red arms are per assertion (step 6); B3a fails the sentinel itself while the stock launch succeeds; the helper is presented as the Phase 1 step; B1d exercises the unmodified `merge-cleanup` delegation. If that arm drops the flag, B1 is unmet and the plan is revisited. |
 | 3 | Blocker | C12.4: untrusted SQL could reach the bridge path | Default bridge allows outbound traffic: reviewed SQL runs only with `--network none` and `docker exec`; the published port is for reviewer-controlled fixtures and clients; otherwise recorded under `Unknowns`. |
-| 4 | Should | C12.4, D4: timeouts reset per call | One deadline across create, start, readiness, fixture and probes; `max(1, remaining)` per step and no new step after expiry; cleanup keeps its own 30 s; D4 adds never-ready. **Deviation from the requested code:** `CLOCK_MONOTONIC`, not `time.monotonic()`, which restarts per process on stock macOS Python (§2). |
+| 4 | Should | C12.4, D4: timeouts reset per call | One deadline across create, start, readiness, fixture and probes; `max(1, remaining)` per step and no new step after expiry; cleanup keeps its own 30 s (both superseded by Round 3 rows 1–2); D4 adds never-ready. **Deviation from the requested code:** `CLOCK_MONOTONIC`, not `time.monotonic()`, which restarts per process on stock macOS Python (§2). |
 | 5 | Should | C9, B10: design-change rerun trigger weakened | Scoped delta only when the fix does not alter design; B10 adds the design-altering case. |
 | A | Item | Mandatory online provenance lookup | Removed. Trust assumption stated; local `docker image inspect` only; D3 proves success with registry access blocked. **Limit:** a local build tagged under an official name is not detectable offline (§2), so C12.3 states it instead of claiming rejection. |
 | B | Item | Explicit local endpoint pinning | Named `DOCKER_CONTEXT` resolution; both settings checked; remote or two different sockets skips; variables cleared and socket pinned; B2a–c added. |
