@@ -230,14 +230,21 @@ protocol".
    calls would stop on the second), refusing when the writer is missing; then
    `releases_app.py check`, `pdda.sh issue-doc-sync` once, and `commit_and_push_phase5_writes`
    once with that message (its push goes through the hook; the sanitized environment applies).
-   Any failure: exit 3, resumable. On a resume after a reconcile push whose receipt update was
-   lost, the same steps run again: the writer is idempotent (GH-421: on an already reconciled
-   tree it writes nothing, `wave_reconcile.py` "Nothing to reconcile"), so the tree stays clean,
-   `commit_and_push_phase5_writes` finds HEAD equal to origin and pushes nothing. Proof of
-   reconciliation is the writer's own run on origin's tip, never a commit subject. The batch issue
-   is opened only when the record has none; the window between `gh issue create` returning and
-   `batch_record.create` saving is that existing helper's, shared by every landing plan, and is
-   not changed here.
+   Any failure: exit 3, resumable. **Publication is recorded, not re-derived.** After the writer,
+   the check and the sync, the run commits locally itself and writes that commit's SHA into the
+   receipt (`reconcile`, state `reconciling`) **before** calling `commit_and_push_phase5_writes`,
+   which then sees a clean tree and only pushes HEAD (`merge_cleanup.py:2319-2347`; the shared
+   helper is not changed). A writer run that changes nothing records origin's tip as `reconcile`
+   and skips the push. On resume, a recorded `reconcile` already contained in
+   `origin/<integration>` skips the writer and the push and goes to step 10, so a lost
+   acknowledgement never replays the writer against changed GitHub state (the writer is not
+   idempotent under `--pr`: `wave_reconcile.py:2865,2980-3016`); a recorded `reconcile` not on
+   origin means push two never landed, and the writer runs again from origin's tip. **Batch
+   issue.** Before calling `batch_record.create`, the receipt records `issue_intent`. On resume,
+   a batch with no issue and a recorded intent first lists the `merge-batch` issues (`gh issue
+   list --label merge-batch --state all`, the list API, not search) and adopts the one whose title
+   ends with this batch's PR list; none found → create; more than one → exit 3 naming them. The
+   shared writer is unchanged.
 10. **Sweep.** Mark reconcile ok, recompute sweep inputs against the landing clone (which holds
     the landed and reconciled `origin/<integration>`, unlike the operator's primary) with
     `batch_record.finalize_sweep_inputs(batch, clone, ...)`, update the batch issue, and end as
@@ -249,7 +256,7 @@ protocol".
 
 **Resume.** The landing receipt is one JSON file per integration branch beside the existing
 attempt records (`.tick/merge-cleanup/<owner>-<repo>/local-<integration>.json`): base,
-candidate, order, pins, per-PR merge commits, state (`pushing` → `pushed` → `reconciled`) and the
+candidate, order, pins, per-PR merge commits, state (`pushing` → `pushed` → `reconciling` → `reconciled`), the reconcile SHA, the issue intent and the
 batch path. A run whose `--prs` numbers match an unfinished receipt resumes: fresh clone of
 origin; candidate on `origin/<integration>` → steps 8-10 with no merge; candidate absent and
 state `pushing` → the push never landed, so the receipt is dropped and the run starts fresh;
@@ -312,22 +319,28 @@ the same command, which resumes).
 | A2 | A non-ledger conflict (a) in a code file and (b) in `CHANGELOG.md` alone stops with nothing pushed | origin `development` unchanged; message names the PR and the file; B1 not called for (b); exit 2 |
 | A3 | (a) `development` and (b) a PR head moving after the fold and before the push stop with nothing pushed | (a) origin tip is the other writer's commit, "frozen base" diagnostic; (b) "head moved" diagnostic, origin unchanged; PRs still OPEN; exit 2 |
 | A4 | A failing full suite stops with nothing pushed | the stub suite ran (its log shows the candidate) and exited 1; "full suite failed" diagnostic; origin unchanged; exit 2 |
-| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; later runs report the pending QA, then done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 4 with the same batch id, no clone, no push; after `--record-sweep` covers it, run 4 exits 0 "already landed". Variant: the receipt is reset to `pushed` after a completed reconcile (lost update) and the run repeated: the writer runs, no reconcile commit, no third push, still one issue |
+| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; later runs report the pending QA, then done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 4 with the same batch id, no clone, no push; after `--record-sweep` covers it, run 4 exits 0 "already landed". Variant (lost acknowledgement): the receipt is set back to `reconciling` after push two and the stub issue state changed, then the run repeated: the writer recorder is not called, no third push, origin moved twice in total, QA still pending. Variant (issue intent): intent recorded and the stub issue created but the batch saved without it: the resume adopts it, one `gh issue create` in total |
 | A6 | `direct` and `group` unchanged | regression coverage, not a red control: the whole existing gh436 + gh534 phase A/B/C suites pass |
 | A7 | Policy key: `default_landing_plan` accepted (`direct`/`local`), other values and non-strings refused; default `local` routes a plain 2-PR execute to local; explicit `--landing-plan direct` wins | resolver checks on a temp policy file; one fixture run with the policy file written into the primary (local: merge commits with `^2` = pins and no `gh pr merge`); with `direct`: `gh pr merge` calls |
+| A9 | Folded Jog check | a member that adds an open Jog row for a member issue stops before publication ("Jog rows"); an unreadable Jog read stops too; origin unchanged; exit 2 |
 | A8 | A squash project (also with `--strategy merge`), `--integration-branch main`, `MERGE_CLEANUP_USE_HOSTED=1`, a primary missing one Forge gate file, and an origin slug other than `HiQS-Labs/XYZ-forge` (a fork with all three files) are refused before any clone | the specific diagnostic each; zero `git clone` calls through `_net_git`; origin unchanged; exit 2. The slug check accepts the canonical SSH and HTTPS URL forms |
 
 Red controls: A1-A5 and A7-A8 fail on the base commit, which has no `local` choice and no policy
 key. The A2-A4 and A8 checks assert the specific diagnostic and the stage reached (a clone count,
 a suite-log entry), not just exit 2 and an unchanged origin, so argparse's own exit 2 on the base
 does not satisfy them. For the local cases the fixture seeds origin, before the primary is cloned,
-with `.xyz/` in `.gitignore` and stubs of the three Forge gate files: `validate.sh` (logs the SHA it
+with `.merge-cleanup.json` `{"preserve_commit_history": true}`, `.xyz/` in `.gitignore` and stubs of the three Forge gate files: `validate.sh` (logs the SHA it
 ran on and whether `XYZ_SKIP_PREPUSH` was set; writes the exact-commit receipt; exits 1, or writes
 no receipt, when the test asks), `githooks/install.sh`, and `utils/py/gate_receipt.py check`; A8
 deletes one from the primary. The test patches the origin-slug lookup to `HiQS-Labs/XYZ-forge`
-(the fixture's origin is a bare path) and A8 patches it to a fork. Named controls: a suite run
-that writes no receipt stops before push one ("no full-gate receipt"), and a run started with
-`XYZ_SKIP_PREPUSH=1` in the environment shows it unset in the suite log and restored afterwards.
+(the fixture's origin is a bare path) and A8 patches it to a fork. PR heads are fetched by
+`pull/N/head` with the existing branch-name fallback, which is what a bare fixture origin serves;
+the stub GitHub runs with `infer_merged` so a member reads MERGED once its pin is on origin.
+Named controls: a suite run that writes no receipt stops before push one ("no full-gate
+receipt"); a run started with `XYZ_SKIP_PREPUSH=1` records, through the `_net_git` wrapper, that
+the variable is absent from `os.environ` at both pushes (including push two on a resume) and
+present again after return, so restoring it early turns the check red. The smoke applies the
+same slug substitution to its bare origin.
 Steps 6-7 run for real. The real
 hook stays stubbed in this fixture as in every phase-b test, and the real `wave_reconcile.py` is
 not in the fixture: the tests replace `run_local_wave_reconcile` with a recorder that writes one
