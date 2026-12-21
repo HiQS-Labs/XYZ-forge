@@ -813,8 +813,9 @@ execution authority; it only narrows what is already permitted.
    ```
 
    Report every `RESIDUAL` line with its IDs or run label and a bounded recovery command
-   (`ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=<run-id>`, then `rm -fv <id>`). At
-   the end of the review run, confirm that listing is empty; an unreadable listing is itself a residual
+   (`ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=<run-id>`, then `rm -fv <id>`). When a
+   probe script ran, confirm at the end of the review run that listing is empty (a run that skipped Docker,
+   or was refused it, issues no `docker` call, not even this one); an unreadable listing is itself a residual
    disclosure, and an empty one does not clear an unresolved create. `rm -fv` removes only that container's
    anonymous volumes; this is the only volume removal allowed (no `volume rm`, never a named volume).
 6. **Sweep only your own proven orphans.** Age alone never proves a container is orphaned. At script start,
