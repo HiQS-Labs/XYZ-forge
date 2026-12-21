@@ -430,6 +430,12 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    query `gh pr list --head <branch>` to verify whether the PR was registered before
    re-executing. Include the problem/result, issue mapping,
    relevant validation and relay evidence, dependencies and remaining limitations.
+   When the target's review-routing or Slow Path policy gates on a per-issue rating (for example
+   PDDA frontmatter `risk` / `ratings_provisional`), read each tracked issue's value from the one
+   place that policy names, never a copy (in a PDDA repo that is the plan doc's frontmatter, not
+   `releases.db`), and state it in the PR body. When it is missing or provisional, name the route
+   the policy assigns (for example its Human-Mandatory Floor) so the author can rate the plan doc
+   before review (GH-1954). This writes no rating and changes no routing; with no such policy, skip it.
    For each tracked issue, write `Closes #N` only when the issue map shows it fully delivered
    and either proof holds: the Step 8 final review's Approved verdict, from a reviewer chosen
    and recorded as [merge-cleanup](../../2-daily/merge-cleanup/SKILL.md) Step 5 requires of an
