@@ -135,4 +135,13 @@ VERDICT: PASS
 Basis: The surgical two-location wording plan satisfies the six requirements and preserves the existing lifecycle; source-backed consumer conflicts are explicitly deferred. This approves the plan only. Implementation, final-commit gates and delivery evidence remain outstanding, as its status table says.
 Handoff: relay closed (Approved), no further turn needed. Producer owns implementation and subsequent final QA outside this closed plan-review relay.
 
+
+### Attestation · relay-drive — 2026-12-21T22:56:01Z
+task: RELAY-gh1984-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 52ff1ff65d6b91ebcd84bac447e4a9c93bfa73c2
+added-range: 12614+5400
+added-sha256: 3c672d6f6bfe7cf8d11d46f2a566e583c04d29e81569d1ecc59db7dea0fadd50
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
