@@ -5,8 +5,8 @@ usage: witness_mutations.py <disposable-full-clone-root> <new-empty-scratch-dir>
 (env WIT_CODE: the checkout whose code and witnesses are copied and mutated, default the clone root)
 
 For each mutation: copy utils/py (or the merge-cleanup scripts) to a scratch directory, break ONE behaviour in the copy,
-run the existing manual witness against the copy (WIT_UTILS / WIT_SCRIPTS), and require that the named witnesses turn
-RED. The clone itself is never edited. Unmutated, every witness is green (see promotion-witnesses.log / defer-witnesses.log).
+run the existing manual witness against the copy (WIT_UTILS / WIT_SCRIPTS), and require that exactly the named witnesses
+turn RED: any other red witness (an outage, a rate limit) fails the run (GH-1979). The clone itself is never edited. Unmutated, every witness is green (see promotion-witnesses.log / defer-witnesses.log).
 """
 import json
 import os
@@ -35,7 +35,7 @@ MUTATIONS = [
     ("M1", "QA S4: verifier checks only the FIRST receipt entry", P,
      'for e in entries:\n        if e.get("gate")', 'for e in entries[:1]:\n        if e.get("gate")', {"P09"}),
     ("M2", "QA S4: the empty-selection refusal removed", P,
-     '    if not entries:\n        return fails + [f"no committed receipt for run {run_id} at {snap[:10]}"], None\n', "", {"Q18"}),
+     '    if not entries:\n        return fails + [f"no committed receipt for run {run_id} at {snap[:10]}"], None\n', "", {"P02", "Q18"}),  # P02 also asserts the empty-selection line
     ("M3", "QA S2: the PR source check removed (any branch or fork accepted)", P,
      'if meta["headRefName"] != "development" or meta["isCrossRepository"]:', "if False:", {"Q16", "Q17"}),
     ("M4", "QA S5: plain `git fetch origin development main` (no explicit destinations)", P,
@@ -57,7 +57,7 @@ MUTATIONS = [
     ("M7", "CR: the final head check skipped (READY printed from the pre-create snapshot)", P,
      "    snap = promotion_snapshot(root, number)\n", "    snap = snap\n", {"Q23"}),
     ("M8", "CR: gh commands no longer bound to origin's repository (--repo dropped)", P,
-     'return ["gh", *args, "--repo", _promo_target()]', 'return ["gh", *args]', {"P20", "Q10", "Q19"}),
+     'return ["gh", *args, "--repo", _promo_target()]', 'return ["gh", *args]', {"P20", "P21", "P36b", "Q10", "Q19"}),  # P21 reads the same argv; P36b's gh then meets a raw GH_HOST
     ("M9", "CR: a conflicting GH_REPO no longer refused", P,
      "if env and env.lower() != repo.lower():", "if False:", {"P27", "P27b", "Q24"}),
     ("M10", "CR: --verify-promotion --dry-run fetches and verifies again", P,
@@ -90,7 +90,7 @@ MUTATIONS = [
      "write only the focused checks you ran, plus the review's result in plain words, to the file with **a\n     `verdict:` first line**", {"D22"}),
     # ---- CodeRabbit fix round 2 (each turns its named new witness red)
     ("M23", "CR2: the github.com host dropped from the repository gh and the printed commands are bound to (a hostless --repo follows GH_HOST)", P,
-     'return f"github.com/{_PROMO_REPO}"', "return _PROMO_REPO", {"P20", "Q10", "Q13", "Q19"}),
+     'return f"github.com/{_PROMO_REPO}"', "return _PROMO_REPO", {"P20", "P21", "P36b", "Q09", "Q10", "Q13", "Q19"}),  # every reader of the bound name
     ("M24", "CR2: a GH_HOST that is not github.com no longer refused", P,
      'if host and host.lower().rstrip("/") != "github.com":', "if False:", {"P36", "Q25"}),
     ("M25", "CR2: SKILL.md Step 6 offers --defer-to-promotion without the deferred-full-gate condition", SK,
@@ -134,13 +134,13 @@ SELECTED = [m for m in MUTATIONS if not only or m[0] in only]
 with ThreadPoolExecutor(max_workers=int(os.environ.get("WIT_WORKERS", "6"))) as pool:
     outcomes = list(pool.map(lambda iv: run_one(*iv), enumerate(SELECTED)))
 for ac, title, fname, cmd, expect, red, rc in outcomes:
-    ok = expect <= red and rc == 1
-    print(f"MUTATION {ac}: {'RED AS EXPECTED' if ok else 'NOT RED'} - {title}; expected {sorted(expect)}, red {sorted(red)}")
+    ok = red == expect and rc == 1
+    print(f"MUTATION {ac}: {'RED AS EXPECTED' if ok else 'NOT PROVEN'} - {title}; expected {sorted(expect)}, red {sorted(red)}")
     results.append(ok)
     with open(PROV, "a") as fh:
         fh.write(json.dumps({"ac": ac, "title": f"deliberate break: {title}; the named witness turns red", "command": Path(cmd[1]).name + f" with a mutated copy ({fname})",
                              "exit_code": rc, "passed": ok, "output_snippet": f"expected red {sorted(expect)}; red {sorted(red)}",
                              "notes": "mutation applied to a scratch COPY only; unmutated witnesses are all green", "revision": REV,
                              "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
-print(f"\nSUMMARY: {sum(results)}/{len(results)} mutations turned the named witness red")
+print(f"\nSUMMARY: {sum(results)}/{len(results)} mutations turned exactly the named witnesses red")
 sys.exit(0 if all(results) else 1)

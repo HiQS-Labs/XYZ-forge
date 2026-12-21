@@ -632,7 +632,9 @@ never attempted:
    `--teardown-only` run, or missing or mismatched merge evidence. A batch that was only surfaced as QA
    debt (GH-1757) keeps its existing sweep-and-record handling above and is never reviewed, posted to or
    recorded by this step. When step 6 applies, its one `--record-sweep` command is the only verdict write:
-   the review supplies the compact file for it and does not record a second time. A `[Blocker]` is a written no-go in its report and in your chat summary; it does not change the
+   the review supplies its result for that command and does not record a second time. For the plain form that is
+   the compact `verdict:` file. For terminal deferral (`--defer-to-promotion`) it is plain words with no `verdict:`
+   line, which you put in step 6's focused-check evidence file; never pass the compact file there. A `[Blocker]` is a written no-go in its report and in your chat summary; it does not change the
    exit code or hold the batch.
 
 ### Continuation contract — do not hand back reversible steps
