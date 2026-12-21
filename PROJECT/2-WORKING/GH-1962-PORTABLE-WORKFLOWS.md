@@ -33,3 +33,7 @@ Triangulate → ponytail only, reversible and contained. Easy rollback by removi
 1. Link docs/portable-workflows.md from README near the introduction → a new reader can reach one guide without setup. Baseline lacks that file and route.
 2. Write five self-contained prompts with a sample, observable result, success check and relative skill sources each → challenge an idea (sanity-check and better-options), investigate recurrence (debug-mantra), simplify scope (ponytail and sanity-check), choose between options (better-options), explain a subject (feynman). Use skills/1-hourly except skills/4-occasional/feynman. Keep instructions in chat, use supplied information only, guard sensitive inputs and request missing evidence. Do not misdescribe five or converge as root-cause or decision tools.
 3. Read from README, verify all five nonempty blocks and links, work a complete example and withhold key information in another → concrete output and an explicit question respectively. Retain a manual walkthrough and limits under TESTS-RESULTS/2026-12-18+GH-1962 with provenance. No new tests or gates. Apply existing classified qualification after final review. PR references #1962 and leaves pilot decisions open.
+
+## Merge evidence
+
+- PR #1965 merged 2026-12-21 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

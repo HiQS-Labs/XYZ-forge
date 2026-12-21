@@ -1,8 +1,8 @@
 ---
 title: "GH-1954: start-task: disclose a missing or provisional plan-doc risk rating in the PR body before review"
-status: Active (2-WORKING)
+status: Complete
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-21
 owner: operator (via /start-task)
 gh_issue: 1954
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1954

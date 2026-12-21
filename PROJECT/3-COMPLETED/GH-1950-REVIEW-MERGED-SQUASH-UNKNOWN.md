@@ -1,7 +1,7 @@
 ---
 title: "review-merged-xyz: multi-commit squash merges forced to pre-landing SHA UNKNOWN even when .merge-cleanup.json sets preserve_commit_history false"
-status: In progress
-updated: 2026-12-17
+status: Complete
+updated: 2026-12-21
 created: 2026-12-17
 owner: Noel Saw
 gh_issue: 1950

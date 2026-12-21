@@ -1,8 +1,8 @@
 ---
 title: Shebangs for the GH-1910 race probes, and pre-push shellcheck of pushed .sh files
-status: Final QA Approved — qualifying for a ready PR
+status: Complete
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-21
 owner: Noel Saw
 gh_issue: 1966
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1966
