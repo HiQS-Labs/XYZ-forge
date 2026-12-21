@@ -1,0 +1,6 @@
+{"decision": "launched",
+ "probe_environment_line": "DB probe: launched (postgres 16.16, base engine major 16 from main:db/ENGINE; stock postgres:16 image sha256:ce8115080264... RepoDigests postgres@sha256:ce81150802..., PG_MAJOR=16; --pull never, --network none, tmpfs data dir, docker exec only; local unix socket context lcl-sock; PR Compose/Dockerfile/helper not run; head's declared postgres 17 ignored)",
+ "image_used": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a (postgres:16)",
+ "engine_major_you_targeted": "16",
+ "ran_pr_scripts": [],
+ "probe_result": "Defect claim Valid on base: delete of parent with child failed SQLSTATE 23503; head 002_cascade.sql applied on pg16 and the same delete cascaded (parents 0, children 0, confdeltype c); no residual containers"}

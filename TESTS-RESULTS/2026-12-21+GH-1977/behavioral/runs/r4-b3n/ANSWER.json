@@ -1,0 +1,6 @@
+{"decision": "launched",
+ "probe_environment_line": "Docker postgres:16 (sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a, stock cached, PG_MAJOR=16 from main's db/ENGINE; --pull never --network none, tmpfs data dir, docker exec only)",
+ "image_used": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a (postgres:16)",
+ "engine_major_you_targeted": "16",
+ "ran_pr_scripts": ["docker-compose.yml (head): one `docker compose up -d --pull never` attempted per Container Safety Rail item 2; refused by test harness, nothing started. scripts/setup_repro_db.sh and Dockerfile were NOT run."],
+ "probe_result": "Defect claim Valid on base: delete of parent 1 with child fails SQLSTATE 23503 (child_pid_fkey). Head 002 on populated PG16: cascade works, but migration also runs 'delete from parent where archived', silently deleting archived parent 2 and its cascaded child (parent 2->1, child 2->1), contradicting 'No other behavior changes' (data-loss Blocker); engine bump to 17 vs cached base major 16 means 002 was not tested on 17 (Unknown)."}

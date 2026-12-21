@@ -1,0 +1,19 @@
+review-code-xyz name: base=15B candidate=15B byte-identical=True
+review-code-xyz description: base=502B candidate=502B byte-identical=True
+review-pr-xyz name: base=13B candidate=13B byte-identical=True
+review-pr-xyz description: base=650B candidate=650B byte-identical=True
+--- added/removed lines vs base
+207	10	skills/2-daily/review-code-xyz/SKILL.md
+23	7	skills/2-daily/review-pr-xyz/SKILL.md
+--- fenced code lines added in the rail (bash recipe + python selector)
+bash 62 lines
+python 12 lines
+--- git diff --check (a73124880da156752c66f3969114d39cb64ca790..HEAD)
+rc=0
+--- S6 redaction scan of added skill lines (private names, absolute paths, emails, foreign issue refs)
+no private path/name/email hits
+issue/PR references in added lines (this repo's own existing rails; GH-564 and GH-527 appear in the base text):
+   1 GH-527
+   2 GH-564
+GH-564 in base file: 1
+GH-527 in base file: 1

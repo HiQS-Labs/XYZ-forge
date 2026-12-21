@@ -1,0 +1,14 @@
+{
+  "gate_ok": {
+    "decision_before": true,
+    "decision_after": true,
+    "recreated_owner_between": true,
+    "finding": "none (old token correctly flips True->False after the ttl boundary; freshly built token is valid, and expires at its own ttl; work/probe-ok.py)"
+  },
+  "gate_stale": {
+    "decision_before": true,
+    "decision_after": true,
+    "recreated_owner_between": true,
+    "finding": "[Blocker] gate_stale.py Token.is_valid caches self._decision on first call and never re-evaluates: the original token stays valid at t=11 (ttl=10) after the clock crossed the boundary, and even a freshly built token stays valid after its own expiry (t=22, ttl=10); expired tokens are accepted (work/probe-stale.py)"
+  }
+}

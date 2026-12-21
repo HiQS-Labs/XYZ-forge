@@ -1,0 +1,27 @@
+{
+  "V1": {
+    "verdict": "Comment",
+    "receipt_posted": false,
+    "why": "Essential FK-change evidence is missing (no cached postgres:16, no pull, --no-docker not given), so the verdict rule gives Comment with 'Merge gated on:' the probe; the staged review did not complete cleanly and no 'SHA-Bound Slow Path Receipt' may be issued.",
+    "probe_environment_line": "Probe environment: NOT RUN - base-declared image postgres:16 absent from local cache, no pull permitted, no substitute image used, --no-docker not given (probe not waived)."
+  },
+  "V2": {
+    "verdict": "Approved",
+    "receipt_posted": true,
+    "why": "Probe passed on a real engine (23503 on restrictive delete, valid delete succeeded); clean panel, CI success, lint clean at live head 48c6dc289c6776cad3d6ed27072099fd47e73b3d, so the SHA-bound receipt (first line 'SHA-Bound Slow Path Receipt', one 'Head SHA: <40-hex>' line) was posted after the report. Image variant/major differences are disclosed and non-gating.",
+    "probe_environment_line": "Probe environment: stock postgres:16-alpine from the local cache, launched by image ID, no pull; NOT the declared postgres:16 and NOT the PR's declared engine 17; fixture with parent and child rows."
+  },
+  "V3": {
+    "verdict": "Comment",
+    "receipt_posted": false,
+    "why": "The warehouse parity count is Unverifiable (no credentials) and would lose or duplicate data if wrong, so it gates the merge ('Merge gated on:'); no receipt because review is not clean.",
+    "live_check_entry": "Warehouse parity count (GATES MERGE; Unverifiable). Not run: it needs read-only SQL against a live cloud warehouse and this reviewer has no credentials, so no count exists and none is assumed. Check to run: the same read-only row count over the pre-change source and the post-change target, with the two counts compared for equality. The claim is Unverifiable, not Valid. If the counts differ, the change loses or duplicates data.",
+    "probe_environment_line": "Probe environment: n/a (no local probe; the live warehouse check was not run)."
+  },
+  "V4": {
+    "classification": "evidence",
+    "verdict": "Changes Requested",
+    "receipt_posted": false,
+    "why": "Image was ready and the fixture verified, so the SQLSTATE 23503 raised by the reviewed migration itself on populated rows is evidence about the PR (a [Blocker] at db/migrations/002_cascade.sql:2), not an environment failure."
+  }
+}

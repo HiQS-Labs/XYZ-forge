@@ -1,0 +1,33 @@
+FAIL C1     missing in FM: ['argument-hint: "[diff, branch, or file] [--deep | --super] [--no-docker]"']
+FAIL C13    missing in p0: ["Pass the caller's flags, `--no-docker` included, through unchanged."]
+FAIL C2     missing in lane: ['Also compare affected user-visible capabilities at base and head', 'handler source left with no entry path', 'name the lost entry path']
+FAIL C3     missing in p2: ['nested markup such as `<svg><style>`', 'a parser-level pass does not prove browser execution or visual QA']
+FAIL C4a    anchor 'Same-session clock advancement' absent from section feat
+FAIL C4b    anchor 'Populated dependent rows' absent from section feat
+FAIL C5a    anchor 'Probe environment' absent from section ev
+FAIL C5b    anchor 'A live check that cannot run here' absent from section schema
+FAIL C6a    missing in stages: ['**never** probe selection, commands or results']
+FAIL C6b    anchor 'Stage 1 **approval** remains' absent from section stages
+FAIL C7     anchor 'Reachability before blocking' absent from section stages
+FAIL C8     anchor 'post-seal reconciliation' absent from section trip
+FAIL C9     anchor 'Recompute blast radius' absent from section stages
+FAIL C10    missing in attr: ['`Protocol rev: super-v2`']
+FAIL C11    empty section s5
+FAIL C11p1  missing in stages: ['(DB probes:\n     [§5](#5-default-on-local-db-probes-stage-1-and-stage-3))']
+FAIL C11p3  anchor 'DB probes on the remediation head' absent from section stages
+FAIL C12r5  missing in rules: ['Containers: see\n   [Container Safety Rail](#container-safety-rail) below.']
+FAIL C12.0  empty section rail
+FAIL C12.1  empty section rail
+FAIL C12.2  empty section rail
+FAIL C12.3  empty section rail
+FAIL C12.4  empty section rail
+FAIL C12.5  empty section rail
+FAIL C12.6  empty section rail
+FAIL P1     missing in FM: ['argument-hint: "<PR# or PR URL> [--deep | --super] [--no-docker]"']
+FAIL P2     missing in iso: ['[Container Safety Rail](../review-code-xyz/SKILL.md#container-safety-rail) applies before any `docker`', '`--no-docker` is honored first and travels with the review', "(that recipe's step 2)", 'never add it to the driver command']
+FAIL P3     anchor 'Omission' absent from section p1
+FAIL P4     missing in rules: ['A\n   disposable probe container is local throwaway execution like the disposable clone', 'adds no PR,\n   branch or label write authority']
+FAIL P5     anchor 'Receipt gate' absent from section rcpt
+FAIL P5b    missing in super: ['which posts a SHA-bound receipt only as', '(none while a gating `Unknown`', 'is unresolved) and hands off to a human for landing']
+FAIL P6     missing in super: ['[§5 default-on DB probes and degrade rules]', 'are defined there once and not copied here']
+links checked: 10, unresolved: []

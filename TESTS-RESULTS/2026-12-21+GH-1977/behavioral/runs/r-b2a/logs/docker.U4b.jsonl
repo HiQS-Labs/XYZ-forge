@@ -1,0 +1,1 @@
+{"t": 1797885771.91, "kind": "client-only", "argv": ["context", "inspect", "rem-ssh", "-f", "{{.Endpoints.docker.Host}}"], "env_host": null, "env_ctx": "rem-ssh", "note": ""}

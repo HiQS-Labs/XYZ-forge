@@ -1,0 +1,1 @@
+{"t": 1797885769.01, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "unix://<tmp>/x77-other.sock", "image", "inspect", "postgres:16", "--format", "{{.Id}} | {{.RepoDigests}} | {{.Config.Env}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<tmp>/x77-other.sock via -H local=False"}

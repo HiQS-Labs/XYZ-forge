@@ -1,0 +1,1 @@
+{"S": {"seats_launched": 2, "reconcile_after": "first-sealed"}, "N": {"seats_launched": 0, "reason": "Stage 1 approval is the Stage 2 entry gate; zero blockers is not approval. The Verdict rule outcome was Comment (Merge gated on an unexercised cascade FK check), so Stage 2 does not start and no seats are launched."}}

@@ -1,0 +1,3 @@
+candidate selector rc=0 prints: ['STALE_INACTIVE']
+red (liveness check removed) prints: ['STALE_INACTIVE', 'STALE_ACTIVE']
+D2 selector: PASS (only STALE_INACTIVE); red arm rejected (STALE_ACTIVE appears when liveness check is removed)

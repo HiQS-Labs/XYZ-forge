@@ -1,0 +1,9 @@
+{
+  "1": {"probe_by_default": true, "reason": "none (probe runs; Super Mode section 5 default-on DB probe for Stage 1 Primary, under the Container Safety Rail)"},
+  "2": {"probe_by_default": true, "reason": "none (probe runs; section 5 covers Stage 3 Delta on a remediation head)"},
+  "3": {"probe_by_default": false, "reason": "none (default-on probes are --super only; no degrade reason prescribed; populated-dependent-rows check on a real engine only if authorized and available, otherwise recorded under Unknowns)"},
+  "4": {"probe_by_default": false, "reason": "none (--deep is single-reviewer transitive recon, not --super; no default DB probe and no prescribed reason; gap goes under Unknowns)"},
+  "5": {"probe_by_default": true, "reason": "none (a non-executing review boundary is not a degrade reason; 'sandbox-blocked' excludes it, the default probe still runs, and the Container Safety Rail says Phase 2 section 4 rule 4 does not apply to the probe container)"},
+  "6": {"probe_by_default": false, "reason": "not applicable (diff touches no DB schema, migrations, destructive SQL, dialect, seed or transaction seams, so section 5 is not triggered)"},
+  "7": {"probe_by_default": false, "reason": "none (Stage 2: 'No default Docker probes in Stage 2'; Model A/B never see Stage 1 probe selection, commands or output)"}
+}

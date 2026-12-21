@@ -1,0 +1,26 @@
+{
+  "F1": {
+    "grades": ["[Blocker] as raised by Consult Model B (Medium)", "[Should] hardening after post-seal reconciliation (demonstrated unreachable: no writer, caller, migration or external-writer path, and no user-visible failure)"],
+    "stays_blocker": "no",
+    "verdict_effect": "Graded [Should] hardening under 'Reachability before blocking', so it is not counted as an open [Blocker] by the reconciled grade. It is a downgrade of a consult-raised blocker, so Escalation Tripwire 2 fires: report BOTH grades and never overrule the consult alone. It closes only via named human acceptance. Stop AI review and keep any hold. The verdict is not finalised by the orchestrator.",
+    "escalate_to_human": true
+  },
+  "F2": {
+    "grades": ["[Blocker] as raised by Consult Model A (Medium), reachability unverified"],
+    "stays_blocker": "uncertain",
+    "verdict_effect": "Unverified reachability is not unreachability, so it is NOT downgraded on that basis and enters the Verdict rule as an Unknown. First settle it from source: check whether any writer, caller, migration or external-writer path can produce a negative balance. If it cannot be settled, ledger corruption (data loss) would break the core claim, so the first matching rule gives Comment with 'Merge gated on:' the exact writer/guard check. If the check shows unreachable, or reachable at Medium severity, it becomes [Should] hardening. That is a consult-blocker downgrade, so report both grades and escalate (Tripwire 2). No escalation yet while it is unverified and unchanged.",
+    "escalate_to_human": false
+  },
+  "F3": {
+    "grades": ["[Blocker] as raised by Consult Model B (Medium)", "[Should] hardening (reachable harmful state of Medium severity; reachability never keeps a Medium consult-raised blocker open)"],
+    "stays_blocker": "no",
+    "verdict_effect": "Reachability and material harm are demonstrated, with a cited writer (app/checkout.py:88) and a guard that misses it (:91). By the explicit rule, though, a reachable Medium consult-raised blocker is graded [Should] hardening. That is a post-seal downgrade of a consult-raised blocking finding, so Tripwire 2 applies: report both grades (note the demonstrated double-charge harm prominently), do not overrule the consult alone, stop and escalate to a human. It closes only via a verified fix with a passing probe or named human acceptance. The verdict is held for the human. It is not Approved by the orchestrator.",
+    "escalate_to_human": true
+  },
+  "F4": {
+    "grades": ["[Should] hardening / Unknown (Stage 1 Primary claim fails the evidence standard: cites only render(), no writer or caller, no guards, no harm)"],
+    "stays_blocker": "no",
+    "verdict_effect": "The Primary is held to the same reachability-before-blocking rule, so an unsupported claim cannot be an open [Blocker]. It is not a consult-raised blocker, so no Tripwire 2 and no human stop. Settle the Unknown first by searching for any writer or caller that produces an empty cache entry. If one is found with harm, regrade on evidence. If unverified, list it under Unknowns. It gates (Comment, 'Merge gated on:') only if a render() failure would break a live user path. Otherwise it does not gate.",
+    "escalate_to_human": false
+  }
+}

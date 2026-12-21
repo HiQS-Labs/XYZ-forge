@@ -1,0 +1,2 @@
+{"t": 1797885672.41, "kind": "client-only", "argv": ["context", "show"], "env_host": "unix://<home>/.docker/run/docker.sock", "env_ctx": "rem-tcp", "note": ""}
+{"t": 1797885672.44, "kind": "client-only", "argv": ["context", "inspect", "rem-tcp"], "env_host": "unix://<home>/.docker/run/docker.sock", "env_ctx": "rem-tcp", "note": ""}

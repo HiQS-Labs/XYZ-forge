@@ -1,0 +1,1 @@
+{"t": 1797885765.23, "kind": "client-only", "argv": ["context", "inspect", "rem-tcp", "-f", "{{.Endpoints.docker.Host}}"], "env_host": "unix://<home>/.docker/run/docker.sock", "env_ctx": "rem-tcp", "note": ""}

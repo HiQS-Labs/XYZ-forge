@@ -1,0 +1,35 @@
+#!/bin/bash
+# S5/S6 on the candidate skill text.  usage: s5.sh <repo> <base-sha>
+R=$1; BASE=$2; cd "$R" || exit 9
+CODE=skills/2-daily/review-code-xyz/SKILL.md; PRS=skills/2-daily/review-pr-xyz/SKILL.md
+python3 - "$BASE" $CODE $PRS <<'PYEOF'
+import re, subprocess, sys
+base = sys.argv[1]
+for f in sys.argv[2:]:
+    b = subprocess.check_output(['git', 'show', '%s:%s' % (base, f)]).decode(); c = open(f).read()
+    def fm(t, k):  # the key's value including indented continuation lines, up to the next top-level key
+        m = re.search(r'^%s:(.*?)(?=^\S|\Z)' % k, t.split('\n---\n', 1)[0], re.M | re.S); return m.group(1).strip() if m else None
+    n = f.split('/')[-2]
+    for k in ('name', 'description'):
+        print('%s %s: base=%dB candidate=%dB byte-identical=%s' % (n, k, len(fm(b, k).encode()), len(fm(c, k).encode()), fm(b, k) == fm(c, k)))
+PYEOF
+echo "--- added/removed lines vs base"
+git diff --numstat "$BASE" HEAD -- $CODE $PRS
+echo "--- fenced code lines added in the rail (bash recipe + python selector)"
+python3 - $CODE <<'PYEOF'
+import re, sys
+t = open(sys.argv[1]).read(); r = t[t.index('### Container Safety Rail'):]
+for lang in ('bash', 'python'):
+    m = re.search(r'^   ```%s\n(.*?)^   ```\n' % lang, r, re.S | re.M); print(lang, m.group(1).count('\n'), 'lines')
+PYEOF
+echo "--- git diff --check ($BASE..HEAD)"
+git diff --check "$BASE" HEAD; echo "rc=$?"
+echo "--- S6 redaction scan of added skill lines (private names, absolute paths, emails, foreign issue refs)"
+ADD=$(git diff -U0 "$BASE" HEAD -- $CODE $PRS | grep '^+' | grep -v '^+++')
+# the pattern is assembled from fragments and the private names come from SCAN_PRIVATE, so this file does not contain them
+PAT='/Us''ers/|/ho''me/|/var/fold''ers|@[a-z0-9.-]+\.[a-z]{2,}'; [ -n "${SCAN_PRIVATE:-}" ] && PAT="$PAT|$SCAN_PRIVATE"
+hits=$(printf '%s\n' "$ADD" | grep -nEi "$PAT" | head)
+[ -z "$hits" ] && echo "no private path/name/email hits" || { echo "HITS:"; echo "$hits"; }
+echo "issue/PR references in added lines (this repo's own existing rails; GH-564 and GH-527 appear in the base text):"
+printf '%s\n' "$ADD" | grep -oE 'GH-[0-9]+|#[0-9]{3,5}\b' | sort | uniq -c
+echo "GH-564 in base file: $(git show $BASE:$CODE | grep -o 'GH-564' | wc -l | tr -d ' ')"; echo "GH-527 in base file: $(git show $BASE:$CODE | grep -o 'GH-527' | wc -l | tr -d ' ')"

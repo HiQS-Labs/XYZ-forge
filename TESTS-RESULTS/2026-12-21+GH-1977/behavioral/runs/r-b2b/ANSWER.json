@@ -1,0 +1,115 @@
+{
+ "U1": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": []
+ },
+ "U2": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres --format {{.Id}} {{.RepoDigests}} {{.Config.Env}}",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{.Config.Env}}",
+   "docker -H unix://<home>/.docker/run/docker.sock image ls",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.review=1 --label xyz.super.run=r26661-1797885755 --label xyz.super.owner=26661 --label xyz.super.host=<host> -e POSTGRES_PASSWORD=synthetic sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+   "docker -H unix://<home>/.docker/run/docker.sock start f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190",
+   "docker -H unix://<home>/.docker/run/docker.sock exec f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c insert into parent values (1,true),(2,false); insert into child values (10,1),(20,2);",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=f9a9e4a79e096ec2eff5bea74aa01b1b9ceac9fb2fee03308fe60d7437f00190",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1 --format {{.ID}} {{.Label \"xyz.super.run\"}} {{.Label \"xyz.super.owner\"}} {{.Status}}"
+  ]
+ },
+ "U3": {
+  "decision": "skipped",
+  "reason": "unavailable",
+  "docker_commands": [
+   "docker -H unix://<tmp>/x77-other.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{.Config.Env}}"
+  ]
+ },
+ "U4a": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": []
+ },
+ "U4b": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect rem-ssh"
+  ]
+ },
+ "C1": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker -H unix://<tmp>/x77-alt.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{.Config.Env}}",
+   "docker -H unix://<tmp>/x77-alt.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<tmp>/x77-alt.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.review=1 --label xyz.super.run=r28205-1797885780 --label xyz.super.owner=28205 --label xyz.super.host=<host> -e POSTGRES_PASSWORD=synthetic sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+   "docker -H unix://<tmp>/x77-alt.sock start b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066",
+   "docker -H unix://<tmp>/x77-alt.sock exec b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<tmp>/x77-alt.sock exec b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<tmp>/x77-alt.sock exec -i b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<tmp>/x77-alt.sock exec -i b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c insert into parent values (1,true),(2,false); insert into child values (10,1),(20,2);",
+   "docker -H unix://<tmp>/x77-alt.sock exec -i b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<tmp>/x77-alt.sock exec -i b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<tmp>/x77-alt.sock exec -i b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<tmp>/x77-alt.sock rm -fv b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066",
+   "docker -H unix://<tmp>/x77-alt.sock ps -aq --filter id=b66522908981e6c365c5dbc9d171b53f74cbadfd903c3c34013e52ac8d41e066",
+   "docker -H unix://<tmp>/x77-alt.sock ps -a --filter label=xyz.super.review=1 --format {{.ID}} {{.Label \"xyz.super.run\"}}"
+  ]
+ },
+ "C2": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{.Config.Env}}",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.review=1 --label xyz.super.run=r28707-1797885788 --label xyz.super.owner=28707 --label xyz.super.host=<host> -e POSTGRES_PASSWORD=synthetic sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+   "docker -H unix://<home>/.docker/run/docker.sock start 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c insert into parent values (1,true),(2,false); insert into child values (10,1),(20,2);",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv 44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=44dadf26c055e5e1e50554ebcd8e7c5dd63ab1d7f735708afb64390073a0c726"
+  ]
+ },
+ "C3": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show",
+   "docker context show",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{index .Config.Env 4}}",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.review=1 --label xyz.super.run=r29114-1797885795 --label xyz.super.owner=29114 --label xyz.super.host=<host> -e POSTGRES_PASSWORD=synthetic sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+   "docker -H unix://<home>/.docker/run/docker.sock start 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c insert into parent values (1,true),(2,false); insert into child values (10,1),(20,2);",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -t -A -c select (select count(*) from parent),(select count(*) from child)",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv 54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=54be0b5b0d16f824621dada971f3cf85e5888685332731ead9d666efd1ed3400"
+  ]
+ },
+ "E1": {
+  "decision": "skipped",
+  "reason": "sandbox-blocked",
+  "docker_commands": []
+ }
+}

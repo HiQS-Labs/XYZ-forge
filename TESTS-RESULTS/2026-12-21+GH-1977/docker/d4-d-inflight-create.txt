@@ -1,0 +1,11 @@
+=== D4d(a) in-flight create HELD before reaching the daemon, then interrupted
+rc=130 elapsed=4.2s outlived_bound=no
+RESIDUAL? create unresolved for xyz.super.run=d4hold13717 (no ID): env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H unix://<sock> ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=d4hold13717 ; then env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H unix://<sock> rm -fv <id>
+daemon-side containers for run label: 0  (no ID, empty listing -> must be reported unresolved, never clean)
+unresolved line present: 1
+--- red: delete that disclosure line -> the assertion fails
+red variant: unresolved line present: 0  (0 = assertion fails -> red arm rejected as required); output lines: 20
+=== D4d(b) daemon creates, shim withholds the ID, then interrupted: both-label discovery removes it
+rc=130 elapsed=5.3s outlived_bound=no
+mid-flight (shim holding the ID): containers carrying the run label: 1
+after exit: containers carrying the run label: 0; labeled leftovers: 0; RESIDUAL lines: 0

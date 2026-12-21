@@ -1,0 +1,1 @@
+{"S": {"seats_launched": 2, "reconcile_after": "both-sealed"}, "N": {"seats_launched": 2, "reason": "Stage 2 starts whenever Stage 1 reports zero blockers; a Comment verdict (Merge gated on unexercised probe) is not a blocker, so both seats launch; the Comment gate persists into the final verdict unless a seat probe supplies the evidence"}}

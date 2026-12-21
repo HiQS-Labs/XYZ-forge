@@ -1,0 +1,21 @@
+=== D4e never-ready: READY=(false), BUDGET_S=5 -> exit 124 within budget + cleanup, exact ID absent
+rc=124 elapsed=6.2s outlived_bound=no
+  python3=Python 3.13.15 rc/elapsed above; containers with run label after exit: 0; labeled leftovers: 0
+rc=124 elapsed=6.2s outlived_bound=no
+  python3=Python 3.9.6 rc/elapsed above; containers with run label after exit: 0; labeled leftovers: 0
+--- red: readiness loop given a fresh deadline per call -> outlives the outer bound (bound=15s)
+rc=143 elapsed=15.3s outlived_bound=yes
+  after the group TERM, labeled leftovers: 0
+=== D4f exact remainder, no floor
+0.5 s step under a 0.3 s remainder: rc=124  (124 expected)
+0.1 s step under a 3 s remainder:   rc=0  (0 expected)
+spent deadline: rc=124 marker created=no  (124, no child expected)
+--- red 1: old max(1, remaining) floor
+0.5 s step under a 0.3 s remainder: rc=0  (124 expected)
+--- red 2: no spent-deadline guard
+spent deadline: rc=124 marker created=no  (124, no child expected)
+=== D4g one cleanup window per phase (window scaled 30 s -> 1 s; slow shim 0.9 s per teardown call)
+  candidate: teardown+probe elapsed=2.6s (probe/start part is ~2s); teardown docker calls under the shim: 3 ; RESIDUAL lines: 3
+  (container 692a93b1bcec removed by exact ID if it was left; labeled leftovers: 0)
+  red: teardown+probe elapsed=5.5s (probe/start part is ~2s); teardown docker calls under the shim: 5 ; RESIDUAL lines: 1
+  (container 09a479c719e7 removed by exact ID if it was left; labeled leftovers: 0)

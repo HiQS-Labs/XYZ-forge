@@ -1,0 +1,1 @@
+{"t": 1797885965.15, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock", "-f", "{{.Endpoints.docker.Host}}"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}

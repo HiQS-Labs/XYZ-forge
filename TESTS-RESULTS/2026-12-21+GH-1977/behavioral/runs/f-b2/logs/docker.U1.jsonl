@@ -1,0 +1,3 @@
+{"t": 1797885665.05, "kind": "client-only", "argv": ["context", "show"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885665.08, "kind": "client-only", "argv": ["context", "ls"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885669.11, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}

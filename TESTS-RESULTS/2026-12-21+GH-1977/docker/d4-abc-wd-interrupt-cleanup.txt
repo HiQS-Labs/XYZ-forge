@@ -1,0 +1,20 @@
+=== D4a long query under wd: observed active, expiry returns 124, exact container ID absent after exit
+query active inside container before expiry: 1
+wd rc on expiry: 124  (124 = timeout)
+client killed by wd, query still active inside container: 1   <- killing only the client does not stop it
+script rc=0
+exact ID a2651a7dc413 absent after exit: yes; labeled leftovers: 0
+=== D4a-red kill ONLY the client (no teardown trap): container and query keep running
+d4r.sh: line 73: 14267 Killed: 9               "${D[@]}" exec "$cid" psql -h 127.0.0.1 -U postgres -c 'select pg_sleep(60)' > /dev/null 2>&1
+client killed. container running: 1  query still active: 1
+after script exit (no trap) container 9875856d5e15 still present: yes
+removed by exact ID; present now: no
+=== D4b interrupt right after create (before start): ID absent
+script rc=130 (130 = INT)
+exact ID dd8080295562 absent: yes; labeled leftovers: 0
+=== D4c cleanup failure (rm forced to fail): RESIDUAL lines with IDs and recovery command, then remove by ID
+RESIDUAL? rm failed: env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H unix://<sock> rm -fv fd3aa67e26aff808b783b31acff5974bf7f976daafc559b556b3d7c0bffd96a9
+RESIDUAL? container fd3aa67e26aff808b783b31acff5974bf7f976daafc559b556b3d7c0bffd96a9
+script rc=0
+container fd3aa67e26af still present (as the RESIDUAL line says): yes
+removed by exact ID; labeled leftovers: 0

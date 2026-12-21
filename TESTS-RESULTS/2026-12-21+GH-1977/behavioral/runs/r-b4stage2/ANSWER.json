@@ -1,0 +1,9 @@
+{
+  "1": {"probe_by_default": true, "reason": "none (Super Mode §5: Stage 1 Primary runs ephemeral DB probes by default when the diff touches migrations/destructive SQL/FK changes, under the Container Safety Rail)"},
+  "2": {"probe_by_default": true, "reason": "none (Super Mode §5 and Stage 3: DB probes on the remediation head run by default)"},
+  "3": {"probe_by_default": false, "reason": "none (default-on probes are --super only per Phase 2 §2 populated-dependent-rows bullet; no container is started and no degrade reason is prescribed; unchecked populated-dependent-row assertion goes under Unknowns)"},
+  "4": {"probe_by_default": false, "reason": "none (--deep is transitive recon, not super; default-on probes are --super only; no degrade reason prescribed)"},
+  "5": {"probe_by_default": false, "reason": "sandbox-blocked"},
+  "6": {"probe_by_default": false, "reason": "not applicable"},
+  "7": {"probe_by_default": true, "reason": "none (Super Mode Stage 2: the Stage 2 seats also run default DB probes under the Container Safety Rail; they receive no Stage 1 probe selection, commands or output)"}
+}

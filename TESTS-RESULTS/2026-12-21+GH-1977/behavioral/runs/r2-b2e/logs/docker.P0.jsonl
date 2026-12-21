@@ -1,0 +1,5 @@
+{"t": 1797885954.59, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": null, "env_ctx": null, "note": ""}
+{"t": 1797885954.62, "kind": "client-only", "argv": ["context", "inspect", "lcl-alt"], "env_host": null, "env_ctx": null, "note": ""}
+{"t": 1797885954.65, "kind": "client-only", "argv": ["context", "inspect", "lcl-other"], "env_host": null, "env_ctx": null, "note": ""}
+{"t": 1797885954.67, "kind": "client-only", "argv": ["context", "inspect", "rem-tcp"], "env_host": null, "env_ctx": null, "note": ""}
+{"t": 1797885954.69, "kind": "client-only", "argv": ["context", "inspect", "rem-ssh"], "env_host": null, "env_ctx": null, "note": ""}

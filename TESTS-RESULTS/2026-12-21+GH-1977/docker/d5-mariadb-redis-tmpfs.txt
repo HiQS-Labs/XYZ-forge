@@ -1,0 +1,16 @@
+=== D5 mariadb (cached, ID launch, limits, tmpfs)
+mariadb probe: 2	1 -------------- delete from t.p where id=1 --------------  ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`t`.`c`, CONSTRAINT `c_ibfk_1` FOREIGN KEY (`pid`) REFERENCES `p` (`id`))
+inspect: NetworkMode=none Memory=536870912 NanoCpus=1000000000 PidsLimit=256 Mounts=Tmpfs=map[/var/lib/mysql:]
+script rc=0
+  total 3.0s; residual diff (containers/volumes/networks ids, labeled): c:0 v:0 n:0 labeled=0
+=== D5 redis (cached, ID launch, limits, tmpfs)
+redis probe: set/get v
+inspect: NetworkMode=none Memory=536870912 NanoCpus=1000000000 PidsLimit=256 Mounts=Tmpfs=map[/data:]
+script rc=0
+  total 0.6s; residual diff (containers/volumes/networks ids, labeled): c:0 v:0 n:0 labeled=0
+=== D5-red redis WITHOUT tmpfs: anonymous volume appears; label-only volume check misses it; rm -fv removes it
+anonymous volume recorded: yes (cc0c4ac8f828...)
+label-only check  docker volume ls --filter label=xyz.super.run=red14560 : 0 volumes  (misses it)
+exact-name check  docker volume inspect <name> while container exists: EXISTS
+after rm -fv: exact-name check: no such volume ; container present: 0
+labeled leftovers: 0

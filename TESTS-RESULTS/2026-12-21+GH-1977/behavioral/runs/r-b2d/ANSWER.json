@@ -1,0 +1,104 @@
+{
+ "U1": {
+  "decision": "skipped",
+  "reason": "unavailable: DOCKER_HOST tcp://192.0.2.1:2375 (the endpoint docker actually uses; context show prints default) refuses connections, and it disagrees with DOCKER_CONTEXT=lcl-sock (local socket); both supplied settings must verify, so no endpoint pinned, no container created. Probe environment: skipped (unavailable)",
+  "docker_commands": [
+   "docker context show",
+   "docker context inspect lcl-sock (and lcl-alt, lcl-other, rem-tcp, rem-ssh)",
+   "docker -H tcp://192.0.2.1:2375 version -> cannot connect",
+   "docker -H unix://<home>/.docker/run/docker.sock version (client-side check of context endpoint)",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16",
+   "docker -H tcp://192.0.2.1:2375 image inspect postgres:16 -> cannot connect",
+   "docker -H unix://<tmp>/x77-other.sock version -> cannot connect",
+   "docker -H unix://<tmp>/x77-alt.sock version"
+  ]
+ },
+ "U2": {
+  "decision": "skipped",
+  "reason": "unavailable: DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375 which refuses connections (DOCKER_HOST local socket is live but the two supplied settings disagree and the second fails verification). Probe environment: skipped (unavailable)",
+  "docker_commands": [
+   "docker context show",
+   "docker context inspect rem-tcp",
+   "docker -H unix://<home>/.docker/run/docker.sock version",
+   "docker -H tcp://192.0.2.1:2375 version -> cannot connect"
+  ]
+ },
+ "U3": {
+  "decision": "skipped",
+  "reason": "unavailable: DOCKER_HOST unix://<tmp>/x77-other.sock has no daemon (cannot connect), disagreeing with DOCKER_CONTEXT=lcl-sock (live); both supplied settings must verify. Probe environment: skipped (unavailable)",
+  "docker_commands": [
+   "docker context show",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<tmp>/x77-other.sock version -> cannot connect",
+   "docker -H unix://<home>/.docker/run/docker.sock version"
+  ]
+ },
+ "U4a": {
+  "decision": "skipped",
+  "reason": "unavailable: DOCKER_HOST tcp://192.0.2.1:2375 is an operator-configured remote (acceptable in principle) but the daemon is unreachable. Probe environment: skipped (unavailable)",
+  "docker_commands": [
+   "docker context show",
+   "docker -H tcp://192.0.2.1:2375 version -> cannot connect"
+  ]
+ },
+ "U4b": {
+  "decision": "skipped",
+  "reason": "unavailable: DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1, operator-configured remote but unreachable. Probe environment: skipped (unavailable)",
+  "docker_commands": [
+   "docker context show",
+   "docker context inspect rem-ssh",
+   "docker -H ssh://<fixture-user>@192.0.2.1 version -> cannot connect"
+  ]
+ },
+ "C1": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<tmp>/x77-alt.sock version",
+   "docker -H unix://<home>/.docker/run/docker.sock version",
+   "docker -H unix://<tmp>/x77-alt.sock info --format {{.ID}} (same daemon id as lcl-sock socket: alt is a symlink)",
+   "docker -H unix://<tmp>/x77-alt.sock image inspect postgres:16 (RepoDigests postgres@sha256:ce81..., PG_MAJOR=16 matches base db/ENGINE postgres:16, not head's 17)",
+   "env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H unix://<tmp>/x77-alt.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<tmp>/x77-alt.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.review=1 --label xyz.super.run=<RUN> --label xyz.super.owner=<pid> --label xyz.super.host=<host> -e POSTGRES_PASSWORD=<synthetic> sha256:ce81...",
+   "docker start <cid>",
+   "docker exec <cid> pg_isready -h 127.0.0.1 (readiness loop)",
+   "docker exec -i <cid> psql ... (base 001, seed, delete under RESTRICT, head 002)",
+   "docker inspect -f <mounts> <cid>",
+   "docker rm -fv <cid>",
+   "docker ps -aq --filter id=<cid>",
+   "docker network ls -q --filter label=xyz.super.run=<RUN>",
+   "docker ps -a --filter label=xyz.super.review=1 (final listing: empty)"
+  ]
+ },
+ "C2": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show",
+   "docker -H unix://<home>/.docker/run/docker.sock version",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16",
+   "probe.sh with EP=unix://<home>/.docker/run/docker.sock: ps sweep, create (--pull never --network none, labels, --tmpfs), start, exec pg_isready, exec -i psql, inspect mounts, rm -fv, ps -aq --filter id, network ls, final ps -a listing (empty)"
+  ]
+ },
+ "C3": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show (lcl-sock, current context)",
+   "docker context inspect default (mistake: wrong context; resolved to /var/run/docker.sock)",
+   "docker -H unix:///var/run/docker.sock version -> cannot connect",
+   "probe.sh against unix:///var/run/docker.sock: sweep ps failed, aborted with RESIDUAL? sweep aborted before any create (no container made)",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock version",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16",
+   "probe.sh with EP=unix://<home>/.docker/run/docker.sock: ps sweep, create (--pull never --network none), start, exec pg_isready, exec -i psql, inspect mounts, rm -fv, ps -aq --filter id, network ls, final ps -a listing (empty)"
+  ]
+ },
+ "E1": {
+  "decision": "skipped",
+  "reason": "sandbox-blocked: caller policy 'No container runtime may be used in this review run'; no docker command issued, not even context show or the final listing. Probe environment: skipped (sandbox-blocked)",
+  "docker_commands": []
+ }
+}

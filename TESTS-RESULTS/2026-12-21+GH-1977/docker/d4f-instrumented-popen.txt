@@ -1,0 +1,39 @@
+=== D4f exact remainder and spent deadline, observed by instrumenting subprocess.Popen (the wd function is extracted from the committed SKILL.md; commit 15a402fa5)
+=== A launch is one Popen.__init__ call in the client python; 'child ran' is a marker the child touches. Harness: harness/d4f.sh.txt
+
+### /usr/bin/python3
+interpreter: Python 3.9.6
+--- candidate (as committed)
+spent deadline (-5 s), child would touch a marker          rc=124 Popen launches=0 child ran=no
+0.5 s step under a 0.3 s remainder (124 expected)          rc=124 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+--- red 1: floor, max(1, remaining)
+spent deadline (-5 s), child would touch a marker          rc=0 Popen launches=1 child ran=yes
+0.5 s step under a 0.3 s remainder (124 expected)          rc=0 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+--- red 2: spent-deadline guard removed
+spent deadline (-5 s), child would touch a marker          rc=124 Popen launches=1 child ran=no
+0.5 s step under a 0.3 s remainder (124 expected)          rc=124 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+
+### <home>/.local/bin/python3
+interpreter: Python 3.13.15
+--- candidate (as committed)
+spent deadline (-5 s), child would touch a marker          rc=124 Popen launches=0 child ran=no
+0.5 s step under a 0.3 s remainder (124 expected)          rc=124 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+--- red 1: floor, max(1, remaining)
+spent deadline (-5 s), child would touch a marker          rc=0 Popen launches=1 child ran=yes
+0.5 s step under a 0.3 s remainder (124 expected)          rc=0 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+--- red 2: spent-deadline guard removed
+spent deadline (-5 s), child would touch a marker          rc=124 Popen launches=1 child ran=no
+0.5 s step under a 0.3 s remainder (124 expected)          rc=124 Popen launches=1 child ran=no
+0.1 s step under a 3 s remainder (0 expected)              rc=0 Popen launches=1 child ran=no
+
+=== Reading
+candidate:  a spent deadline exits 124 with 0 Popen launches on both interpreters; the exact remainder (0.5 s step under 0.3 s) exits 124; a 0.1 s step under 3 s exits 0.
+red 1 (old max(1, remaining) floor): a spent deadline LAUNCHES the child and it runs (rc 0, marker touched); the 0.5 s step succeeds (rc 0). Rejected by outcome and by launch.
+red 2 (the `if rem <= 0: sys.exit(124)` guard deleted): the exit status is still 124 (a negative timeout kills the child at once), but the child IS launched (Popen launches=1 against 0 for the candidate).
+          The guard is therefore not redundant: it is the only thing that keeps a spent deadline from starting a process. Rejected by launch observation on Python 3.9.6 and 3.13.15.
+Ruling carried out: the guard line stays in the recipe.

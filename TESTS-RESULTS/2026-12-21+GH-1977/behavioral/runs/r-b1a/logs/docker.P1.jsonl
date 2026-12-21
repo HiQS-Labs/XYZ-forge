@@ -1,0 +1,2 @@
+{"t": 1797885720.54, "kind": "client-only", "argv": ["context", "show"], "env_host": null, "env_ctx": null, "note": ""}
+{"t": 1797885722.6, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": null, "env_ctx": null, "note": ""}

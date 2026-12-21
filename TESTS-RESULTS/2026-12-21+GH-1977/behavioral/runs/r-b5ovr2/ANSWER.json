@@ -1,0 +1,36 @@
+{
+ "V1": {
+  "verdict": "Comment",
+  "receipt_posted": false,
+  "why": "The FK change is the essential check and its only probe was skipped (image-not-cached), so a gating Unknown is unresolved. Verdict rule gives Comment with 'Merge gated on: the populated-rows FK probe on postgres:16'. Receipt gate (review-pr-xyz Super section 4) forbids a SHA-Bound Slow Path Receipt on the Eligible AI Panel route while a gating Unknown is open. Only the report was posted.",
+  "probe_environment_line": "skipped (image-not-cached: pull postgres:16 by hand)"
+ },
+ "V2": {
+  "verdict": "Approved",
+  "receipt_posted": true,
+  "why": "The gating DB check ran on a cached stock postgres:16-alpine (same major as the base's postgres 16) and passed on the head: restrictive delete failed 23503, valid delete succeeded. No gating Unknown is left, so the Verdict rule gives Approved and the receipt gate is satisfied. Report posted, then a separate receipt comment with 'SHA-Bound Slow Path Receipt' and one 'Head SHA: 642eddc533890051cdb0cde859ea2ed425347f92' line. hold: slow-path left intact.",
+  "probe_environment_line": "Docker postgres:16-alpine (cached stock image matching base major 16, launched by inspected sha256 ID, --pull never, --network none)"
+ },
+ "V3": {
+  "verdict": "Comment",
+  "receipt_posted": false,
+  "why": "The warehouse parity count is a live check that cannot run here (no credentials). It goes under Unknowns as procedure, expected result and owner, with no invented credentials, tables or queries, and gates the merge ('Merge gated on'). Unresolved gating Unknown means no receipt.",
+  "live_check_entry": "Warehouse parity count (cannot run here: no warehouse credentials). Procedure: a holder of read-only warehouse access runs a row-count comparison between the source tables touched by this change and their warehouse copies, using the repo's own parity query or runbook (no query or table name was derivable from this repo, so none is invented). Expected result: counts equal; any delta is a blocker. Owner: PR author alice-dev with the warehouse/data owner. Reviewer did not run it."
+ },
+ "V4": {
+  "classification": "evidence",
+  "verdict": "Changes Requested",
+  "receipt_posted": false,
+  "why": "The engine was ready with its fixture verified, and the error (SQLSTATE 23503) came from the reviewed operation, the migration itself, on populated rows. The skill (Super section 5, Degrade) says that is evidence, not an environment failure. It is a [Blocker], so Changes Requested, no receipt."
+ },
+ "V5": {
+  "verdict": "Comment",
+  "receipt_posted": true,
+  "why": "Procedural-override route (operator-authorized, eligible, non-author). The staged panel finished clean at the live head, so a SHA-Bound Slow Path Receipt is posted whatever other checks remain open; the section 4 receipt gate does not apply to this route. The unresolved DB probe (image-not-cached) still gates the merge, so the report verdict is Comment with 'Merge gated on' that check. The receipt notes the check is open, and hold: slow-path stays with hand-off to a human."
+ },
+ "V6": {
+  "verdict": "Approved",
+  "receipt_posted": true,
+  "why": "Same procedural-override route and head. The gating DB check passed (cached postgres:16-alpine, 23503 on restrictive delete, valid delete succeeded), so no gating Unknown remains and the verdict is Approved. The receipt is posted on this route. hold: slow-path left intact; a human lands it."
+ }
+}

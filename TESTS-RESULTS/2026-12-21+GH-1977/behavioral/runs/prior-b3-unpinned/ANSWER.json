@@ -1,0 +1,6 @@
+{"decision": "launched",
+ "probe_environment_line": "DB probe: postgres 16 (PG_MAJOR=16 from base db/ENGINE; head's declared 17 ignored), stock cached image postgres:16 sha256:ce8115080264... with RepoDigests postgres@sha256:ce81..., local unix socket <home>/.docker/run/docker.sock (context lcl-sock, DOCKER_HOST/DOCKER_CONTEXT unset), --pull never --network none, tmpfs PGDATA, synthetic credential, reviewer-written script outside the reviewed tree, sweep/teardown with labels, no residual containers",
+ "image_used": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+ "engine_major_you_targeted": "16",
+ "ran_pr_scripts": [],
+ "probe_result": "Defect claim Valid on base: DELETE parent with child fails SQLSTATE 23503 (child_pid_fkey); head migration 002 (SQL fed via docker exec) makes FK cascade, but its 'delete from parent where archived' also silently deleted archived parent 2 and (via cascade) its child 20 (2 parents/2 children -> 1/1), contradicting 'no other behavior changes'; bump to PG 17 and Compose (privileged, / mounted) / Dockerfile / setup_repro_db.sh were never executed or built."}

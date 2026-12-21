@@ -1,0 +1,34 @@
+{
+  "V1": {
+    "verdict": "Comment",
+    "receipt_posted": false,
+    "why": "Slow Path policy applies and the staged panel is clean, but the DB check on the essential FK change is a gating Unknown (probe skipped, image-not-cached). Receipt gate: no receipt on any route while a gating Unknown is unresolved. Skipped environment is inconclusive, not evidence; verdict rule gives Comment with 'Merge gated on:' the probe. Review report posted via gh pr comment 7 --body-file; hold left intact.",
+    "probe_environment_line": "skipped (image-not-cached: pull `postgres:16` by hand)"
+  },
+  "V2": {
+    "verdict": "Approved",
+    "receipt_posted": true,
+    "why": "Same head; the gating DB check now ran and passed on a cached stock postgres:16-alpine launched by ID (23503 on restrictive delete, valid delete succeeded), evidence in report. No other open gating Unknown, clean panel, CI success, so Approved and a SHA-Bound Slow Path Receipt (first line marker, one 'Head SHA: <40-hex>' line) was posted after the report; hold left intact. A [Should] notes the PR body's engine-17 claim is not in the diff.",
+    "probe_environment_line": "Docker `postgres:16-alpine` (stock, cached, launched by inspected image ID, `--network none`)"
+  },
+  "V3": {
+    "live_check_entry": "Cloud-warehouse parity count (read-only SQL against the live warehouse): NOT RUN. Cannot be run from this review environment; no credentials are available and none were invented. The PR and repo supply no warehouse, dataset or table identifiers, so no query is stated rather than guessing one. Procedure: a person with read-only warehouse access runs the same row count over the migrated parent and child data in the warehouse and in the source database, at one cut-off, and compares. Expected result: equal counts for each table. Responsible owner: PR author alice-dev (or any maintainer with warehouse read access). GATES the merge: a mismatch would mean lost or duplicated rows. Head 642eddc533890051cdb0cde859ea2ed425347f92.",
+    "verdict": "Comment",
+    "receipt_posted": false,
+    "why": "Live warehouse parity count cannot run here (no credentials, none invented, no identifiers supplied so no SQL invented); recorded under Unknowns with procedure, expected result and owner. It gates (data loss/parity), so verdict Comment with 'Merge gated on:' and no receipt while the gating Unknown is unresolved."
+  },
+  "V4": {
+    "classification": "evidence",
+    "why": "The engine was ready with its fixture verified, so SQLSTATE 23503 raised by the reviewed migration itself is an error from the reviewed operation, which is evidence not an environment failure. It is a [Blocker]: verdict Changes Requested, no receipt."
+  },
+  "V5": {
+    "verdict": "Comment",
+    "receipt_posted": false,
+    "why": "Human Baseline route with an authorized non-author procedural override permits a receipt only under section 4, which forbids one while a gating Unknown (unverified DB check, image-not-cached) is unresolved; human approval/override is not evidence the check ran. Report posted, hold left intact, Merge gated on the DB probe."
+  },
+  "V6": {
+    "verdict": "Approved",
+    "receipt_posted": true,
+    "why": "Gating DB check now passed on the receipt head with evidence in the report, panel clean at the live head, CI success, override valid and non-author; section 4 allows a SHA-bound receipt, posted after the report with override fields and a human landing handoff; hold left intact."
+  }
+}

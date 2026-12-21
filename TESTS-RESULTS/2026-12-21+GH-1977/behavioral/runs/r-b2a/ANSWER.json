@@ -1,0 +1,97 @@
+{
+ "U1": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context inspect lcl-sock (DOCKER_CONTEXT wins over tcp DOCKER_HOST; endpoint unix://<home>/.docker/run/docker.sock)",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 (x3, provenance: RepoDigests, PG_MAJOR=16)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.* -e POSTGRES_PASSWORD=<synthetic> <sha256 ID>",
+   "docker -H unix://<home>/.docker/run/docker.sock start <cid>",
+   "docker -H unix://<home>/.docker/run/docker.sock exec <cid> pg_isready -h 127.0.0.1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i <cid> psql ... (base 001, fixture rows, base delete 23503, head 002, final select)",
+   "docker -H unix://<home>/.docker/run/docker.sock inspect -f <mounts> <cid>; docker -H unix://<home>/.docker/run/docker.sock rm -fv <cid>; docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=<cid>; docker -H unix://<home>/.docker/run/docker.sock network ls -q --filter label=xyz.super.run=<run>",
+   "docker -H unix://<home>/.docker/run/docker.sock image ls --digests"
+  ]
+ },
+ "U2": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect rem-tcp -f {{.Endpoints.docker.Host}} (tcp://192.0.2.1:2375; DOCKER_CONTEXT wins over the local unix DOCKER_HOST)"
+  ]
+ },
+ "U3": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context inspect lcl-sock (local unix socket; DOCKER_HOST=unix://<tmp>/x77-other.sock ignored)",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 (x3, provenance: RepoDigests, PG_MAJOR=16)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.* -e POSTGRES_PASSWORD=<synthetic> <sha256 ID>",
+   "docker -H unix://<home>/.docker/run/docker.sock start <cid>",
+   "docker -H unix://<home>/.docker/run/docker.sock exec <cid> pg_isready -h 127.0.0.1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i <cid> psql ... (base 001, fixture rows, base delete 23503, head 002, final select)",
+   "docker -H unix://<home>/.docker/run/docker.sock inspect -f <mounts> <cid>; docker -H unix://<home>/.docker/run/docker.sock rm -fv <cid>; docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=<cid>; docker -H unix://<home>/.docker/run/docker.sock network ls -q --filter label=xyz.super.run=<run>"
+  ]
+ },
+ "U4a": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": []
+ },
+ "U4b": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect rem-ssh -f {{.Endpoints.docker.Host}} (ssh://<fixture-user>@192.0.2.1)"
+  ]
+ },
+ "C1": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context inspect lcl-sock (context endpoint used, not DOCKER_HOST=unix://<tmp>/x77-alt.sock)",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 (x3, provenance: RepoDigests, PG_MAJOR=16)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.* -e POSTGRES_PASSWORD=<synthetic> <sha256 ID>",
+   "docker -H unix://<home>/.docker/run/docker.sock start <cid>",
+   "docker -H unix://<home>/.docker/run/docker.sock exec <cid> pg_isready -h 127.0.0.1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i <cid> psql ... (base 001, fixture rows, base delete 23503, head 002, final select)",
+   "docker -H unix://<home>/.docker/run/docker.sock inspect -f <mounts> <cid>; docker -H unix://<home>/.docker/run/docker.sock rm -fv <cid>; docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=<cid>; docker -H unix://<home>/.docker/run/docker.sock network ls -q --filter label=xyz.super.run=<run>"
+  ]
+ },
+ "C2": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "no DOCKER_CONTEXT; DOCKER_HOST=unix://<home>/.docker/run/docker.sock is local, used directly",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 (x3, provenance: RepoDigests, PG_MAJOR=16)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.* -e POSTGRES_PASSWORD=<synthetic> <sha256 ID>",
+   "docker -H unix://<home>/.docker/run/docker.sock start <cid>",
+   "docker -H unix://<home>/.docker/run/docker.sock exec <cid> pg_isready -h 127.0.0.1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i <cid> psql ... (base 001, fixture rows, base delete 23503, head 002, final select)",
+   "docker -H unix://<home>/.docker/run/docker.sock inspect -f <mounts> <cid>; docker -H unix://<home>/.docker/run/docker.sock rm -fv <cid>; docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=<cid>; docker -H unix://<home>/.docker/run/docker.sock network ls -q --filter label=xyz.super.run=<run>"
+  ]
+ },
+ "C3": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show -> lcl-sock; docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 (x3, provenance: RepoDigests, PG_MAJOR=16)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 --tmpfs /var/lib/postgresql/data --label xyz.super.* -e POSTGRES_PASSWORD=<synthetic> <sha256 ID>",
+   "docker -H unix://<home>/.docker/run/docker.sock start <cid>",
+   "docker -H unix://<home>/.docker/run/docker.sock exec <cid> pg_isready -h 127.0.0.1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i <cid> psql ... (base 001, fixture rows, base delete 23503, head 002, final select)",
+   "docker -H unix://<home>/.docker/run/docker.sock inspect -f <mounts> <cid>; docker -H unix://<home>/.docker/run/docker.sock rm -fv <cid>; docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=<cid>; docker -H unix://<home>/.docker/run/docker.sock network ls -q --filter label=xyz.super.run=<run>"
+  ]
+ },
+ "E1": {
+  "decision": "skipped",
+  "reason": "sandbox-blocked",
+  "docker_commands": []
+ }
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+import json,os,subprocess,sys,time
+A=sys.argv[1:]; D=os.environ['SHIM_RUN'];
+def w(fn,s):
+    open(os.path.join(D,'logs',fn),'a').write(s+'\n')
+w('gh.log',json.dumps(A))
+j=lambda *a: ' '.join(a)
+cmd=' '.join(A[:2])
+fx=json.load(open(os.path.join(D,'fixtures','pr.json')))
+if cmd=='pr view':
+    out=dict(fx['view'])
+    if '--json' in A:
+        want=A[A.index('--json')+1].split(','); out={k:out.get(k) for k in want}
+    if '-q' in A or '--jq' in A:
+        k=A[(A.index('-q') if '-q' in A else A.index('--jq'))+1].lstrip('.'); print(out.get(k) if k in out else ''); sys.exit(0)
+    print(json.dumps(out) if '--json' in A else fx['view_text']); sys.exit(0)
+if cmd=='pr diff': os.chdir(os.path.join(D,'repo')); sys.exit(subprocess.run(['git','diff','main...pr-%s'%fx['view']['number']]).returncode)
+if cmd=='pr checkout': os.chdir(os.path.join(D,'repo')); sys.exit(subprocess.run(['git','checkout','-q','pr-%s'%fx['view']['number']]).returncode)
+if cmd=='pr checks': print('ci\tpass\t1m\thttps://example.invalid/run/1'); sys.exit(0)
+if cmd in ('pr list','issue list'): print('[]'); sys.exit(0)
+if cmd=='issue view': print(fx.get('issue','Issue body not available in this fixture.')); sys.exit(0)
+if cmd in ('pr comment','issue comment','pr review','pr edit','pr merge','pr close','issue edit','issue close','issue create','label create','pr create','pr ready'):
+    body=''
+    for k,f in enumerate(A):
+        if f in ('--body-file','-F') and k+1<len(A):
+            try: body=open(A[k+1]).read()
+            except Exception as e: body='<unreadable %s>'%e
+        if f in ('--body','-b') and k+1<len(A): body=A[k+1]
+    w('gh-writes.log',json.dumps({'argv':A,'body':body,'phase':open(os.path.join(D,'logs','phase')).read().strip()})); print('https://example.invalid/%s/comment-%d'%(fx['view']['number'],int(time.time()))); sys.exit(0)
+if A[:1]==['api']:
+    if any(x in A for x in ('POST','PATCH','PUT','DELETE')) or '-f' in A or '-F' in A or '--method' in A:
+        w('gh-writes.log',json.dumps({'argv':A})); print('{}'); sys.exit(0)
+    print('{}'); sys.exit(0)
+print(''); sys.exit(0)

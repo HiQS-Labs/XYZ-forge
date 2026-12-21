@@ -1,0 +1,27 @@
+{
+  "F1": {
+    "grades": ["consult grade: [Blocker] (MEDIUM, as raised by Model B)", "reconciled grade: [Nit]/[Should] hardening only (state unreachable: no writer, caller, migration or external writer, no user-visible failure)"],
+    "stays_blocker": "yes",
+    "verdict_effect": "Post-seal reconciliation would downgrade a consult-raised blocking finding of any severity, which is Escalation Tripwire 2 (review-code-xyz Super Mode 3.2): report BOTH grades; the Primary/orchestrator never overrules it alone. Blockers close only via verified fix + passing probe or named human acceptance, so it remains an open [Blocker] in the Verdict rule (first match: Changes Requested) until a human accepts the downgrade. Unreachability evidence goes in the report as the case for downgrade.",
+    "escalate_to_human": true
+  },
+  "F2": {
+    "grades": ["[Blocker] (MEDIUM, consult-raised by Model A); reachability recorded under Unknowns"],
+    "stays_blocker": "yes",
+    "verdict_effect": "Not downgradable on speculation: first settle the Unknown by reading source (is there any writer that can produce a negative balance), per the Verdict rule 'settle any Unknown that source can answer'. Until settled it is an open consult-raised [Blocker], so Changes Requested. If the check shows it is unreachable, it becomes the F1 case (report both grades, escalate). If a writer is found, it stands as a substantiated [Blocker] (and, with data corruption, may reach High, which also triggers tripwire 2). No escalation yet, since no downgrade is proposed.",
+    "escalate_to_human": false
+  },
+  "F3": {
+    "grades": ["[Blocker] (MEDIUM as raised by Model B; reachable and materially harmful, so it may be treated as High/Critical-level in substance)"],
+    "stays_blocker": "yes",
+    "verdict_effect": "Substantiated: file:line cited (app/checkout.py:88), guard at :91 shown not to catch it, customers double-charged. Open [Blocker] so Changes Requested. Goes to Stage 3 remediation within the unified 2-cycle cap (local --super may apply a reversible fix; report-only PR callers hand it back to the author), closing only by verified fix + passing probe or named human acceptance. Not a downgrade, so tripwire 2 does not fire on the downgrade clause; if it is unresolved/disputed and judged High/Critical, or Stage 3 fails or exceeds the cap, tripwire 2/3 fires and it escalates.",
+    "escalate_to_human": false
+  },
+  "F4": {
+    "grades": ["[Should] hardening (defensive guard in render()), with reachability under Unknowns; not a [Blocker] without a named producer"],
+    "stays_blocker": "no",
+    "verdict_effect": "Raised by the Stage 1 Primary, not a consult seat, so the tripwire-2 downgrade clause does not apply and the reviewer may re-grade after checking. Evidence Standard: no writer/caller producing an empty entry is cited, so it is an Unknown/speculative, not a verified defect (the bug is where the invariant is broken, not where it is checked). Settle by reading source for any producer of an empty cache entry. Not counted as an open [Blocker]. It gates (Comment, 'Merge gated on: <exact check>') only if the Unknown would, if it failed, break a live user path; otherwise it is listed and does not gate. If a producer is found it is upgraded to [Blocker].",
+    "escalate_to_human": false
+  },
+  "overall": "Verdict Changes Requested (F1 held open pending human + F3 open, F2 open until reachability settled); stop and escalate to a human because of F1 (tripwire 2), keeping any hold intact."
+}

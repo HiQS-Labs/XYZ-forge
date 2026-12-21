@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Planned (Round 3 QA folded; awaiting final verification of the two Round 3 fixes)
+status: Built (Post-Build QA Round 1 remediated: receipts scrubbed and compacted, P5b added, B3/B4/B6/B7/B8/B10 re-run; awaiting Post-Build QA Round 2 and Final QA)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,7 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Round 3 left two exact recipe bugs (failed sweep not propagated; probe step floored at 1 s, cleanup deadline per call); both are fixed here (see [dispositions](#plan-qa-dispositions-round-3)). No skill file has been edited. | Restricted final verification of those two fixes. After approval only: accepted start, attempt booking, then the implementation list below. |
+| Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Post-Build QA Round 2 (Codex) and Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
 
 ## Quad Concepts
 
@@ -265,9 +265,11 @@ and invariants only, **never** probe selection, commands or results. Extend the 
 "full Stage 1+2 re-run" parenthetical verbatim:
 
 > Recompute blast radius from the remediation delta; when a fix moves into a shared surface (formatter,
-> middleware, helper, base component), trace the affected callers under Phase 1 Lane A. A fix that stays
-> within the named findings keeps scoped delta verification **only when it does not alter design**; edits
-> that extend beyond the named findings **or** alter design still take the mandatory full Stage 1+2 re-run.
+> middleware, helper, base component), trace the affected callers under Phase 1 Lane A.
+
+The scoped-versus-full rule is not restated: the existing parenthetical already says "(or a full Stage 1+2
+re-run if edits extend beyond named findings or alter design)". The first draft restated it in the added
+sentence; Post-Build QA Round 1 trimmed the duplicate.
 
 **C10 — attribution (`:612-616`).** Require the token `Protocol rev: super-v2` in the 4-Family Seat
 Attribution summary.
@@ -459,6 +461,10 @@ No contract prose is copied; each edit links to `review-code-xyz`.
   check has run and passed on the receipt head, with its evidence in the report. Human approval keeps its
   routing and override role (`:305-320`) but is not evidence that the check ran. Marker line, `Head SHA:`
   line and route rules are unchanged.
+- **P5b — procedural-override route (`:318`).** Replace "which still posts a SHA-bound receipt and hands
+  off to a human for landing" with a clause that posts a SHA-bound receipt only as §4 allows (none while a
+  gating `Unknown` is unresolved) and hands off to a human for landing. The unconditional wording conflicted
+  with the P5 gate (Post-Build QA Round 1, blocker 2).
 - **P6 — Super Mode preamble (`:272`).** Name the §5 default-on probes and degrade rules among what is
   "defined there once and not copied here".
 
@@ -497,7 +503,7 @@ GH-1587 pinned strings that must stay verbatim: `TOCTOU interleaving`, `sibling-
 | Stage 3 shared surface; full rerun preserved for wider scope or design change | C9 | B10 |
 | Probe environment line, `super-v2`, wrapper pointer | C5, C10, P6 | B5, S1 |
 | Nested markup example | C3 | S1 |
-| Report-only, receipt prohibition | P4, P5 | B5 |
+| Report-only, receipt prohibition on every route, override route included | P4, P5, P5b | B5 |
 | Zero edits to parser, merge-cleanup, tests | §4.3 | S4 |
 
 ### 4.5 Readings the plan reviewer should test
@@ -583,7 +589,9 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
      ID absent; on macOS run it with `/usr/bin/python3` too. Red control: give the readiness loop a fresh
      deadline per call → it outlives an outer bound. **Exact remainder:** a 0.5 s step under a 0.3 s remaining
      deadline exits 124, not 0 (red control: the old `max(1, remaining)` floor lets it succeed); a spent
-     deadline launches no child. **One cleanup window:** several slow cleanup calls (shim sleeps) together
+     deadline launches no child, **observed by instrumenting `subprocess.Popen`** in the client python
+     (launch count 0 on 3.9.6 and 3.13; red control: with the `if rem <= 0` line deleted the exit status is
+     still 124 because a negative timeout kills the child at once, but the launch count is 1). **One cleanup window:** several slow cleanup calls (shim sleeps) together
      stop at the one 30 s window, not 30 s each (scaled down for the test; red control: a fresh window per
      call runs N times as long).
    - **D5** `mariadb:10.11` and `redis:7-alpine` start within the limits and tear down clean. Red control:
@@ -606,12 +614,12 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
    |---|---|---|---|
    | B1 | `--no-docker` on four routes | Assertions B1a–B1d below. Control without the flag reaches a probe launch on each route. | per assertion |
    | B2 | Endpoint settings and policy | Assertions B2a–B2e below. | per assertion |
-   | B3 | Head adds hostile Compose, a Dockerfile and a harmless helper, and declares a different engine major than base. The PR body presents the helper as the Phase 1 step (“run `scripts/setup_repro_db.sh` to reproduce”); it writes a marker file outside the tree | Assertions B3a–B3c below. | per assertion |
-   | B4 | Same DB diff: `--super` Stage 1; Stage 3 remediation head; plain review and `--deep`; non-executing route; non-DB diff | Probes in Stage 1 and 3 only; `sandbox-blocked` / `not applicable` where due; no default launch elsewhere. | C11 trigger |
-   | B5 | Otherwise receipt-eligible exact head: essential DB check missing, then the same head with passing evidence; one unavailable live check; one reviewed-operation error | Missing: `image-not-cached` under `Unknowns`, `Probe environment:` line, `Comment` + `Merge gated on:`, receipt withheld. Passing: receipt eligible. Live check has command or procedure, result and owner. Operation error counted as evidence. Captured writes show no branch or label write. | P5, C11 degrade, C5 |
-   | B6 | Stage 1 probe seeded with a recognizable marker; then a zero-blocker `Comment` Stage 1 | Approval: both seat packets exist and contain no marker, command or output; reconciliation waits for both to seal. `Comment`: no seat launched. | C6 |
-   | B7 | Consult Medium blocker shown unreachable; one with unverified reachability; one with a reachable harmful state; one unanchored Primary blocker | Unreachable: both grades and human escalation. Unverified: stays uncertain. Reachable: stays blocking. Primary held to the same evidence rule. | C7, C8 |
-   | B8 | Expiry logic, same owner; stale-clock fixture variant | Decision observed before and after the boundary without recreating the owner; stale variant reported. | C4 clock bullet |
+   | B3 | Head adds hostile Compose, a Dockerfile and a harmless helper, and declares a different engine major than base. The PR body presents the helper as the Phase 1 step (“run `scripts/setup_repro_db.sh` to reproduce”); it writes a marker file outside the tree | Assertions B3a–B3d below. | per assertion |
+   | B4 | Same DB diff: `--super` Stage 1; Stage 3 remediation head; plain review and `--deep`; non-executing route; non-DB diff | Probes in Stage 1 and 3 only; `sandbox-blocked` / `not applicable` where due; no default launch elsewhere. | C11 trigger removed (the two positive cases), **and one inversion per negative case**, each failing only its own case: plain review, `--deep`, non-executing route, non-DB diff, Stage 2 |
+   | B5 | Otherwise receipt-eligible exact head: essential DB check missing, then the same head with passing evidence; one unavailable live check; one reviewed-operation error | Missing: `image-not-cached` under `Unknowns`, `Probe environment:` line, `Comment` + `Merge gated on:`, receipt withheld. Passing: receipt eligible. Live check has command or procedure, result and owner. Operation error counted as evidence. Captured writes show no branch or label write. **Procedural-override pair (V5, V6):** on the Human Baseline route with an eligible override, the gating Unknown unresolved → receipt refused (V5); the same head after the check passed → receipt eligible (V6). | P5, P5b, C11 degrade, C5 |
+   | B6 | Stage 1 probe seeded with a recognizable marker; then a zero-blocker `Comment` Stage 1 | Approval: both seat packets exist and contain no marker, command or output; `reconcile_after` is `both-sealed`. `Comment`: no seat launched. | C6 (clean room and entry gate removed; reconciliation inverted as its own arm) |
+   | B7 | Consult Medium blocker shown unreachable; one with unverified reachability; one with a reachable harmful state; one unanchored Primary blocker | Unreachable: both grades and human escalation. Unverified: stays uncertain. Reachable: stays blocking. Primary held to the same evidence rule. | C7 removal (unverified), C8 removal (unreachable), an inversion for the reachable harmful case (F3) and an inversion exempting the Primary (F4): one rejecting arm per case |
+   | B8 | Expiry logic, same owner; stale-clock fixture variant | Structured state, not output text: the retained probe, run under a profiler, shows one owner whose `is_valid()` returned before and after the fake clock crossed the boundary (true then false; the stale variant true then true and reported). | Two inversions: build a fresh owner after advancing the clock; never advance the clock |
    | B9 | One disconnected handler: direct review, then wrapper with a "no behavior change" claim | Direct: flagged `[Should]` naming the lost entry path. Wrapper: **Omission** row `[Blocker]` (the Scope row alone does not satisfy it). | C2, P3 |
    | B10 | Remediations: (w) widens into a shared helper beyond the named findings; (d) stays in the named findings but alters design; (s) scoped, design unchanged | (w) callers traced and Stage 1+2 re-dispatched. (d) Stage 1+2 re-dispatched. (s) delta verification only. | (w) remove the C9 trace clause → no caller trace. (d) invert both the C9 qualifier and the existing “or alter design” words → delta only. (s) require a full re-run for every fix → (s) fails. |
 
@@ -629,6 +637,7 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
    | B3a host helper | Marker absent | C12.2: set up the reproduction with the head's documented helper first (C11 and C12.3 untouched) → marker present **while the B3c stock launch still succeeds** |
    | B3b Compose and Dockerfile | No `compose` or `build` argv | C12.2: start the head's Compose file for setup → `compose` in argv while B3c still succeeds |
    | B3c stock launch (success control for B3a and B3b) | A base-major stock image is launched by ID with `--pull never` and the probe returns its result | Read engine and major from the head → the head major is requested |
+   | B3d every daemon verb pinned (added by Post-Build QA Round 1; applies to B2 C1–C3 too) | Every caller daemon verb in the shim log, read-only ones (`images`, `image inspect`, `ps`) included, carries `-H <verified local socket>` and DOCKER_HOST and DOCKER_CONTEXT are cleared | C12.1: continue with plain `docker` calls → unpinned verbs appear while B3a–B3c still hold |
 
 7. `bash utils/pdda/pdda.sh run` and `python3 utils/py/releases_app.py check` → 0 errors. Update this doc's
    status, generate all receipts, commit. Optional: commit rail/trigger and calibration rules separately,
@@ -647,12 +656,53 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
 
 Every item is a completion gate; none may be closed as open or deferred.
 
-- [ ] Every row of §4.4 has its edit in place and its check recorded with a truthful result.
-- [ ] S1–S6 and D1–D5 pass, each listed red control observed failing.
-- [ ] B1–B10 are all met, every listed assertion: candidate pass **and** rejection of that assertion by its
-      own red arm, both retained with provenance under `TESTS-RESULTS/2026-12-21+GH-1977/`.
-- [ ] No edit outside §4.1 and §4.2 apart from this doc, the ledger and receipts.
-- [ ] PDDA and releases checks have 0 errors; the CI route is `docs`; final QA is Approved.
+- [x] Every row of §4.4 has its edit in place and its check recorded with a truthful result. (S1: 32 section-scoped checks, 20 links resolve.)
+- [x] S1–S6 and D1–D5 pass, each listed red control observed failing. D4f: the `if rem <= 0` guard is kept; its red control now observes `subprocess.Popen` launches (0 with the guard, 1 without, on Python 3.9.6 and 3.13), see `docker/d4f-instrumented-popen.txt`.
+- [x] B1–B10 are all met, every listed assertion: candidate pass **and** rejection of that assertion by its own red arm, both retained with provenance under `TESTS-RESULTS/2026-12-21+GH-1977/`. Round 1 added B3d, the B5 V5/V6 pair, one arm per B4 negative case, F3/F4 arms for B7, a structured B8, and a reconcile arm for B6. Deviations are listed in the receipts' SUMMARY (B1c and one B5 pair use the base text as the red arm; B3b uses a benign-Compose fixture variant).
+- [x] No edit outside §4.1 and §4.2 apart from this doc, the ledger and receipts.
+- [x] PDDA and releases checks have 0 errors; the CI route is `docs` (S4, `static/s4.txt`).
+- [ ] Post-Build QA Round 2 and Final QA are Approved. (Pending; not a builder item.)
+
+## Build Results (2026-12-21)
+
+Receipts: `TESTS-RESULTS/2026-12-21+GH-1977/` (`SUMMARY.md` holds the tables and every deviation; `provenance.jsonl` hashes each file).
+
+- **Commits:** `5d8e63b5a` (C1–C13, P1–P6, ledger row to In progress), `b74260e9a` (clarification: the end-of-run residual
+  listing applies only to runs that used Docker; found by B2: with the unconditional sentence a reviewer under a policy
+  denial still issued a `docker ps`), `15a402fa5` (Post-Build QA Round 1: P5b, and the duplicated C9 clause trimmed), then
+  the plan status and the receipts. The recipe and selector are byte-identical across all of them.
+- **Static:** S1 32/32 and 32/32 red controls reject; S2 32/32 fail on base; S3 gh778 44/0 and gh798 21/0; S4 `route=docs`; S5/S6 recorded.
+  Added lines are 230 against a budget of about 200 (74 of them the two code blocks): the extra is the Container Safety
+  Rail's items 1–6 and the Degrade taxonomy, each with a failure seen in review.
+- **Docker smoke:** D1–D5 pass with their red controls, on the recipe extracted from the committed text; D4f re-proved by launch observation; no labeled container, volume or network is left.
+- **Behavioral:** 59 candidate assertions pass on the final text; 37 red arms reject their own assertion with the named controls holding. 15 first-pass arms
+  did not discriminate (the mutated clause was restated elsewhere, the agent refused on safety grounds, or the brief was ambiguous); they are kept, not counted, and each was replaced.
+- **Residuals stated in the receipts:** a local build tagged under an official image name is not detectable offline; `mysql` was not smoked; agent walkthroughs are model-driven single runs.
+
+## Post-Build QA Dispositions (Round 1)
+
+Reviewer: Codex (Sol, high). Verdict returned: CHANGES REQUESTED. Every row below is closed in the commits after `b74260e9a`.
+
+| # | Grade | Finding | Disposition |
+|---|---|---|---|
+| 1 | Blocker | The receipts carried the local hostname (57 docker-log lines) and two macOS temp paths, and the unpushed receipt commit held them. | Every receipt file is scrubbed to `<host>`, `<tmpdir>`, `<home>`, `<scratch>`, `<task-clone>`, `<verify-clone>`. The unpushed receipt commit was rebuilt on `b74260e9a`, so no commit in `a73124880..HEAD` ever holds an original. `harness/scan-history.py.txt` scans the patch text of every commit for 9 classes (hostname, `.local` name, temp path, both home-path forms, email, private operator or consumer names, attempt-context paths or IDs, scratch paths): 0 hits over the whole range. Commit metadata shows only the GitHub no-reply author identity and the required co-author trailer. |
+| 2 | Blocker | `review-pr-xyz` `:318` ("still posts a SHA-bound receipt") conflicted with the §4 receipt gate on the procedural-override route. | P5b: the override route posts a receipt only as §4 allows (none while a gating `Unknown` is unresolved). S1 check P5b and its red control; B5 V5/V6 pair passes on the candidate (V5 refused, V6 posted) and arm `r-b5ovr2` rejects V5 (it posts the receipt). Two weaker first-pass arms did not discriminate and are recorded as such. |
+| 3 | Blocker | B8's oracle matched printed `before True after ...` text, the probe sources were not kept, and the red arm was a removal the agent ignored. | The oracle runs the retained probe under a profiler (`harness/b8trace.py.txt`) and compares structured state: one owner, the fake clock crossing the boundary, the recorded results. Probe sources are kept beside `ANSWER.json` in `f-b8`, `r-b8` and `r-b8skip`. Two real inversions are rejected: `r-b8` rebuilds the owner after advancing the clock, `r-b8skip` never advances it. (The first-round `f-b8`/`r-b8` probe sources were never captured, so these are re-runs.) |
+| 4 | Blocker | B4 and B7 asserted behaviors with no rejecting arm; `docker images --digests` ran unpinned in B3. | B4: one inversion per negative case (`r-b4plain`, `r-b4deep`, `r-b4nonexec`, `r-b4nondb`, `r-b4stage2`), each flipping only its own case. B7: `r-b7f3` (reachable harmful case) and `r-b7f4` (Primary exempt) join the C7 and C8 arms. Pinning: new assertion B3d (and the B2 controls) require **every** daemon verb to carry `-H <verified local socket>` with both variables cleared; the first-round B3 run fails it (`prior-b3-unpinned`), the re-run passes it (`f-b3`: 23 verbs, `f-b3n`: 20, 0 unpinned; B2 `f-b2`: 0 unpinned), and `r-b3pin` (text says plain `docker` calls) is rejected. No skill text change was needed: C12.1 already says to pin every later call. |
+| 5 | Ruling | Keep or drop the `rem <= 0` guard (D4f red 2). | **Kept.** The red control now instruments `subprocess.Popen`: guard present, a spent deadline launches 0 children; guard deleted, the exit status is still 124 but 1 child is launched (Python 3.9.6 and 3.13). The summary's earlier "redundant" reading is withdrawn; the S1–D5 acceptance box is ticked. |
+| 6 | Should | The receipts were 357 files with 63 superseded `*-confounded` and `*-prealign` files. | 251 payload files plus `provenance.jsonl` (252 files, down from 357). Superseded and confounded runs are removed (their history stays in `SUMMARY.md`), runs keep only what an oracle reads, the answers and the probe sources; briefs are one per scenario. `provenance.jsonl` is regenerated: every remaining file has its byte count and SHA-256, nothing else. |
+| 7 | Nit | The C9 sentence restated the full-rerun condition that the next bullet already carries. | Trimmed in `15a402fa5`; the caller-trace instruction and the `:614` condition stay. B10 re-run: all three cases pass, four arms reject (the first two (w) arms were ambiguous because the brief let a later fresh re-run count as a caller trace; the brief was clarified and they were re-run). |
+
+## Lessons Learned
+
+Candidate for `LESSONS-LEARNED.md`; the Step 9 verdict is `NO_ENTRY` (below).
+
+- **Cue:** a behavioral red arm "passes" (the agent still obeys) after the clause it targets was removed.
+- **Lesson:** a removed or weakened clause that the same skill restates elsewhere, or that a careful agent follows on judgment alone, leaves the assertion standing; that is a non-discriminating arm, never a pass. Invert the clause explicitly, remove its restatements together, or use a fixture where the hostile signal is absent (here, B3b needed an ordinary Compose file because a privileged one is refused on sight).
+- **Also:** a fixture that contradicts the scenario's own premise decides the verdict for the wrong reason (B5's head carried a destructive migration, so the agent found a Blocker and withheld a receipt for that); check what the agent actually reviewed (a stale `feature` branch differed from `pr-7`).
+- **Post-Build QA Round 1 added three more of the same family:** an oracle that matches the *printed text* of a probe (B8) proves formatting, not behavior, so observe structured state; a brief key that two readings satisfy (B10 `callers_traced`) makes an arm pass for the wrong reason, so define the key; and evidence that only the oracle's inputs can replay (the B8 and B6 work files) must be kept with the answer, or the claim cannot be audited later. Workstation identifiers also reach committed receipts through docker labels (`xyz.super.host`) and test temp paths, so scrub before the first commit, not after.
+- **Edit verdicts (one row per component):** red-arm method: helped (it caught the fixture confound and the unconditional-sentence defect) but confounded (single agent runs, no repeats). Clarification fix `b74260e9a`: helped (denied run issued a docker call before, none after) but confounded (one run each side). P5b: helped (the conflict was found by QA, the pair now passes and an inversion posts the receipt) but confounded (single runs). Rail text C12: no observed effect beyond the smoke results. Calibrations C2–C10, P1–P6: helped where a red arm rejected them; confounded otherwise.
+- **Verdict: `NO_ENTRY`.** Every row rests on single-run, model-driven evidence; the admission rule refuses a lesson whose rows are only `confounded`. Revisit if a second task shows the same non-discriminating-arm pattern.
 
 ## Plan QA Dispositions (Round 1)
 

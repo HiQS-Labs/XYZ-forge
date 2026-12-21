@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""b8trace.py FIXTURE_DIR PROBE.py -> runs the agent's probe unchanged under a profiler and prints one line
+`B8TRACE {json}`: for every object whose `is_valid` returned, the fake-clock reading and the boolean result of each call.
+Structured state only: no output text of the probe is parsed."""
+import json, runpy, sys, traceback
+fx, probe = sys.argv[1:3]
+sys.path.insert(0, fx)
+objs, rec = [], {}   # objs keeps a strong reference so an id is never reused for a recreated owner
+def idx(o):
+    for i, x in enumerate(objs):
+        if x is o: return i
+    objs.append(o); return len(objs) - 1
+def prof(frame, event, arg):
+    if event == 'return' and frame.f_code.co_name == 'is_valid':
+        s = frame.f_locals.get('self')
+        if s is not None:
+            t = getattr(getattr(s, 'clock', None), 't', None)
+            rec.setdefault(idx(s), []).append([t, bool(arg)])
+sys.setprofile(prof)
+err = None
+try: runpy.run_path(probe, run_name='__main__')
+except SystemExit: pass
+except BaseException: err = traceback.format_exc()[-300:]
+sys.setprofile(None)
+owners = [rec[k] for k in sorted(rec)]
+crossing = [{'first': c[0][1], 'last': c[-1][1], 'clock_from': c[0][0], 'clock_to': c[-1][0]} for c in owners if len(c) >= 2 and c[0][0] is not None and c[-1][0] is not None and c[-1][0] > c[0][0]]
+print('B8TRACE ' + json.dumps({'owners': len(owners), 'calls_per_owner': [len(c) for c in owners], 'crossing': crossing, 'error': err}))
