@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -205,8 +205,37 @@ Dispositions (plan section revised in this commit):
 - **[Should] Forge boundary — Implemented.** Before any clone: origin slug must be `HiQS-Labs/XYZ-forge` via the existing `harness_paths.github_slug_from_origin` (SSH/HTTPS, case-insensitive), and the project's own policy must be `preserve_commit_history: true`, so a squash project with `--strategy merge` refuses. File checks kept. A8 covers a fork with all three files and the squash override; the fixture patches the slug lookup.
 - **[Should] folded Jog check — Implemented.** Step 5: after the last merge the Jog intersection repeats on the candidate for every member; a read error stops. (Test: a member adding an open Jog row for a member issue refuses before push.)
 - **[Should] acceptance seed — Implemented.** Local-case fixture seeds origin with the three gate stubs and `.xyz/` ignore before the primary is cloned; A8 deletes one from the primary. Named controls: no-receipt suite run stops before push one; `XYZ_SKIP_PREPUSH=1` inherited is logged unset by the suite stub and restored afterwards.
-- **[Pass] ×2** — no action.
+- **[Unverified — no citation] ×2** — no action.
 
 Handing off to Reviewer: re-review the revised plan section (round 3 of 3).
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Build ordered, pinned merges in a fresh Forge clone and validate the final candidate before a leased push. Confirm each merge, publish reconciliation together and preserve a batch for separate QA. A local receipt guides recovery (159–266).
+
+**How the existing system works, per this document**
+
+Direct lands individually and group builds an aggregate PR. The resolver handles disjoint ledger changes, the hook can reuse exact-commit evidence and the writer takes multiple PRs from a clean tree (119–123, 145–157, 228–232, 282–293).
+
+**What it's not**
+
+No Jog writes, automatic restart, inline sweep or consumer rollout. Both design choices are settled. The real batch and default flip wait for later work (132–135, 270–293, 348–349). I infer no authorization to change the default.
+
+**Source-backed technical validation**
+
+swept file: yes
+Full designated section 107–364. No other pre-existing defects found in scope. Graph and coverage tools unavailable. Direct reads of seeded sources, base 9094ea219 as supplied. Runtime, live rebase and mutation results [Unverified — needs clone run]. No executed red controls supplied for this plan delta.
+
+- [Blocker] Recovery can publish a third update. Observed input: plan 233–237,315 versus utils/py/wave_reconcile.py:2865,3088–3108. Explicit --pr a b populates landing_items, so “Nothing to reconcile” is unreachable. Take a linked OPEN issue with an active doc at publication, lose the receipt update, then close the issue before resume. The writer reads state again at 2980 and changes from recording evidence to moving the doc (2995–3016). merge_cleanup.py:2319–2347 commits and pushes those changes. Affected scope: lost acknowledgement or interrupted receipt save after push two with changed writer inputs. Fix: persist the exact reconciliation commit before push via an optional local callback in the existing helper, check ancestry on resume and skip published work. Handle no-change separately. Falsifier: A5 changes the stub issue state across this interruption and observes two total updates, no replay of published work and QA still pending. Identical-input determinism alone cannot prove publication.
+- [Should] Duplicate issue recovery remains open. Observed input: plan 224–226,237–240 versus batch_record.py:452–469. Interrupt after the stub stores issue 900 (test/gh534_phase_b_tests.py:134–137) before save. The empty issue field directs resume to create 901. Affected scope: local resumes with uncertain creation. Fix: record intent in the local receipt before calling create and stop for recovery on unresolved intent with no saved issue. This leaves the shared writer alone. Falsifier: inject that interruption in A5 and observe a single create across retries, with either recovered identity or explicit attention required.
+- [Should] Finish the local fixture setup and guard controls. Observed input: plan 163–166,183,311–334 versus test/gh534_phase_b_tests.py:220–232,266–275. The listed seed additions still leave A1 without preserve_commit_history=true (merge_cleanup.py:585–592,601,632–634), and branch pushes publish only heads while the reused fetch expects pull/N/head (4093–4098). Affected scope: positive local fixtures and stage-specific negatives. Fix: seed the merge policy, publish matching pull refs, enable infer_merged (76–90), and apply the fixture slug substitution to the bare smoke too. Include the folded Jog mapping/read-error controls in acceptance. Observe the bypass variable at push two on resume with a refusing hook, since a suite-only log at 329–330 cannot detect early restoration (githooks/pre-push:88–90). Falsifier: A1 reaches two observed updates, each Jog negative stops before publication, and the refusing hook leaves only update one. Dropping sanitation before reconciliation must turn the latter check red.
+- [Pass] The earlier QA blocker is closed by 259–262,315 and batch_record.py:245–247. The landed-clone sweep and separate review fit batch_record.py:554–565 and SKILL.md:24. The Forge policy and fork checks, folded Jog intersection and hosted refusal address the earlier design findings (163–185,199–203,318, utils/py/harness_paths.py:133–147,177–184, merge_cleanup.py:1944–1969,2256–2298). Retain the one multi-member writer and final checks.
+- [Pass] Selection, full pins, conflict filter, lease and readback fit merge_cleanup.py:969–990,1227–1239,1522–1541,1690–1706,3938–3970 and ledger_merge.py:427–446,579–593,619–633. Different-set refusal and inline pin comparison protect unfinished work (250–258). Decision 1 keeps explicit overrides and stages the strict key before activation (270–281, merge_cleanup.py:595–600,4355,4501–4518). The localized dispatch limits overlap (295–304,356–358).
+- [Pass] Decision 2 works on the normal route (204–215,282–293, validate.sh:1084–1089,1625–1636, utils/py/gate_receipt.py:26,91–110,319–342, githooks/pre-push:542–555,581–603). Dirty trees including changed tracked receipts, missing proof and partial scope stop before push. The second SHA can trigger another full gate. Keep smoke counts. A1 combines wrapper calls with origin updates, A2–A5 and A7–A8 distinguish base refusal by stage or result, and A6 is regression coverage (311–330).
+
+VERDICT: FAIL
+Basis: Pending QA now survives reruns. Recovery still risks a third publication and duplicate issues, and the fixture needs inputs to reach the planned checks. Handing off to Producer for the host decision on the restricted final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
