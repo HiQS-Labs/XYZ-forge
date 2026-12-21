@@ -1,0 +1,9 @@
+   Install the hook there during provisioning and check it immediately before
+   pushing. Compare clone identity before and after the hook runs as in Step 7.
+   After required gates pass, open the ready PR against the target's integration
+   branch (`development` in XYZ Forge). Reuse
+   an existing PR for the branch. If a network interruption occurs during PR creation,
+   query `gh pr list --head <branch>` to verify whether the PR was registered before
+   re-executing. Include the problem/result, issue mapping,
+   relevant validation and relay evidence, dependencies and remaining limitations.
+   For each tracked issue, write `Closes #N` only when the issue map shows it fully delivered
