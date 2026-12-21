@@ -2,7 +2,7 @@
 gh_issue: 1984
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1984
 title: "handsfree: honor explicit timer requests as a backup to native completion events"
-status: Plan drafted — awaiting Codex plan QA
+status: Implemented — awaiting final Codex QA and PR
 created: 2026-12-21
 updated: 2026-12-21
 owner: Noel Saw
@@ -32,7 +32,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Issue #1984 filed; capture promoted; rated 45/20/50/90; recon and triangulate done (below) | Codex plan QA, then edit `skills/1-hourly/handsfree/SKILL.md`, final Codex QA, ready PR |
+| Codex plan QA PASS in round 1 (`relay-system/2026-12-21/gh1984-plan-qa.codex.md`); handsfree edited in commit `946d6cbd4`; manual smoke recorded in `TESTS-RESULTS/2026-12-21+GH-1984/` | Final Codex QA, qualification gate on the approved commit, ready PR |
 
 ## Rating
 
@@ -104,3 +104,28 @@ consumer entry point recorded in `TESTS-RESULTS/2026-12-21+GH-1984/`.
 - A backup timer lets a wake fire when the event already acted. Mitigated by the check-first rule in step 1 and the
   prompt clause in step 2; the timer stays bounded by the existing cap and deadline.
 - Owner rules in advance, 8-minutes, flywheel and anti-stall still block it until aligned. This is reported, not hidden.
+
+## Plan QA disposition
+
+Codex round 1: PASS on all six questions; no findings to disposition. Two qualifications adopted into the follow-up list:
+the `8-minutes` line 16 conflict applies to its factory-observation paragraph only, and an agent's general wish for
+progress updates does not by itself activate the exception (only an explicit timer request does).
+
+## Proposed follow-ups (not in this PR)
+
+Each owner skill has its own event-first rule that handsfree defers to, so a backup timer stays blocked inside these
+skills until each is aligned (handsfree names the rule when it refuses):
+
+1. `skills/2-daily/advance/SKILL.md` 228-231 ("timer is fallback continuation only when no suitable native event ... even
+   if periodic updates were requested") and the example at 292-294: allow an explicit backup timer, keep "no check-in request
+   means no timer".
+2. `skills/1-hourly/8-minutes/SKILL.md` line 16, factory observation ("Only when no job or event covers the wait may the
+   normal launch contract below apply"): an explicit `/8-minutes` is itself the explicit timer request.
+3. `skills/2-daily/flywheel/SKILL.md` 163-165 ("only when no suitable event continuation exists ... Do not arm duplicate
+   watchers/timers") and `skills/1-hourly/anti-stall/SKILL.md` 88-91: add the explicit-request backup exception or leave
+   as is if Flywheel runs should keep refusing.
+
+## Result
+
+Final diff: `skills/1-hourly/handsfree/SKILL.md` (step 3 reworded; one clause added to the default wake prompt), this doc,
+the plan and final QA relay threads, the smoke receipt, and the ledger row. No test, suite or tool added.
