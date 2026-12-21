@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1962
 title: Five portable Forge workflows
 status: In progress
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-21
 owner: Forge maintainers
 goal: Let a newcomer try a useful method in an ordinary chat without installing Forge.
 doc_type: feedback
@@ -13,7 +13,7 @@ doc_type: feedback
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA and editorial walkthrough completed for [#1962](https://github.com/HiQS-Labs/XYZ-forge/issues/1962) | Final QA and qualification before PR. Pilot remains open |
+| PR [#1965](https://github.com/HiQS-Labs/XYZ-forge/pull/1965) merged 2026-12-21 (portable workflows shipped) | Run the open pilot, then close [#1962](https://github.com/HiQS-Labs/XYZ-forge/issues/1962) |
 
 ## Quad Concepts
 
