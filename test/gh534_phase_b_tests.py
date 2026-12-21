@@ -1529,6 +1529,8 @@ class TestGh1383LocalLanding(LedgerFixture):
             _git(c, "pull", "-q", "origin", "development")
 
     def writer(self, pr_num, clone, integration="development"):
+        if not isinstance(pr_num, list):  # the direct path's per-PR call (A7): not the local writer under test
+            return True
         st = self.load()
         self.writer_calls.append({"prs": list(pr_num), "states": [st["prs"][str(n)]["state"] for n in pr_num],
                                   "skip": os.environ.get("XYZ_SKIP_PREPUSH")})
@@ -1818,7 +1820,8 @@ class TestGh1383LocalLanding(LedgerFixture):
         self.assertEqual(self.at_origin("rev-parse", f"{mc}^2"), p1)
         p3 = self.branch("feat/c", 3, lambda r: (r / "c.txt").write_text("c\n"))
         p4 = self.branch("feat/d", 4, lambda r: (r / "d.txt").write_text("d\n"))
-        with contextlib.redirect_stdout(io.StringIO()):
+        # The direct path's merge-settings probe is not modelled by the stub; it is not under test here.
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(merge_cleanup, "check_merge_capability"):
             self.run_main(extra=["--prs", f"3@{p3},4@{p4}", "--landing-plan", "direct", "--landing-reason", "x"])
         self.assertTrue(self.gh_calls("pr", "merge", "3"), self.err)
 
