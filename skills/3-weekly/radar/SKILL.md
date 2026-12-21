@@ -60,13 +60,13 @@ Then begin work.
   `perf:`/`refactor:` would inflate the one number this exercise exists to keep honest.
 - **Cite or drop.** An uncited target is a guess.
 - **No targets, no umbrella observations and no actionable signal 10 observations → write nothing.**
-  Report the flow distribution in-session and stop. A clean run that manufactures paperwork trains
+  Still report Step 2c in-session, including any proposal or open recovery. A clean run that manufactures paperwork trains
   the operator to ignore the artifacts. An umbrella observation (Lens 2 signal 8) is a finding in its
   own right: a run with zero ordinary targets and one tracked umbrella still writes both sinks. So is
   an actionable signal 10 observation (recurring review friction, or governance growth recommended
   for a proportionality review); neutral governance growth alone is not.
-- **Radar proposes a pause; it never declares, pauses, labels or blocks.** CI churn (Step 2c) ends in
-  a proposal line for the operator, nothing else.
+- **Radar proposes a response; it never declares, pauses, labels or blocks.** Only the operator
+  decides whether to act on Step 2c.
 - **Degrade loudly.** Missing `gh`, no `PROJECT/**`, no conventional commits → run the lenses you
   can and state plainly which signal was unavailable and what that costs the verdict (table below).
 
@@ -96,8 +96,14 @@ removes hints, not GitHub authority. Step 2c's adopted operational-policy except
 
 Default **21 days**; honor an operator override. State an explicit **[start, end)** window with
 clock times and time zone: start 00:00 on the first day, exclusive end 00:00 on the day after the
-last, in the repo's operating zone. Use the declared trunk (`main` or `development`), not the
-current feature branch. Resolve and record its commit at that explicit window boundary as the
+last, in the repo's operating zone. Default through the last complete local day. If the requested
+end lies in the future, state the requested and effective bounds. Stop at the last complete day
+or, for an explicitly partial run, use a precise exclusive cutoff no later than observation.
+Label partial coverage, exclude the unfinished day from completed-day streaks and use the
+effective end for every historical lens and comparison. If nothing has elapsed, report unavailable.
+
+Use the declared trunk (`main` or `development`), not the
+current feature branch. Resolve and record its commit at that explicit window boundary (last trunk state strictly before the exclusive end) as the
 **trunk SHA** (`<trunk-sha>`), with the resolution method and commit timestamp. Verify its ancestry
 on trunk; if the boundary snapshot cannot be established, report that code coverage unavailable.
 `git rev-parse <trunk>` gives the **current trunk SHA**, not a historical window-boundary SHA:
@@ -126,12 +132,14 @@ When prior reports exist:
   for Lens 1 and the SDLC Process Coach narrative (Step 4).
 
 **Detect the repo's CI churn SOP** (the detection order is in Step 2c) and record the result in the
-report header: `SOP: <path> (landed)`, `SOP: #<n> (draft, not landed)`, or `SOP: none`.
+report header: `SOP: <path> (landed)`, `SOP: #<n> (draft, not landed)`, or `SOP: none`. Identify any superseding adopted decision or unverified status per Step 2c.
 
 ## Step 1 — Lens 1: flow distribution
 
-**Compute the tally once, into a file, and prove it sums.** Write subjects with
-`/usr/bin/git log --no-merges --since='<start>T00:00:00<tz>' --until='<end+1>T00:00:00<tz>' --pretty='%s' <trunk-sha> > <tmpfile>`,
+**Compute the tally once, into a file, and prove it sums.** For Git's inclusive second-resolution
+bounds, use full timestamps with offsets and subtract one second from Step 0's exclusive end.
+Write subjects with
+`/usr/bin/git log --no-merges --since-as-filter='<start>' --until='<end-minus-one-second>' --pretty='%s' <trunk-sha> > <tmpfile>`,
 then assert `wc -l <tmpfile>` equals the sum of the bucket counts before reporting anything.
 **Never pass a bare date**: git fills a date-only bound with the current clock time, so the count
 moves with the hour the run starts and two runs on one commit cannot be compared.
@@ -141,7 +149,7 @@ contradicting the `head` view of the same pipeline, and on another machine-repo 
 capped `git log` at exactly **50 lines for both windows of a 548-commit repo**, which would have
 bucketed 50 commits and reported a confidently wrong distribution with no visible symptom. A
 partial read can still have internally consistent buckets: the sum check proves accounting, not
-source completeness. Cross-check the total against `git rev-list --no-merges --count` when the
+source completeness. Cross-check the total against `git rev-list --no-merges --count` with identical bounds and SHA when the
 numbers matter.
 An unproven tally is exactly the reads-as-authoritative-while-wrong failure this tool exists to
 catch; do not let the radar commit it.
@@ -254,7 +262,7 @@ signal 2 flat; in `giant-brains-claude-skills` signal 1 yielded nothing and sign
    its top target this way; neither tooling repo had the signal at all.
 7. **Recent seam bounceback & regression heuristic** — check for short-cycle regressions:
    - Identify files modified by recent feature or refactoring work (`feat:`, `refactor:`) within the
-     window (especially the last 7–14 days, measured backward from the window end date or run date).
+     window (especially the last 7–14 days, measured backward from the effective end).
    - Look for subsequent `fix:`, `hotfix:`, or `revert:` commits touching those same files or functions.
    - **Apply the regression recurrence discriminator (prevent false positives on in-branch authoring):**
      a bounceback counts as a potential regression only if the `fix:`/`hotfix:`/`revert:` commit originates
@@ -263,8 +271,7 @@ signal 2 flat; in `giant-brains-claude-skills` signal 1 yielded nothing and sign
    - Look for fast-follow issues filed shortly after a PR merge complaining about broken pre-existing
      functionality or degraded performance.
    - When detected, flag them specifically as **Potential Regressions** rather than generic tech debt:
-     they indicate that recent changes skipped sufficient edge-case testing, lacked automated guards,
-     or broke assumptions made by other components.
+     treat suspected causes as hypotheses. A bounceback alone does not establish E5 membership.
 8. **Umbrella re-score** — the completion check for `whack-a-mole`'s output. An umbrella issue
    says a class of bugs has one root cause; "umbrella closed" is not evidence the class stopped
    (the #591 chain closed two fixes and each exposed the next break). Radar is the only thing
@@ -483,7 +490,7 @@ do not use the exception to overrule any issue/PR work fact.
 | E2 | Long or blocked merge queue | median ready→merged > 2 days, or ≥ 5 ready PRs waiting on serial qualification | PR list (one extra read) |
 | E3 | Merge-queue conflicts | ≥ 50% of open PRs touch one shared or generated file, or ≥ 2 PRs parked at a repair cap in one batch | Step 2b's open-PR file lists |
 | E4 | Runaway suite growth | any net registry growth while a freeze is in force; otherwise > 1 suite/day over 14 days | registry count at two SHAs (one extra read) |
-| E5 | Repeated fix/revert cycles | one class with ≥ 5 repeat fixes in 14 days, or a whack-a-mole churn score ≥ 40 | signal 8; the newest whack-a-mole umbrella |
+| E5 | Repeated fix/revert cycles | one class with ≥ 5 repeat fixes in 14 days, or a whack-a-mole churn score ≥ 40 | incident evidence below or signal 8 for the newest whack-a-mole umbrella |
 | E6 | Flaky or fragile gate suites | ≥ 2 red runs on a clean trunk in 7 days, or ≥ 2 re-run-alone rescues across the last 5 full gates; list suites that fail then pass on re-run | run logs, gate records, issues (one extra read) |
 | E7 | Timeouts | any tooling wait or job cap < 1.25 × the longest of the last 20 runs it covers | workflow/tool config vs run durations (one extra read) |
 | E8 | Churn crowding out work | Run share ≥ 80% in two consecutive radar runs, or the active release slips on CI work | Lens 1 (this run and the prior report); Lens 3 |
@@ -493,26 +500,62 @@ readable source is `unavailable` — never counted as fired, never as not fired.
 names but the repo lacks (E4's suite registry, E5's umbrella signature, E8's prior report) is
 `unavailable`, never a proxy.
 
+**Default E5 evidence.** Show both routes in the E5 row. Either verified threshold suffices.
+Report `no` only when both are measured below threshold, otherwise an unresolved result is
+`unavailable`. Never fill a missing route with zero.
+
+- **Repeat repairs.** Look back 14 days from the effective end, even for a shorter report.
+  State one falsifiable class (what should hold, under what conditions, and how it fails).
+  Cite the original failure/repair as baseline, then list each distinct recurrence with a
+  stable incident ID, failure date, dated trunk repair, linked failure and repair evidence, and how it
+  violates that same invariant. Count by first landed repair of each recurrence in the interval.
+  Exclude the baseline. Combine commits, reverts, follow-ups and cross-posts for one unresolved
+  episode, even across a boundary. Split only on evidence of a fresh failure after repair.
+  Shared paths, broad issue labels and volume are leads. Exclude ambiguous matches and disclose
+  gaps. A proven lower bound can establish a hit. Incomplete coverage cannot establish a miss.
+- **Overlap.** Match IDs and underlying evidence against the previous report's E5 interval.
+  Show total, newly occurring since its end and carried in the overlap. Count each once in
+  the current interval. Use failure time for new occurrences. Break out older failures first
+  repaired or discovered this run, and mark uncertain onset unknown.
+  Mark the split unknown if history is missing. Never add rolling totals.
+- **Score.** Cite the newest umbrella, signature, interval and signal 8 re-score. Keep its own
+  membership, cutoff, weights and availability rules. Do not substitute the incident count.
+- **Interpretation.** Separate cited observations, demonstrated class, suspected mechanism
+  and proven cause. State a check and the result that would disconfirm the hypothesis.
+  Claim cause only with direct causal evidence (e.g. controlled reproduction and reversal),
+  otherwise say unknown. Neither a high score nor a shared invariant proves a common cause.
+
 **Declaration rule (default):** any two triggers, or any one for 7 consecutive days. E7 alone is a Day 0
-fix, not a window.
+fix, not a window. Count E5 once even if both routes fire. Cite dated daily observations
+or reconstruct each day's result with evidence available then. One rolling count, overlapping
+reports or missing days cannot prove a streak. Distinguish continued firing from new incidents.
 
 **Recovery window open** (an open issue titled `CI churn recovery:`): report the SOP's exit gates
-(X1–X10) instead of the triggers.
+(X1–X10 by default) instead of the triggers. Use its actual gate count, flag unavailable exits.
 
-**Wording (print exactly):**
+**Choose the response before writing.** An open recovery takes precedence. Otherwise follow
+the verified adopted SOP's triggers, declaration, response and exits. A draft cannot authorize
+a declaration. With no adopted policy use the defaults. If adoption is uncertain, label any
+default comparison provisional and verify policy before recommending action. When an adopted SOP leaves the response open, use the scope choices below with its rule and source. A product hotspot
+alone never warrants a blanket CI pause. Keep all gates in force in every proposal.
 
-- *No SOP, rule met:*
-  > **Recommended next step (proposal — you decide):** This repo shows recurring CI churn: <E-ids fired, each with value, threshold and source>. It has no CI churn SOP on file. I recommend pausing new non-CI work (features and non-urgent refactors) for one short, time-boxed cycle, and spending it on root-cause analysis of what fired: <the fired triggers with their sources and issue links; name a failure class only when E1 or E6 fired>.
+**Wording (print exactly, filling placeholders):**
+
+- *Default rule met with product-only E5 and no demonstrated CI disruption:*
+  > **Recommended next step (proposal — you decide):** Target <affected behavior> for stabilization through <hard end date>. Evidence of product churn: <E5 route, citations, values, thresholds and rule met>. Test <suspected mechanism> against <disconfirming result>. Keep unrelated work and all gates running. At <review date by the deadline>, check <measurable invariant and recurrence criterion>. Exit on verified success. If it fails, evidence is missing or disruption spreads, escalate to <operator> for a scope decision by the deadline. No automatic extension or pause.
+- *Default rule met with demonstrated CI churn:*
+  > **Recommended next step (proposal — you decide):** This repo shows recurring CI churn: <E-ids fired, each with value, threshold and source>. <Policy source or absence>. I recommend pausing new non-CI work (features and non-urgent refactors) for one short, time-boxed cycle, and spending it on root-cause analysis of what fired: <the fired triggers with their sources and issue links; name a failure class only when E1 or E6 fired>.
   > 1. Run `/whack-a-mole` over the CI failures, and file one umbrella per root cause.
-  > 2. Freeze whatever is growing (new suites, guards, workflows) for the cycle.
+  > 2. Limit additions implicated by the evidence for the cycle. Keep all existing gates in force.
   > 3. Before starting, set a hard end date and an exit condition. For example: the qualifying CI lane green on 10 consecutive runs, and no new member of the class for 14 days.
   > 4. Afterwards, write down what worked as this repo's CI churn SOP.
   >
   > Nothing is paused unless you decide it. If you'd rather keep going, say so, and I'll record the proposal as declined.
-- *SOP on file, rule met:*
-  > **Recommended next step (proposal — you decide):** Per <SOP path or #issue (draft)>, triggers <E-ids> fired (<values>). That meets its declaration rule. I recommend declaring a CI churn recovery and starting its Day 0 checklist (§2.3). Nothing changes until you declare.
-- *SOP on file, rule not met:* `CI churn: <n>/8 triggers fired, below <SOP>'s declaration rule.` One line; no action item.
-- *Recovery window open:* `CI churn recovery <#tracking>: exit gates <met>/<10>; hard stop <date>.` Name any gate trending to miss (SOP §4.7).
+- *Adopted SOP, rule met:*
+  > **Recommended next step (proposal — you decide):** Per <adopted source>, <trigger IDs and values> meet <rule>. I recommend <prescribed response and exit gates>. Nothing changes until you decide.
+- *Default rule met, scope unclear:* `Operator decision: verify <affected scope and evidence gap> before choosing a response to <fired triggers>.`
+- *Rule not met or indeterminate:* `Churn: <fired IDs and unavailable inputs>. <Rule and source>: <below threshold or insufficient evidence>.` No recovery proposal. Retain the E7 Day 0 exception.
+- *Recovery window open:* `CI churn recovery <#tracking>: exit gates <met>/<total>; hard stop <date>.` Name any gate trending to miss (SOP §4.7).
 
 ## Step 3 — Lens 3: release recalibration
 
@@ -558,7 +601,7 @@ Treat the in-session reply as an **SDLC Process Coach & Strategic Decision Memo*
 Speak in the voice of an experienced, encouraging Principal Engineer or Agile Process Coach who cares about
 developer momentum, team health, and sustainable delivery velocity.
 
-When no targets, no umbrella observations and no actionable signal 10 observations were found, give a brief version of the overview below, then only the flow distribution (§3) and the all-clear recommendation; skip the longer coaching narrative and retrospective sections. Umbrella or actionable signal 10 observations alone still get the Structured Evidence section and Step 5.
+When no targets, no umbrella observations and no actionable signal 10 observations were found, give a brief version of the overview below, include flow (§3) and Step 2c, giving an all-clear only when supported. Skip the longer coaching narrative and retrospective sections. Umbrella or actionable signal 10 observations alone still get the Structured Evidence section and Step 5.
 
 Lead directly with a warm, insightful two-paragraph executive narrative, followed by prioritized coaching recommendations and a clean summary of the evidence. Keep the raw commit tallies, mathematical proofs, and forensic debug traces in the persisted evidence report unless specifically requested.
 
@@ -594,17 +637,17 @@ Follow the coach's narrative with up to three clear, high-leverage recommendatio
 
     Recommended next step: <specific, high-leverage action, owner/decision when known, and completion condition>
 
-When Step 2c's declaration rule is met, paragraph 2 names CI churn, and the Step 2c wording is the
-first action item.
+When Step 2c yields a proposal, even in a brief report, name the demonstrated scope in paragraph 2 and use its exact
+wording as the first action item. Keep product recurrence distinct from CI disruption.
 
 These recommendations are also Sink B's `## Top 3 — highest-impact improvements` checklist (Step 5).
 
-*Example*: "Recommended next step: Pause new feature branches in the vendoring area for one work cycle to implement a unified path resolver, retiring the cluster of 12 recurring resolution issues once and for all."
+*Example*: "Recommended next step: Review the failing input with the maintainer and verify that the corrected result survives a repeat run."
 
 ### 3. Structured Evidence & Technical Highlights
 
 Translate the underlying analytical lenses into clean, easily digested human takeaways:
-- **CI churn (Step 2c)**: the SOP line and the trigger table.
+- **CI churn (Step 2c)**: the policy source and trigger table with E5 evidence, or open recovery exits.
 - **Flow Balance & RGT Arc**: Summarize the Run/Grow/Transform commit-activity mix alongside the trend across prior runs or windows (e.g. "Run/Maintenance: 76.9% [vs 76.7% in Run 2] · Grow/Features: 14.2% [vs 14.4%] · Transform: 0% (rgt: declarations: 0 of 20 governing GitHub records checked) · Denominator: 607 commits"), clearly illustrating whether the development arc is trending toward feature momentum or stuck in KTLO.
 - **Top Recurring Targets & Regressions**: List the top 2–4 defect clusters in a simple bulleted format, clearly distinguishing **Recent Regressions** (bounceback on recently touched code) from **Chronic Tech Debt** (long-standing multi-week issues). Include why each recurs and what a single clean fix accomplishes.
 - **Regressed After Declared Fixed**: one row per class that was declared fixed and came back
@@ -759,9 +802,10 @@ selection unavailable. A bounded/truncated search is never proof that no canonic
   causally linked, say so under both.
 - **more than one** → stop and ask the operator which is canonical.
 
-Sink A always carries the Step 2c table and wording. Sink B gets a `## CI churn — <date>` section only
-when the declaration rule is met, holding one unchecked item:
-`Operator: declare a CI churn recovery, or decline (radar proposes; it never declares)`.
+When writing, carry Step 2c's evidence and exact wording into Sink A. Include the
+`## CI churn — <date>` section in Sink B only for a proposal, with one unchecked item:
+`Operator: approve or decline <same scoped proposal> (see report for evidence and review terms)`.
+For product-only stabilization name the behavior and deadline. Never turn it into a CI declaration.
 
 Checklist items are grouped under their target heading and each names a file, a function, and an
 acceptance condition, so a different agent in a later session can execute one cold:
@@ -846,8 +890,8 @@ single line `None this run.` Never pad.
 
 **`## Top 3 — highest-impact improvements`.** At most three unchecked items, most valuable first.
 Each may change the codebase or the workflow and process around it. These are the Step 4.2
-recommendations in checklist form: the same items, not a second list, so when Step 2c's declaration
-rule is met the CI churn proposal is item 1, shortened to one sentence that points to the report;
+recommendations in checklist form: the same items, not a second list, so when Step 2c
+yields a proposal that same scoped proposal is item 1, shortened to one sentence that points to the report;
 the full Step 2c wording stays in the reply and Sink A. Each item is one plain sentence saying what
 to do and why it matters, then its evidence (`RADAR-<id>`, lens or trigger ID) and its completion
 condition. A code fix that was not checked against the code keeps Step 2's label
@@ -904,7 +948,7 @@ Then offer — do not assume — to hand the targets to `start-marathon`.
 | No prior Sink A on any branch | Trend line, E8, umbrella quiet streak | Everything else; E8 reads `unavailable`, the prior window comes from git and is labelled as such |
 | Closed issues (zero) | Lens 2 signal 4 entirely | Everything else; say "nothing has had time to recur" rather than implying a clean sweep |
 | `gh` / auth (Step 2c) | E1, E2, E3, E6 | The rest of the trigger table; those four read `unavailable`, never "not fired" |
-| No CI churn SOP | The SOP's own thresholds | Step 2c on its defaults, with the no-SOP pause-and-RCA wording when the rule is met |
+| No CI churn SOP | The SOP's own thresholds | Step 2c on its defaults, with the matching scoped wording when the rule is met |
 | `gh` review reads capped or unreadable (signal 10A) | 10A for the uninspected PRs; the 10B justification | Everything else, including 10B's measured growth; state inspected/total PRs and the cap. 10A reads partial, never "no friction", and a fired 10B reads `justification unknown` |
 | No window-start trunk snapshot (signal 10B) | 10B | Everything else, including 10A's measured yield; 10B reads `structurally unavailable`, never "no growth" |
 | History < ~2 windows | The trend line, and most of Lens 2 | Lens 1 for the current window only; state that recurrence is structurally unobservable this young |

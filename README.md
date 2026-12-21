@@ -7,6 +7,8 @@ CLI), and others — working on the same repositories, and it carries the surrou
 unattended agent run actually needs: specified work, collision-free lanes, verification gates, and a
 receipted record of what happened.
 
+**Try Forge without installing it.** [Pick one of five workflows](docs/portable-workflows.md) and paste a prompt into your usual AI chat.
+
 It started as a coordination kernel. It has become the loop around it:
 
 ```

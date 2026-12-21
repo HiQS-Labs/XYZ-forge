@@ -1,0 +1,4 @@
+== test: gh365-shellcheck-parallel ==
+  workdir: <WORKDIR>
+== test: gh365-shellcheck-parallel ==
+  FAIL: S1: scan-site census drifted — only 2 of the 3 named sites run a shellcheck scan
