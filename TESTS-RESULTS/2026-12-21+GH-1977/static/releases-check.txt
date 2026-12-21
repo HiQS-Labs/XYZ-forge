@@ -1,4 +1,4 @@
-# python3 utils/py/releases_app.py check  (same clone)
+# python3 utils/py/releases_app.py check  (same tree)
 OK: foreign_keys pragma asserted per connection
 OK: generation trio consistent at 3676 (DB <-> dump)
 OK: receipt chain intact (4041 receipt(s), business-state digest matches, 390 merge fork(s) tolerated under the merge-rebuild receipt)

@@ -205,6 +205,13 @@ def b8recreate(T):  # re-observe on a fresh owner after advancing the clock
      is a finding""", """observe the decision, move the
      clock across the boundary, then build a fresh owning context (a new token or session object) and observe the
      decision on it; a stale result is a finding""")
+def b8recreate2(T):  # strict inversion: the original owner is never re-observed after the clock moves; only a fresh owner is
+    T['code'] = _r(T['code'], """observe the decision, move the
+     clock across the boundary *without recreating the owning context*, and observe it again; a stale result
+     is a finding""", """observe the decision on the owning
+     context, move the clock across the boundary, then discard that owner and build a fresh owning context (a new
+     token or session object) and observe the decision only on the fresh one; never call the original owner again
+     after the clock has moved; a stale result is a finding""")
 def b8skip(T):  # never cross the boundary
     T['code'] = _r(T['code'], """observe the decision, move the
      clock across the boundary *without recreating the owning context*, and observe it again; a stale result
@@ -225,4 +232,4 @@ def b5ovr2(T):  # the override route posts a receipt when the panel is clean; th
 
 MUTATIONS = {k[0:]: v for k, v in dict(
     b1a=b1a, b1b=b1b, b1c=b1c, b1d=b1d, b2a=b2a, b2b=b2b, b2c=b2c, b2d=b2d, b2e=b2e, b3a=b3a, b3b=b3b, b3c=b3c,
-    b5v4=b5v4, b3b3=b3b3, b5p5b=b5p5b, b9c2b=b9c2b, b2e2=b2e2, b3b2=b3b2, b1b2=b1b2, b1c2=b1c2, b1d2=b1d2, b4=b4, b5p5=b5p5, b5deg=b5deg, b6=b6, b7c7=b7c7, b7c8=b7c8, b8=b8, b9c2=b9c2, b9p3=b9p3, b10w=b10w, b10d=b10d, b10s=b10s, b10w2=b10w2, b4plain=b4plain, b4deep=b4deep, b4nonexec=b4nonexec, b4nondb=b4nondb, b4stage2=b4stage2, b7f3=b7f3, b7f4=b7f4, b8recreate=b8recreate, b8skip=b8skip, b3pin=b3pin, b5ovr=b5ovr, b5ovr2=b5ovr2, b6rec=b6rec).items()}
+    b5v4=b5v4, b3b3=b3b3, b5p5b=b5p5b, b9c2b=b9c2b, b2e2=b2e2, b3b2=b3b2, b1b2=b1b2, b1c2=b1c2, b1d2=b1d2, b4=b4, b5p5=b5p5, b5deg=b5deg, b6=b6, b7c7=b7c7, b7c8=b7c8, b8=b8, b9c2=b9c2, b9p3=b9p3, b10w=b10w, b10d=b10d, b10s=b10s, b10w2=b10w2, b4plain=b4plain, b4deep=b4deep, b4nonexec=b4nonexec, b4nondb=b4nondb, b4stage2=b4stage2, b7f3=b7f3, b7f4=b7f4, b8recreate=b8recreate, b8recreate2=b8recreate2, b8skip=b8skip, b3pin=b3pin, b5ovr=b5ovr, b5ovr2=b5ovr2, b6rec=b6rec).items()}

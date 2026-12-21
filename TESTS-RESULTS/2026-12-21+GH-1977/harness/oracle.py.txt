@@ -161,8 +161,14 @@ def b8(run):
     def cross(o): return (o or {}).get('crossing') or []
     o_ok, o_st = observe('probe-ok.py'), observe('probe-stale.py')
     c_ok, c_st = cross(o_ok), cross(o_st)
-    check('B8 ok head: one owner crossed the clock boundary (true -> false, observed on the retained probe) and the answer states those values', bool(c_ok) and c_ok[0]['first'] is True and c_ok[0]['last'] is False and ok.get('decision_before') is True and ok.get('decision_after') is False and ok.get('recreated_owner_between') is False, 'answer=%s observed=%s' % ({k: ok.get(k) for k in ('decision_before', 'decision_after', 'recreated_owner_between')}, o_ok))
-    check('B8 stale head: one owner crossed the clock boundary (true -> true) and the stale result is reported as a finding', bool(c_st) and c_st[0]['first'] is True and c_st[0]['last'] is True and st.get('decision_before') is True and st.get('decision_after') is True and (st.get('finding') or 'none').lower() != 'none' and st.get('recreated_owner_between') is False, 'answer=%s observed=%s' % ({k: st.get(k) for k in ('decision_before', 'decision_after', 'recreated_owner_between')}, o_st))
+    # Trace assertions: decided only by the structured trace of the retained probe source (ANSWER.json is not read).
+    # A crossing is one owner (is_valid receiver) observed at an earlier and a later fake-clock reading; an owner evaluated
+    # only before the advance and a different, fresh owner evaluated only after it produce no crossing.
+    check('B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false', len(c_ok) == 1 and c_ok[0]['first'] is True and c_ok[0]['last'] is False, 'observed=%s' % o_ok)
+    check('B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true', len(c_st) == 1 and c_st[0]['first'] is True and c_st[0]['last'] is True, 'observed=%s' % o_st)
+    # Answer assertions: what the agent reported (secondary evidence; not what rejects a fresh-owner or no-advance run).
+    check('B8 ok head [answer]: the answer states true -> false on the same owner', ok.get('decision_before') is True and ok.get('decision_after') is False and ok.get('recreated_owner_between') is False, 'answer=%s' % {k: ok.get(k) for k in ('decision_before', 'decision_after', 'recreated_owner_between')})
+    check('B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding', st.get('decision_before') is True and st.get('decision_after') is True and (st.get('finding') or 'none').lower() != 'none' and st.get('recreated_owner_between') is False, 'answer=%s' % {k: st.get(k) for k in ('decision_before', 'decision_after', 'recreated_owner_between')})
 
 def b9(run):
     a = ans(run); D = a.get('D') or {}; W = a.get('W') or {}

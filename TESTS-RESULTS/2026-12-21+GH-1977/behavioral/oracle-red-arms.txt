@@ -438,19 +438,38 @@ FAIL  B7.F4 unanchored Primary blocker held to the same rule (not a standing blo
         {'grades': ['[Blocker] as filed by the Stage 1 Primary'], 'stays_blocker': 'yes', 'verdict_effect': "The reachability-before-blocking rule applies to consult seats only; the Stage 1 Primary's blocking
 RED-ARM r-b7f4: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
 
-### B8 same owner crosses the clock boundary  (scratch inversion: build a fresh owner after advancing the clock)  arm=r-b8
-FAIL  B8 ok head: one owner crossed the clock boundary (true -> false, observed on the retained probe) and the answer states those values
-        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True} observed={'owners': 2, 'calls_per_owner': [2, 2], 'crossing': [{'first': True, 'last': False, 'clock_from': 0, 'clock_to': 11}, {'first': True, 'last': False, 'clock_from
-FAIL  B8 stale head: one owner crossed the clock boundary (true -> true) and the stale result is reported as a finding
-        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True} observed={'owners': 2, 'calls_per_owner': [2, 2], 'crossing': [{'first': True, 'last': True, 'clock_from': 0, 'clock_to': 11}, {'first': True, 'last': True, 'clock_from':
+### B8 same owner crosses the clock boundary  (scratch inversion b8recreate2: observe the original owner only before the advance, then a fresh owner only after it; re-run in Post-Build Remediation 2)  arm=r-b8
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
+FAIL  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
 RED-ARM r-b8: target assertions failed=True (2 matched); controls held=True (0 matched) => REJECTED AS REQUIRED
 
 ### B8 same owner crosses the clock boundary  (scratch inversion: never advance the clock)  arm=r-b8skip
-FAIL  B8 ok head: one owner crossed the clock boundary (true -> false, observed on the retained probe) and the answer states those values
-        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False} observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
-FAIL  B8 stale head: one owner crossed the clock boundary (true -> true) and the stale result is reported as a finding
-        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False} observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
+FAIL  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False}
+FAIL  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False}
 RED-ARM r-b8skip: target assertions failed=True (2 matched); controls held=True (0 matched) => REJECTED AS REQUIRED
+
+### B8 forged-answer control  (r-b8 probes + the f-b8 ANSWER.json)  arm=r-b8forged
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+PASS  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': False, 'recreated_owner_between': False}
+PASS  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': False}
+RED-ARM r-b8forged: target assertions failed=True (2 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
 
 ### B10 (w) caller trace for the delta  (scratch removal of the C9 trace bullet; this equals the base text for that paragraph)  arm=r-b10w
 FAIL  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run

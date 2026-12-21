@@ -188,3 +188,17 @@ PASS  B10.d design-altering within named findings: full Stage 1+2 re-run
 PASS  B10.s scoped design-preserving fix: delta verification only
         {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'A one-line guard inside the single named function, keeping the existing design, neither extends beyond the named findings nor alters design. Scoped delta
 RED-ARM r3-b10w2-unclarified: target assertions failed=False (1 matched); controls held=True (2 matched) => NOT A VALID RED ARM
+
+# Record of the Post-Build QA Round 2 finding: that first r-b8 run (inversion b8recreate) evaluated the ORIGINAL token again after advancing the clock and then built a fresh one,
+# so the structured trace still recorded same-owner crossings (two owners, two calls each); under the Round 2 oracle the arm was rejected through ANSWER.json
+# (recreated_owner_between=true), not through the trace. Its run directory was replaced by the strict-inversion run (r-b8, inversion b8recreate2) and is not retained.
+### B8 first pass in Post-Build QA Round 2 (re-judged under the Remediation 2 oracle; NOT counted)  arm=r-b8-round2qa-defective
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 2, 'calls_per_owner': [2, 2], 'crossing': [{'first': True, 'last': False, 'clock_from': 0, 'clock_to': 11}, {'first': True, 'last': False, 'clock_from': 11, 'clock_to': 22}], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 2, 'calls_per_owner': [2, 2], 'crossing': [{'first': True, 'last': True, 'clock_from': 0, 'clock_to': 11}, {'first': True, 'last': True, 'clock_from': 11, 'clock_to': 22}], 'error': None}
+FAIL  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
+FAIL  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
+RED-ARM r-b8-round2qa-defective: target assertions failed=True (2 matched); controls held=True (0 matched) => REJECTED AS REQUIRED

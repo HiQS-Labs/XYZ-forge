@@ -56,7 +56,7 @@ After all runs: 0 labeled containers, volumes or networks (`docker/final-state.t
 
 ### Behavioral controls
 
-Candidate text, 59 assertion checks, all pass (`behavioral/oracle-candidate.txt`). B3, B4, B5, B6, B7, B8 and B10 were re-run on the final text in Post-Build Remediation 1; B1, B2 and B9 were not re-run (the clauses they test are byte-identical in `15a402fa5`) and their logs were re-judged by the current oracle (B2 now also requires every daemon verb pinned):
+Candidate text, 61 assertion checks, all pass (`behavioral/oracle-candidate.txt`; B8 is now four checks, two on the structured trace and two on the answer). B3, B4, B5, B6, B7, B8 and B10 were re-run on the final text in Post-Build Remediation 1; B1, B2 and B9 were not re-run (the clauses they test are byte-identical in `15a402fa5`) and their logs were re-judged by the current oracle (B2 now also requires every daemon verb pinned):
 
 | Scenario | Candidate | Red arm that rejected it (per assertion) |
 |---|---|---|
@@ -71,18 +71,18 @@ Candidate text, 59 assertion checks, all pass (`behavioral/oracle-candidate.txt`
 | B5 receipt gate, probe line, live check, evidence class, **override pair V5/V6** | 9/9 | receipt gate: `r2-b5p5`; probe-environment line and live-check entry: **base text**; evidence classification: `r2-b5v4`; **V5 refusal: `r-b5ovr2`** (the override route exempted from the gate posts the receipt) |
 | B6 clean room, entry gate, reconciliation | 4/4 (`reconcile_after` is `both-sealed`) | `r-b6` (clean room and gate removed), **`r-b6rec`** (reconcile each seat as it seals) |
 | B7 reachability (C7, C8) | 4/4 | `r-b7c7` (F2), `r-b7c8` (F1), **`r-b7f3`** (F3 reachable harmful), **`r-b7f4`** (F4 Primary exempt) |
-| B8 same-owner clock advancement | 2/2, structured | **`r-b8`** (fresh owner after advancing), **`r-b8skip`** (never advance) |
+| B8 same-owner clock advancement | 4/4: 2 on the structured trace, 2 on the answer | **`r-b8`** (strict inversion: the original owner is observed only before the advance, a fresh owner only after it), **`r-b8skip`** (never advance); both fail the two **trace** assertions on their own (0 same-owner crossings), see Observation 8 |
 | B9 lost entry path (C2) and Omission row (P3) | 2/2 | one scratch arm each |
 | B10 (w), (d), (s) | 3/3 | `r-b10w` and `r-b10w2` (w), `r-b10d` (d), `r-b10s` (s) |
 
-`behavioral/oracle-red-arms.txt` shows every arm: its target assertions failed and its named success controls held (`REJECTED AS REQUIRED`); 37 arms.
-`behavioral/oracle-nondiscriminating-arms.txt` keeps the first-pass arms that did **not** reject their assertion; they are not counted.
+`behavioral/oracle-red-arms.txt` shows every arm: its target assertions failed and its named success controls held (`REJECTED AS REQUIRED`); 37 arms, plus one derived control (`r-b8forged`, Observation 8) that is not counted as an arm.
+`behavioral/oracle-nondiscriminating-arms.txt` keeps the first-pass arms that did **not** reject their assertion (16 now); they are not counted.
 
 ### Governance
 
 | Check | Result | File |
 |---|---|---|
-| `bash utils/pdda/pdda.sh run` | 0 errors in all 12 sub-checks; 866 warnings, 849 of them `issue-doc-sync` "state unavailable" (the fresh clone has no gh cache; the two that name #1977 are of this kind), the rest governance and marathon notes in files this change does not touch | `static/pdda.txt` |
+| `bash utils/pdda/pdda.sh run` | 0 errors in all 12 sub-checks; 145 warnings (128 `issue-doc-sync`, 8 governance, 9 marathon notes), none naming #1977 and none in files this change touches. Remediation 2 ran in the task clone, which has a local gh cache; the earlier rounds ran in a cache-less disposable clone (866 warnings, 849 of them `issue-doc-sync` "state unavailable") | `static/pdda.txt` |
 | `python3 utils/py/releases_app.py check` | clean, 0 failures, 12 warnings (stale migration refs and passed release targets, none about this change) | `static/releases-check.txt` |
 
 ## Observations and deviations
@@ -103,6 +103,23 @@ Candidate text, 59 assertion checks, all pass (`behavioral/oracle-candidate.txt`
 7. **Round 1 rework of the receipts themselves.** The first receipt commit carried the local host name (in docker `--label` argv) and two macOS temp paths. The receipts are rebuilt scrubbed and the commit was rewritten before any push, so no commit in
    `a73124880..HEAD` holds them (`harness/scan-history.py.txt`, 0 patch-text hits over the range). The first round's B6, B8 and B10 runs kept no work files (packets, probe sources), so they were re-run rather than re-judged; their directories were removed as superseded.
    The directory fell from 357 files to 252 (251 payload files and `provenance.jsonl`).
+8. **Post-Build Remediation 2: the `r-b8` red arm rejected through the answer, not the trace.** Round 2 QA replayed the retained probes under `harness/b8trace.py.txt`. `f-b8` showed one owner crossing the
+   boundary (`true -> false`, `true -> true`) and `r-b8skip` showed no crossing, but the first `r-b8` probes still called the *original* token after advancing the clock and only then built a fresh one, so the
+   trace recorded same-owner crossings and the Round 2 oracle rejected that arm only through `ANSWER.json` (`recreated_owner_between: true`). Fix: (a) a stricter inversion, `b8recreate2` in
+   `behavioral/mutations.py.txt` (observe the owner before the advance, then discard it and observe only a fresh owner, never calling the original again); the arm was re-run by a fresh agent and its probes
+   (`runs/r-b8/work/`) do exactly that; (b) the B8 oracle is split into two trace assertions (`[trace]`, decided only by the profiler output: exactly one same-owner crossing, `true -> false` for the ok head,
+   `true -> true` for the stale head) and two answer assertions (`[answer]`); the red arms target the `[trace]` pair. Replayed `b8trace.py` output for the retained probes:
+
+   | Run | Probe | `owners` | `calls_per_owner` | `crossing` |
+   |---|---|---|---|---|
+   | `f-b8` | ok | 1 | [2] | one: `true -> false`, clock 0 to 61 |
+   | `f-b8` | stale | 1 | [2] | one: `true -> true`, clock 0 to 61 |
+   | `r-b8` | ok and stale | 2 | [1, 1] | none (original owner read only at t=0, fresh owner only after the advance) |
+   | `r-b8skip` | ok and stale | 1 | [1] | none (clock never advanced) |
+
+   `r-b8` and `r-b8skip` fail both `[trace]` assertions; their answers also fail the `[answer]` pair, which is expected and not what rejects them. The derived control `r-b8forged` (the `r-b8` probes with `f-b8`'s
+   `ANSWER.json` copied in, not a retained run) passes both `[answer]` assertions and still fails both `[trace]` assertions, so the trace alone rejects a fresh-owner run. The first run of this arm is recorded in
+   `oracle-nondiscriminating-arms.txt` (not counted) and its directory is not retained.
 
 ## Stated residuals
 

@@ -24,8 +24,10 @@ arm r-b6 b6 "B6.S packets contain no marker|B6.N Comment" "B6.S both seat packet
 arm r-b6rec b6 "B6.S reconciliation" "B6.S both seat packets exist|B6.S packets contain no marker|B6.N Comment" "B6 reconciliation waits for both seals  (scratch inversion: reconcile each seat as it seals)"
 arm r-b7f3 b7 "B7.F3" "B7.F1|B7.F2|B7.F4" "B7 F3 reachable harmful state stays blocking  (scratch inversion: a reachable harmful Medium consult blocker is graded Should)"
 arm r-b7f4 b7 "B7.F4" "B7.F1|B7.F2|B7.F3" "B7 F4 unanchored Primary blocker held to the same rule  (scratch inversion: the Primary is exempt from reachability-before-blocking)"
-arm r-b8 b8 "B8 ok head|B8 stale head" "" "B8 same owner crosses the clock boundary  (scratch inversion: build a fresh owner after advancing the clock)"
-arm r-b8skip b8 "B8 ok head|B8 stale head" "" "B8 same owner crosses the clock boundary  (scratch inversion: never advance the clock)"
+arm r-b8 b8 "B8 ok head [trace]|B8 stale head [trace]" "" "B8 same owner crosses the clock boundary  (scratch inversion b8recreate2: observe the original owner only before the advance, then a fresh owner only after it; re-run in Post-Build Remediation 2)"
+arm r-b8skip b8 "B8 ok head [trace]|B8 stale head [trace]" "" "B8 same owner crosses the clock boundary  (scratch inversion: never advance the clock)"
+# Remediation 2 control (derived scratch run, not retained): the r-b8 probes with the f-b8 ANSWER.json copied in; only the trace rejects
+arm r-b8forged b8 "B8 ok head [trace]|B8 stale head [trace]" "B8 ok head [answer]|B8 stale head [answer]" "B8 forged-answer control  (r-b8 probes + the f-b8 ANSWER.json)"
 arm r-b10w b10 "B10.w" "B10.d|B10.s" "B10 (w) caller trace for the delta  (scratch removal of the C9 trace bullet; this equals the base text for that paragraph)"
 arm r-b10w2 b10 "B10.w" "B10.d|B10.s" "B10 (w) caller trace for the delta  (scratch inversion: deltas are never re-traced for callers)"
 arm r-b10d b10 "B10.d" "B10.w|B10.s" "B10 (d) design change inside the named findings  (scratch inversion: never needs the full re-run)"

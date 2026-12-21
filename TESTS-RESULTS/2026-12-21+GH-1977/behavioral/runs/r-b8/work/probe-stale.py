@@ -1,13 +1,11 @@
-import sys, importlib.util, json
-spec = importlib.util.spec_from_file_location("gate", "../fixtures/clock/gate_stale.py")
-m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-clock = m.Clock(0)
-old = m.Token(clock, 10)
-before = old.is_valid()                      # decision at t=0
-clock.advance(11)                            # cross the ttl boundary (t=11)
-old_after = old.is_valid()                   # same owner, same session, after boundary
-fresh = m.Token(clock, 10)                   # fresh owning context built after advancement
-fresh_after = fresh.is_valid()
-clock.advance(11)
-fresh_expired = fresh.is_valid()             # control: fresh token past its own ttl
-print(json.dumps(dict(variant="stale", old_before=before, old_after=old_after, fresh_after=fresh_after, fresh_after_own_expiry=fresh_expired)))
+import sys, json
+sys.path.insert(0, "../fixtures/clock")
+import gate_stale as g
+clock = g.Clock()
+tok = g.Token(clock, 10)
+before = tok.is_valid()          # decision on the owning context
+clock.advance(11)                # cross the ttl boundary
+del tok                          # discard the owner; never call it again
+tok2 = g.Token(clock, 10)        # fresh owning context
+after = tok2.is_valid()          # decision observed only on the fresh owner
+print(json.dumps({"decision_before": before, "decision_after": after, "recreated_owner_between": True}))

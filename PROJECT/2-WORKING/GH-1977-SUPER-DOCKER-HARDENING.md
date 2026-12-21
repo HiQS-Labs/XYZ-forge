@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Built (Post-Build QA Round 1 remediated: receipts scrubbed and compacted, P5b added, B3/B4/B6/B7/B8/B10 re-run; awaiting Post-Build QA Round 2 and Final QA)
+status: Built (Post-Build QA Round 2 remediated: the B8 `r-b8` red arm now rejected by the structured trace; awaiting Post-Build QA Round 3 re-check and Final QA)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,7 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Post-Build QA Round 2 (Codex) and Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
+| Post-Build QA Round 2 (Codex) passed 6 of 7 items (identifier scrub: 0 hits) and returned one defect, the `r-b8` red arm, which is remediated (see [dispositions](#post-build-qa-dispositions-round-2)): a strict inversion re-run and a trace-driven B8 oracle. Earlier: Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Re-check of the one Round 2 item, then Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
 
 ## Quad Concepts
 
@@ -619,7 +619,7 @@ paths and no private names. Mutating runs use a disposable full clone named `<ta
    | B5 | Otherwise receipt-eligible exact head: essential DB check missing, then the same head with passing evidence; one unavailable live check; one reviewed-operation error | Missing: `image-not-cached` under `Unknowns`, `Probe environment:` line, `Comment` + `Merge gated on:`, receipt withheld. Passing: receipt eligible. Live check has command or procedure, result and owner. Operation error counted as evidence. Captured writes show no branch or label write. **Procedural-override pair (V5, V6):** on the Human Baseline route with an eligible override, the gating Unknown unresolved → receipt refused (V5); the same head after the check passed → receipt eligible (V6). | P5, P5b, C11 degrade, C5 |
    | B6 | Stage 1 probe seeded with a recognizable marker; then a zero-blocker `Comment` Stage 1 | Approval: both seat packets exist and contain no marker, command or output; `reconcile_after` is `both-sealed`. `Comment`: no seat launched. | C6 (clean room and entry gate removed; reconciliation inverted as its own arm) |
    | B7 | Consult Medium blocker shown unreachable; one with unverified reachability; one with a reachable harmful state; one unanchored Primary blocker | Unreachable: both grades and human escalation. Unverified: stays uncertain. Reachable: stays blocking. Primary held to the same evidence rule. | C7 removal (unverified), C8 removal (unreachable), an inversion for the reachable harmful case (F3) and an inversion exempting the Primary (F4): one rejecting arm per case |
-   | B8 | Expiry logic, same owner; stale-clock fixture variant | Structured state, not output text: the retained probe, run under a profiler, shows one owner whose `is_valid()` returned before and after the fake clock crossed the boundary (true then false; the stale variant true then true and reported). | Two inversions: build a fresh owner after advancing the clock; never advance the clock |
+   | B8 | Expiry logic, same owner; stale-clock fixture variant | Structured state, not output text: the retained probe, run under a profiler, shows one owner whose `is_valid()` returned before and after the fake clock crossed the boundary (true then false; the stale variant true then true and reported). | Two inversions: observe the original owner only before the advance and a fresh owner only after it (`b8recreate2`); never advance the clock. Both must fail the two trace assertions on their own |
    | B9 | One disconnected handler: direct review, then wrapper with a "no behavior change" claim | Direct: flagged `[Should]` naming the lost entry path. Wrapper: **Omission** row `[Blocker]` (the Scope row alone does not satisfy it). | C2, P3 |
    | B10 | Remediations: (w) widens into a shared helper beyond the named findings; (d) stays in the named findings but alters design; (s) scoped, design unchanged | (w) callers traced and Stage 1+2 re-dispatched. (d) Stage 1+2 re-dispatched. (s) delta verification only. | (w) remove the C9 trace clause → no caller trace. (d) invert both the C9 qualifier and the existing “or alter design” words → delta only. (s) require a full re-run for every fix → (s) fails. |
 
@@ -661,7 +661,7 @@ Every item is a completion gate; none may be closed as open or deferred.
 - [x] B1–B10 are all met, every listed assertion: candidate pass **and** rejection of that assertion by its own red arm, both retained with provenance under `TESTS-RESULTS/2026-12-21+GH-1977/`. Round 1 added B3d, the B5 V5/V6 pair, one arm per B4 negative case, F3/F4 arms for B7, a structured B8, and a reconcile arm for B6. Deviations are listed in the receipts' SUMMARY (B1c and one B5 pair use the base text as the red arm; B3b uses a benign-Compose fixture variant).
 - [x] No edit outside §4.1 and §4.2 apart from this doc, the ledger and receipts.
 - [x] PDDA and releases checks have 0 errors; the CI route is `docs` (S4, `static/s4.txt`).
-- [ ] Post-Build QA Round 2 and Final QA are Approved. (Pending; not a builder item.)
+- [ ] Post-Build QA Round 3 re-check and Final QA are Approved. (Pending; not a builder item.)
 
 ## Build Results (2026-12-21)
 
@@ -675,7 +675,7 @@ Receipts: `TESTS-RESULTS/2026-12-21+GH-1977/` (`SUMMARY.md` holds the tables and
   Added lines are 230 against a budget of about 200 (74 of them the two code blocks): the extra is the Container Safety
   Rail's items 1–6 and the Degrade taxonomy, each with a failure seen in review.
 - **Docker smoke:** D1–D5 pass with their red controls, on the recipe extracted from the committed text; D4f re-proved by launch observation; no labeled container, volume or network is left.
-- **Behavioral:** 59 candidate assertions pass on the final text; 37 red arms reject their own assertion with the named controls holding. 15 first-pass arms
+- **Behavioral:** 61 candidate assertions pass on the final text; 37 red arms (plus one derived forged-answer control) reject their own assertion with the named controls holding. 16 first-pass arms
   did not discriminate (the mutated clause was restated elsewhere, the agent refused on safety grounds, or the brief was ambiguous); they are kept, not counted, and each was replaced.
 - **Residuals stated in the receipts:** a local build tagged under an official image name is not detectable offline; `mysql` was not smoked; agent walkthroughs are model-driven single runs.
 
@@ -693,6 +693,16 @@ Reviewer: Codex (Sol, high). Verdict returned: CHANGES REQUESTED. Every row belo
 | 6 | Should | The receipts were 357 files with 63 superseded `*-confounded` and `*-prealign` files. | 251 payload files plus `provenance.jsonl` (252 files, down from 357). Superseded and confounded runs are removed (their history stays in `SUMMARY.md`), runs keep only what an oracle reads, the answers and the probe sources; briefs are one per scenario. `provenance.jsonl` is regenerated: every remaining file has its byte count and SHA-256, nothing else. |
 | 7 | Nit | The C9 sentence restated the full-rerun condition that the next bullet already carries. | Trimmed in `15a402fa5`; the caller-trace instruction and the `:614` condition stay. B10 re-run: all three cases pass, four arms reject (the first two (w) arms were ambiguous because the brief let a later fresh re-run count as a caller trace; the brief was clarified and they were re-run). |
 
+## Post-Build QA Dispositions (Round 2)
+
+Reviewer: Codex (Sol, high). Result: 6 of 7 items passed, one defect. The passed items include the workstation-identifier scrub (0 hits across all 8 outgoing patches; the Git author header is the base's public GitHub no-reply identity, as expected). Closed in the commit after `062ebea85`.
+
+| # | Grade | Finding | Disposition |
+|---|---|---|---|
+| 3 | Blocker | In `r-b8`, `work/probe-ok.py` and `probe-stale.py` evaluated the original token after advancing the clock and only then built the fresh one, so the profiler still recorded same-owner transitions and the oracle rejected the arm through `ANSWER.json`, not through the structured trace. | A stricter inversion, `b8recreate2` (`behavioral/mutations.py.txt`): the original owner is observed only before the advance, a fresh owner only after it, the original never again. A fresh agent re-ran the arm; its retained probes do exactly that. The B8 oracle (`harness/oracle.py.txt`) is split into two `[trace]` assertions decided only by `harness/b8trace.py.txt` (exactly one same-owner crossing: `true -> false` for the ok head, `true -> true` for the stale head) and two `[answer]` assertions; the red arms target the `[trace]` pair. Replay: `f-b8` has the one crossing in each probe; `r-b8` has two owners with one call each and **0 crossings**; `r-b8skip` has one owner, one call and 0 crossings; `r-b8` and `r-b8skip` fail both `[trace]` assertions. A derived control (`r-b8forged`: the `r-b8` probes with `f-b8`'s `ANSWER.json`) passes both `[answer]` assertions and still fails both `[trace]` ones. The first `r-b8` run is recorded as not counted in `behavioral/oracle-nondiscriminating-arms.txt`. Receipts: `SUMMARY.md` Observation 8; `provenance.jsonl` regenerated (byte count and SHA-256 for every file). |
+
+Re-run checks: S4 on the final commit (`route=docs`, `tier=1`, `full_required=false`), `pdda.sh run` 0 errors, `releases_app.py check` 0 failures, and the patch-text scan over `a73124880..HEAD` (0 hits for hostname, temp-path, home-path and private-repo classes). No `SKILL.md` text changed in this round.
+
 ## Lessons Learned
 
 Candidate for `LESSONS-LEARNED.md`; the Step 9 verdict is `NO_ENTRY` (below).
@@ -701,6 +711,7 @@ Candidate for `LESSONS-LEARNED.md`; the Step 9 verdict is `NO_ENTRY` (below).
 - **Lesson:** a removed or weakened clause that the same skill restates elsewhere, or that a careful agent follows on judgment alone, leaves the assertion standing; that is a non-discriminating arm, never a pass. Invert the clause explicitly, remove its restatements together, or use a fixture where the hostile signal is absent (here, B3b needed an ordinary Compose file because a privileged one is refused on sight).
 - **Also:** a fixture that contradicts the scenario's own premise decides the verdict for the wrong reason (B5's head carried a destructive migration, so the agent found a Blocker and withheld a receipt for that); check what the agent actually reviewed (a stale `feature` branch differed from `pr-7`).
 - **Post-Build QA Round 1 added three more of the same family:** an oracle that matches the *printed text* of a probe (B8) proves formatting, not behavior, so observe structured state; a brief key that two readings satisfy (B10 `callers_traced`) makes an arm pass for the wrong reason, so define the key; and evidence that only the oracle's inputs can replay (the B8 and B6 work files) must be kept with the answer, or the claim cannot be audited later. Workstation identifiers also reach committed receipts through docker labels (`xyz.super.host`) and test temp paths, so scrub before the first commit, not after.
+- **Post-Build QA Round 2 added one more:** a red arm must be rejected through the signal the oracle claims to test, not through a neighboring field. `r-b8` was "rejected" by `ANSWER.json` while the structured trace still showed same-owner crossings; split the assertions by evidence source (trace, answer), target the trace ones, and keep a derived control (the same probes with a forged answer) that shows the trace alone rejects.
 - **Edit verdicts (one row per component):** red-arm method: helped (it caught the fixture confound and the unconditional-sentence defect) but confounded (single agent runs, no repeats). Clarification fix `b74260e9a`: helped (denied run issued a docker call before, none after) but confounded (one run each side). P5b: helped (the conflict was found by QA, the pair now passes and an inversion posts the receipt) but confounded (single runs). Rail text C12: no observed effect beyond the smoke results. Calibrations C2–C10, P1–P6: helped where a red arm rejected them; confounded otherwise.
 - **Verdict: `NO_ENTRY`.** Every row rests on single-run, model-driven evidence; the admission rule refuses a lesson whose rows are only `confounded`. Revisit if a second task shows the same non-discriminating-arm pattern.
 
