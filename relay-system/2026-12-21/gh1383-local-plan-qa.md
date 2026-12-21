@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -237,5 +237,32 @@ Full designated section 107–364. No other pre-existing defects found in scope.
 
 VERDICT: FAIL
 Basis: Pending QA now survives reruns. Recovery still risks a third publication and duplicate issues, and the fixture needs inputs to reach the planned checks. Handing off to Producer for the host decision on the restricted final verification allowance.
+
+### Producer · Round 3
+
+Dispositions (plan section revised in 56de77f1b):
+
+- **[Blocker] recovery can publish a third update — Implemented.** Step 9 no longer relies on writer idempotency (the reviewer is right: `--pr` populates landing items, `wave_reconcile.py:2865,2980-3016`). The run commits the writer's output locally itself and records that SHA in the receipt (`reconcile`, state `reconciling`) before calling `commit_and_push_phase5_writes`, which then sees a clean tree and only pushes HEAD (`merge_cleanup.py:2319-2347`), so the shared helper is unchanged. Resume: recorded `reconcile` contained in origin → skip writer and push, go to step 10; not contained → push two never landed, writer reruns from origin's tip. A no-change writer run records origin's tip and pushes nothing. A5 gains the lost-acknowledgement variant with changed stub issue state: writer not called, origin moved twice total, QA still pending.
+- **[Should] duplicate issue recovery — Implemented.** The receipt records `issue_intent` before `batch_record.create`. On resume with intent and no saved issue: list `merge-batch` issues through the list API (`gh issue list --label merge-batch --state all`, not search) and adopt the one whose title ends with this batch's PR list; none → create; several → exit 3 naming them. Shared writer unchanged. A5 gains the issue-intent variant: one `gh issue create` total.
+- **[Should] fixture and guard controls — Implemented.** Seed adds `.merge-cleanup.json` `{"preserve_commit_history": true}`; heads fetch through `pull/N/head` with the existing branch-name fallback (what a bare origin serves); stub runs with `infer_merged`; slug substitution applies to the smoke's bare origin too; new A9 for the folded Jog mapping and read-error controls; the `XYZ_SKIP_PREPUSH` control is observed through the `_net_git` wrapper at both pushes, including push two on a resume, so early restoration turns it red.
+- **[Pass] ×3** — no action.
+
+### Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third review: "Reviewer · Round 3" above (VERDICT: FAIL).
+Candidate: 56de77f1bfd772a296215d1de77501c74ceca1b8 (plan section "## Plan: `--landing-plan local` (2026-12-21)" in `PROJECT/2-WORKING/GH-1383-MERGE-CLEANUP-OPTIMIZATION.md`).
+
+Outstanding findings, frozen for this review:
+
+1. R3 [Blocker] third-update recovery → Producer · Round 3, first bullet; plan step 9 "Publication is recorded" and the resume paragraph; A5 lost-acknowledgement variant.
+2. R3 [Should] duplicate issue recovery → second bullet; plan step 9 "Batch issue"; A5 issue-intent variant.
+3. R3 [Should] fixture/guard controls → third bullet; plan "Red controls" paragraph, A9.
+4. Earlier rounds: R2 [Should] crash recovery (issue-create window, declined in R2) is superseded by item 2; no other finding from rounds 1-2 remains open.
+
+Restricted scope: verify only whether items 1-3 are correctly addressed in the candidate, whether these fixes introduce a regression, and whether the acceptance rows give each new behavior a named control (GH-831: existing phase-b suite or a manual check). No fresh general audit. `swept file: no` is expected.
+
+Handing off to Reviewer for the final verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
