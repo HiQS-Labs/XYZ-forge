@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -102,5 +102,21 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+- [Pass] Q1/A1 — `skills/1-hourly/handsfree/SKILL.md:54-62` preserves the event-first default, explicitly includes `/8-minutes`, requires a backup alongside the event, checks live state/prior event handling, names any blocking stricter rule, and grants no new write/merge/deploy authority. This matches issue #1984 Outcome/Acceptance, fetched through the GitHub connector this turn.
+- [Pass] Q1/A2-A3 — Swept all 173 lines of handsfree. Existing caps/deadlines and coalescing remain at :25-49; creation/readback and failure cleanup at :50-53 and :62-109; cancellation, late-wake suppression and no second loop/job at :147-169. No additional contradictory instruction or pre-existing defect requiring remediation was found. “No-duplicate” at :48 is consistent with one timer plus a native completion event under the explicit exception at :56-59.
+- [Pass] Q1/A4, Q2-Q3 — The entire seeded `.relay-artifacts/gh1984-skill.diff` has one changed path, handsfree, and exactly the step-3 replacement and default-prompt clause specified in `PROJECT/2-WORKING/GH-1984-HANDSFREE-TIMER-BACKUP.md:76-87`. No consumer edit, section, scheduler, flag, tool, test or second writer appears. This assessment covers the supplied skill diff; it does not independently attest the complete branch diff through Git (forbidden this turn).
+- [Pass] Q4 — handsfree:118-122 explicitly limits an event-handled backup wake to completion steps: mark terminal, cancel this job, verify inactive and report. Its terminal-first instruction at :116-117 and late-wake suppression at :158-161 reinforce that no duplicate task work occurs. Read the parenthetical as the explicit branch override even when the event advanced work without completing the overall goal.
+- [Pass] Q5/Q7 — `TESTS-RESULTS/2026-12-21+GH-1984/SUMMARY.md:5-14` records the base red control (old prohibition count 1, backup rule count 0); :16-27 records candidate counts 0/1 and the one-skill diff. The earlier approved plan QA also records an observed exit-1 rejection of the unchanged seeded skill under its Q5 finding. Those checks discriminate unchanged wording from delivery. Main/adjacent paths at SUMMARY:29-42 substantiate a manual textual acceptance reading, including no-request and stricter-owner branches; they are not a live scheduler experiment. “Verdict: backup armed” at :34 is understood in that explicitly manual read-through context, not as a creation receipt. No runtime arming/cancellation result or final qualification gate is certified here.
+- [Pass] Independent narrow probe: command `PYTHONDONTWRITEBYTECODE=1 python3` reading handsfree, the seeded diff, SUMMARY.md and provenance.jsonl with pathlib/json/hashlib, normalizing whitespace and checking receipt bytes/SHA-256 → exit **0**; decisive output `candidate old prohibition: False`, `candidate backup rule: True`, `receipt nonempty/bytes/hash: True True True`, `artifact changed paths: ['diff --git a/skills/1-hourly/handsfree/SKILL.md b/skills/1-hourly/handsfree/SKILL.md']`, `frontmatter description chars: 377`. Receipt identity is recorded at `TESTS-RESULTS/2026-12-21+GH-1984/provenance.jsonl:1`; its null exit code accurately avoids asserting an automated gate pass. No forbidden suites or executable fixtures ran.
+- [Pass] Q6 — `releases.sql:1200` persists 45/20/50/90, consistent with the low-severity refusal/safe fallback and small wording scope explained at plan:39-43. Appeal 50 is neutral; no recurrence trend or higher-severity incident was invented.
+- [Pass] Q8 — Follow-ups at plan:114-126 accurately quote advance:228-231 and :292-294, 8-minutes:16, flywheel:163-165 and anti-stall:90-91. The 8-minutes qualification at plan:111-112 correctly limits that conflict to factory observation. These stricter owner rules remain effective until separately aligned; the present change does not promise to override them.
+
+swept file: yes
+VERDICT: PASS
+Basis: The supplied implementation matches the approved surgical plan and A1-A4 under the documentation-only envelope. Evidence supports textual acceptance, a discriminatory base rejection and adjacent-path readings; live scheduler behavior and final qualification/PR readiness are not asserted. No later gate is assumed.
+Handoff: relay closed (Approved), no further turn needed. Producer owns the separately required qualification and PR follow-ups.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
