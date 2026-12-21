@@ -20,7 +20,7 @@ ground truth; the sweep mirrors it to annotations. ``--auto-pin`` opts
 into derived pin writes including the Electron store.
 
 Stamp semantics: last-activity date — ``last_modified_time`` (UTC text)
-converted to the local mm-dd, replacing the original's rolling-today.
+converted to the local MM-DD Ddd, replacing the original's rolling-today.
 """
 
 from __future__ import annotations
@@ -338,7 +338,7 @@ class AntigravityAdapter:
             raise core.AdapterError("agy: invalid conversation ID for a store path")
 
     def _stamp_for(self, last_modified_text: str) -> str:
-        """Local mm-dd from the row's own UTC last_modified_time text.
+        """Local MM-DD Ddd from the row's own UTC last_modified_time text.
         Unparseable/absent → empty stamp (row keeps its title)."""
         dt = core.utc_text_to_local_dt(last_modified_text)
         return core.local_stamp(dt) if dt else ""

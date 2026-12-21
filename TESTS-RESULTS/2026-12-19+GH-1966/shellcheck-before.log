@@ -1,0 +1,15 @@
+
+In TESTS-RESULTS/2026-12-12+GH-1910/race-probe-2.sh line 1:
+set -eu
+^-- SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2148 -- Tips depend on target shell and y...
+
+In TESTS-RESULTS/2026-12-12+GH-1910/race-probe.sh line 1:
+set -eu
+^-- SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2148 -- Tips depend on target shell and y...
+exit=1

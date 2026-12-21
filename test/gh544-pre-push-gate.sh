@@ -256,7 +256,7 @@ ok "  and the narrow gate really ran" "printf '%s' \"\$out\" | grep 'stub gate r
 # Fail-closed fallbacks. Each must stay on the full gate — a bad base must cost time, never coverage.
 R_NOREMOTE="$(mkrepo 0)"; require_fixture "$R_NOREMOTE" "R_NOREMOTE repo"   # mkrepo exits only its subshell
 git -C "$R_NOREMOTE" checkout -q -b feature
-mkdir -p "$R_NOREMOTE/utils/hq"; printf 'x\n' > "$R_NOREMOTE/utils/hq/hq.sh"
+mkdir -p "$R_NOREMOTE/utils/hq"; printf '#!/usr/bin/env bash\nx\n' > "$R_NOREMOTE/utils/hq/hq.sh"
 git -C "$R_NOREMOTE" add -A >/dev/null 2>&1; git -C "$R_NOREMOTE" commit -qm work >/dev/null 2>&1
 NR_HEAD="$(git -C "$R_NOREMOTE" rev-parse HEAD)"
 out="$(drive_as "$R_NOREMOTE" origin "refs/heads/feature $NR_HEAD refs/heads/feature $ZEROS")"; rc=$?
@@ -274,7 +274,7 @@ git -C "$ORB_SEED" add -A >/dev/null 2>&1; git -C "$ORB_SEED" commit -qm orphan-
 git -C "$ORB_SEED" push -q "$ORB_B" HEAD:refs/heads/development 2>/dev/null
 git -C "$R_ORPH" fetch -q origin 2>/dev/null   # origin/development is a DIFFERENT root: no common ancestor
 git -C "$R_ORPH" checkout -q -b feature
-mkdir -p "$R_ORPH/utils/hq"; printf 'x\n' > "$R_ORPH/utils/hq/hq.sh"
+mkdir -p "$R_ORPH/utils/hq"; printf '#!/usr/bin/env bash\nx\n' > "$R_ORPH/utils/hq/hq.sh"
 git -C "$R_ORPH" add -A >/dev/null 2>&1; git -C "$R_ORPH" commit -qm work >/dev/null 2>&1
 ORPH_HEAD="$(git -C "$R_ORPH" rev-parse HEAD)"
 out="$(drive_as "$R_ORPH" origin "refs/heads/feature $ORPH_HEAD refs/heads/feature $ZEROS")"; rc=$?
@@ -336,7 +336,7 @@ RW_SEED="$(git -C "$RW_B" rev-parse refs/heads/development^)"   # an OLDER commi
 git -C "$RW_B" update-ref refs/heads/development "$RW_SEED"      # THE BACKWARD REWRITE
 git -C "$R_RW" checkout -q -b feature
 mkdir -p "$R_RW/utils/hq" "$R_RW/test"
-printf 'x\n' > "$R_RW/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_RW/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_RW/test/hq.sh"   # suite on disk: without it the tier-2 refusal is trivially full
 git -C "$R_RW" add utils/hq >/dev/null 2>&1; git -C "$R_RW" commit -qm work >/dev/null 2>&1
 RW_HEAD="$(git -C "$R_RW" rev-parse HEAD)"
@@ -364,7 +364,7 @@ git -C "$SB_MOVE" add -A >/dev/null 2>&1; git -C "$SB_MOVE" commit -qm moved-on 
 git -C "$SB_MOVE" push -q "$SB_B" HEAD:refs/heads/development 2>/dev/null   # advertised = T, tracking still A
 git -C "$R_SB" checkout -q -b feature
 mkdir -p "$R_SB/utils/hq" "$R_SB/test"
-printf 'x\n' > "$R_SB/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_SB/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_SB/test/hq.sh"   # suite on disk: without it the tier-2 refusal is trivially full
 git -C "$R_SB" add utils/hq >/dev/null 2>&1; git -C "$R_SB" commit -qm work >/dev/null 2>&1
 SB_HEAD="$(git -C "$R_SB" rev-parse HEAD)"
@@ -420,7 +420,7 @@ mkstale() {  # [main]
   ST_TIP="$(git -C "$ST_B" rev-parse refs/heads/development)"
   git -C "$ST_R" checkout -q -b feature
   mkdir -p "$ST_R/utils/hq" "$ST_R/test"
-  printf 'x\n' > "$ST_R/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$ST_R/test/hq.sh"
+  printf '#!/usr/bin/env bash\nx\n' > "$ST_R/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$ST_R/test/hq.sh"
   git -C "$ST_R" add utils/hq >/dev/null 2>&1; git -C "$ST_R" commit -qm work >/dev/null 2>&1
   ST_HEAD="$(git -C "$ST_R" rev-parse HEAD)"
   [ "$ST_TIP" != "$(git -C "$ST_R" rev-parse refs/remotes/origin/development)" ] \
@@ -472,7 +472,7 @@ git -C "$R_TT" fetch -q origin 2>/dev/null
 git -C "$TT_B" update-ref refs/heads/development "$TT_SEED"          # THE BACKWARD REWRITE (main stays at X)
 git -C "$R_TT" checkout -q -b feature
 mkdir -p "$R_TT/utils/hq" "$R_TT/test"
-printf 'x\n' > "$R_TT/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_TT/test/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_TT/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_TT/test/hq.sh"
 git -C "$R_TT" add utils/hq >/dev/null 2>&1; git -C "$R_TT" commit -qm work >/dev/null 2>&1
 TT_HEAD="$(git -C "$R_TT" rev-parse HEAD)"
 M="$WORK/a3.mark"; out="$(drive_as "$R_TT" origin "refs/heads/feature $TT_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
@@ -503,7 +503,7 @@ git -C "$CD_MV" init -q; git -C "$CD_MV" config user.email t@t; git -C "$CD_MV" 
 git -C "$CD_MV" pull -q "$CD_B" main 2>/dev/null; printf 'm\n' > "$CD_MV/m.txt"
 git -C "$CD_MV" add -A >/dev/null 2>&1; git -C "$CD_MV" commit -qm main-moved >/dev/null 2>&1
 git -C "$CD_MV" push -q "$CD_B" HEAD:refs/heads/main 2>/dev/null                    # remote main moved; tracking stale
-mkdir -p "$R_CD/utils/hq" "$R_CD/test"; printf 'x\n' > "$R_CD/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_CD/test/hq.sh"
+mkdir -p "$R_CD/utils/hq" "$R_CD/test"; printf '#!/usr/bin/env bash\nx\n' > "$R_CD/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_CD/test/hq.sh"
 git -C "$R_CD" add utils/hq >/dev/null 2>&1; git -C "$R_CD" commit -qm work >/dev/null 2>&1
 M="$WORK/a8.mark"; out="$(drive_as "$R_CD" origin "refs/heads/development $(git -C "$R_CD" rev-parse HEAD) refs/heads/development $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
 ok "creating refs/heads/development is not refreshed and keeps the full gate (GH-1910)" \
@@ -565,7 +565,7 @@ ok "XYZ_PREPUSH_PROBE_TIMEOUT_S=00 refuses the refresh (GH-1910 final review)" \
 R_T2="$(mkrepo 0)"; require_fixture "$R_T2" "gh1910 tier2 repo"
 git -C "$R_T2" branch development; mkorigin "$R_T2" development
 git -C "$R_T2" checkout -q -b f1; mkdir -p "$R_T2/utils/hq" "$R_T2/test"
-printf 'x\n' > "$R_T2/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_T2/test/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_T2/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_T2/test/hq.sh"
 git -C "$R_T2" add utils/hq >/dev/null 2>&1; git -C "$R_T2" commit -qm f1 >/dev/null 2>&1; T2_A="$(git -C "$R_T2" rev-parse HEAD)"
 printf 'y\n' >> "$R_T2/utils/hq/hq.sh"; git -C "$R_T2" add utils/hq >/dev/null 2>&1; git -C "$R_T2" commit -qm f2 >/dev/null 2>&1; T2_B="$(git -C "$R_T2" rev-parse HEAD)"
 M="$WORK/a12.mark"; out="$(drive_as "$R_T2" origin "refs/heads/f1 $T2_A refs/heads/f1 $ZEROS
@@ -581,7 +581,7 @@ git -C "$R_LSFAIL" branch development
 mkorigin "$R_LSFAIL" development
 git -C "$R_LSFAIL" checkout -q -b feature
 mkdir -p "$R_LSFAIL/utils/hq" "$R_LSFAIL/test"
-printf 'x\n' > "$R_LSFAIL/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_LSFAIL/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_LSFAIL/test/hq.sh"
 git -C "$R_LSFAIL" add utils/hq >/dev/null 2>&1; git -C "$R_LSFAIL" commit -qm work >/dev/null 2>&1
 LSF_HEAD="$(git -C "$R_LSFAIL" rev-parse HEAD)"
@@ -626,7 +626,7 @@ git -C "$R_PU" push -q "$PU_S" "development~1:refs/heads/development" 2>/dev/nul
 git -C "$R_PU" remote set-url --push origin "$PU_S"             # the disagreement under test
 git -C "$R_PU" checkout -q -b feature
 mkdir -p "$R_PU/utils/hq" "$R_PU/test"
-printf 'x\n' > "$R_PU/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_PU/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_PU/test/hq.sh"
 git -C "$R_PU" add utils/hq >/dev/null 2>&1; git -C "$R_PU" commit -qm work >/dev/null 2>&1
 PU_HEAD="$(git -C "$R_PU" rev-parse HEAD)"
@@ -647,7 +647,7 @@ git -C "$R_NOOP" branch development
 mkorigin "$R_NOOP" development
 git -C "$R_NOOP" checkout -q -b feature
 mkdir -p "$R_NOOP/utils/hq" "$R_NOOP/test"
-printf 'x\n' > "$R_NOOP/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_NOOP/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_NOOP/test/hq.sh"
 git -C "$R_NOOP" add utils/hq >/dev/null 2>&1; git -C "$R_NOOP" commit -qm work >/dev/null 2>&1
 NOOP_HEAD="$(git -C "$R_NOOP" rev-parse HEAD)"
@@ -674,7 +674,7 @@ git -C "$R_CC" checkout -q Q
 git -C "$R_CC" merge -q --no-edit "$P1" >/dev/null 2>&1          # M2 on Q — criss-cross complete
 git -C "$R_CC" checkout -q Q
 mkdir -p "$R_CC/utils/hq" "$R_CC/test"
-printf 'x\n' > "$R_CC/utils/hq/hq.sh"
+printf '#!/usr/bin/env bash\nx\n' > "$R_CC/utils/hq/hq.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_CC/test/hq.sh"   # suite on disk: without it the tier-2 refusal is trivially full
 git -C "$R_CC" add utils/hq >/dev/null 2>&1; git -C "$R_CC" commit -qm work >/dev/null 2>&1
 CC_HEAD="$(git -C "$R_CC" rev-parse HEAD)"

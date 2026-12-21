@@ -3,8 +3,9 @@
 # parallel scan is verdict-equivalent to the serial one, with a mutation-flip red on BOTH shapes.
 #
 # The #365 profile measured the tracked-scripts scan at ~44.7s serial (the largest fixed cost
-# before the suites). The census finding this suite PINS: ci-local.sh is the ONE local scan site
-# (the hosted ci.yml job is the other), and NO registered suite executes shellcheck — every other
+# before the suites). The census finding this suite PINS: ci-local.sh is the ONE local full scan site,
+# githooks/pre-push lints only the .sh files a push adds or modifies (GH-1966, operator decision
+# 2026-12-19), the hosted ci.yml job is the third, and NO registered suite executes shellcheck — every other
 # occurrence in test/ is a `# shellcheck source=/disable=` directive or a text marker check. So
 # there is no scan duplication to dedupe locally; the work is width, and width must not change
 # verdicts.
@@ -17,11 +18,11 @@ command -v shellcheck >/dev/null 2>&1 || { echo "  SKIP: shellcheck not installe
 
 echo "== test: gh365-shellcheck-parallel =="
 
-# ── S1. census (pinned — a new scan site must be an explicit decision, not drift) ────────────────
-_sites="$(grep -rln 'shellcheck -S error\|shellcheck "' "$REPO/ci-local.sh" "$REPO/.github/workflows/ci.yml" 2>/dev/null | wc -l | tr -d ' ')"
-[ "$_sites" -le 2 ] \
-  && pass "S1: exactly the two canonical scan sites (ci-local.sh + hosted workflow; found $_sites)" \
-  || fail "S1: scan-site census drifted — found $_sites files running shellcheck scans"
+# ── S1. census (pinned — each named scan site still runs its scan; S1b guards the suites) ───────
+_sites="$(grep -rln 'shellcheck -S error\|shellcheck "' "$REPO/ci-local.sh" "$REPO/githooks/pre-push" "$REPO/.github/workflows/ci.yml" 2>/dev/null | wc -l | tr -d ' ')"
+[ "$_sites" -eq 3 ] \
+  && pass "S1: each of the three canonical scan sites runs a shellcheck scan (ci-local.sh + pre-push changed files + hosted workflow; found $_sites of 3)" \
+  || fail "S1: scan-site census drifted — only $_sites of the 3 named sites run a shellcheck scan"
 _suite_exec=0
 for f in "$REPO"/test/*.sh; do
   # this census suite itself must run shellcheck to test the shapes — self is the one exemption

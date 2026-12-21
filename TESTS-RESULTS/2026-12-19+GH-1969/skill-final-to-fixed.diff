@@ -1,0 +1,42 @@
+--- wk-h/skill.md	2026-12-19 15:20:52
++++ wk-g/skill.md	2026-12-19 15:21:27
+@@ -4,7 +4,7 @@
+   Close out the current session in one pass: a compact plain-English recap, 2-3 sentences on how
+   the work fits the overall project, a done check for tasks and doc updates, GitHub remediation
+   (results, findings, next steps and checklists on existing issues/PRs), and retirement of
+-  session-owned clones and worktrees whose work is on origin in a published PR or already landed.
++  session-owned clones and worktrees whose work is in a published PR that is still on origin.
+   Saves its checklist with todo-list and runs under advance so permissions are settled once, up
+   front, not per step. --preview, --hold, "report only" or "dry run" writes and removes nothing.
+   Never merges, deploys, closes or creates issues, or sweeps unrelated checkouts (that is
+@@ -56,8 +56,11 @@
+ 
+ **Preview.** `--preview`, `--hold`, "report only" or "dry run" runs neither `todo-list` nor
+ `advance`: the checklist is shown in chat, with no resume note, no task-list update and no timer.
+-Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
+-nothing owed is executed, and nothing is written to GitHub, committed, pushed or removed.
++Every step runs read-only (comment drafts, proposed ticks), nothing owed is executed, and nothing
++is written to GitHub, committed, pushed or removed. Step 5 runs no driver in a preview, because the
++driver's own preview fetches into the checkout. It reports each candidate's route and the command
++a real run would use, from `gh pr view`, `git ls-remote` and local reads under
++`GIT_OPTIONAL_LOCKS=0`; in a real run the driver's inspection still decides.
+ 
+ ## Step 0 — Save the list
+ 
+@@ -156,12 +159,13 @@
+ finished; one still in use when the list ends is preserved and reported, not waited for. Never use
+ `rm -rf`, `--force`, `git clean` or a manual move of a linked worktree.
+ 
+-Work from outside every candidate. Route by where the work is. First match wins:
++Work from outside every candidate. Route by where the work is. First match wins, and the first row
++is the only one that removes anything:
+ 
+ | Where the work is | Route |
+ |---|---|
+-| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <primary> --retire-published-pr <N> --checkout <candidate>`: preview, then the same scope with `--execute` |
+-| Landed on the integration branch, remote branch gone | `merge-cleanup` `--primary <primary> --teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
++| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <primary> --retire-published-pr <N> --checkout <candidate>`: preview, then the same scope with `--execute`. This mode acts on the named checkout only: no scan, landing, primary write or reconciliation |
++| Landed on the integration branch, remote branch gone | preserve. The only driver route is `merge-cleanup`'s ordinary teardown, which also prunes dangling skill links and reconciles, beyond this skill's grant. Report: "run `/merge-cleanup --teardown-only --prefix <folder>`" |
+ | Branch on origin with no PR | preserve. A pushed branch is not proof ([`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md), section 7). Report: "open a non-draft PR, then the first route applies" |
+ | Anything else | preserve |
+ 

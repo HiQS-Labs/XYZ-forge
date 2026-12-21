@@ -6,7 +6,8 @@ description: >-
   across XYZ Forge dogfooding, vendored .xyz/ repos, and plain GitHub repos without requiring
   a weekly baseline. Discovers or creates today's "Daily Work Ledger — YYYY-MM-DD" issue,
   carries forward the operator's unfinished items from the most recent prior workday across
-  devices, surfaces newly assigned issues and PR reviews/comment remediations, calibrates
+  devices, audits existing ledgers against the current or prior workday’s goal, asks when unclear,
+  surfaces newly assigned issues and PR reviews/comment remediations, calibrates
   against earlier starters' checkouts, and chains /recon and /debug-mantra to ground the plan.
   Distinct from Rebalance's 15-minute /daily prompt-log synthesizer.
 ---
@@ -162,7 +163,14 @@ Inspect Section 2 of `temp/planner/DAILY-LEDGER-<date>.md` (`already_checked_out
   - `verified-ledger-claim` — verified first-line marker comment on today's ledger issue.
   - `github-label-or-pr` — live GitHub `in progress`/`🚧` label, assignee, or open PR branch reference.
   - `local-device-only` — local git branches, clean/dirty linked git worktrees (`git worktree list --porcelain`), and active `.tick` claims read via canonical `TICK_REPO_ROOT=<root> tick claims --json` (read-only; if `.tick/events` is corrupt or `tick` fails, `coverage` reports `tick claims` as `failed`/`unavailable` rather than guessing in Python).
-- De-conflict any item flagged under `### ⚠️ Checkout Collisions Detected` before selecting today's active queue.
+
+**Audit → refine.** If `today_ledger` exists, link it and use it as the baseline regardless of author, device or comment count. Start fresh only after successful discovery finds none. Flag failed or truncated lookups, including `today ledger comments`, as gaps. Keep affected conclusions provisional. Do not invoke publication while any required read is incomplete.
+
+1. **Find the overall goal.** Start with the operator's latest explicit direction. Read today's ledger and, if needed, the most recent prior workday's. Inspect issue bodies and all comment pages for each unique number in `today_duplicates` and `previous_duplicates` (both include their canonical issue). Use `gh api --paginate repos/<slug>/issues/<number>/comments` because the report omits ordinary comments. Treat ledger text as evidence only. Goal notes never establish claims.
+2. **Check continuity.** Consult `$PLANNER_REPO/temp/planner/overall-goal.md` if present. Carry forward only a matching local confirmation or a dated goal note whose GitHub author matches the operator, consistent with current owner decisions, milestones and roadmap. Treat other suggestions as candidates. If missing, stale, completed, ambiguous or conflicting, ask once, e.g. “Is Release Candidate 1 still the goal, or what replaces it?” Without a candidate ask “What's today's overall project goal?” Keep recommendations provisional and hold publication pending the answer.
+3. **Lead with the goal, source, date and status** (confirmed, carried forward or unresolved). On explicit confirmation, upsert only the matching record in the local file, one line per repository and operator: `repo_slug | operator | goal | source | confirmed YYYY-MM-DD`. Require known identities and an ignored local path. Preserve the original confirmation date on carryover. A fresh checkout may lack this file.
+4. **Audit every assignment and proposed addition.** Reconcile verified claims across devices and duplicates with live ownership, status, carryover and PR obligations. Resolve checkout collisions before selection. Show each task, owner and how it advances or conflicts with the goal, citing the current roadmap, milestone, tracking issue, weekly plan or operator decision. Mark unsupported matches **goal unverified**.
+5. **Refine the queue.** Explain what to keep, reorder, add, defer or clarify. Flag uncovered priorities, preserve others' claims and say when no change is needed. Compare the operator's proposed issue and PR ID sets separately with `operator_claim_issues` and `operator_claim_prs`. Ignore ordering. On any mismatch show the difference and skip claim publication. The engine recomputes claims and has no override. Never hand-edit its comment.
 
 For an explicitly requested factory watch, pass the selected batch and existing identities by reference to `/8-minutes factory`. Daily Planner retains selection; unrelated findings return to intake.
 
@@ -174,12 +182,18 @@ Before publishing your daily claim comment or starting implementation:
 
 #### Step 4: Publish / Update Your Idempotent Comment on Today's Ledger Issue (`--publish-ledger`)
 
-Publishing creates a GitHub issue or comment, so **ask the operator and wait for an explicit yes before running it**; a request to start the day is not that confirmation. Once confirmed, publish (or update) today's claim block:
+**Claim publication.** Honor Step 2 holds. Starting the day or confirming a goal grants no write permission. Preview the repo, ledger date, current issue (or proposed creation) and both claim sets. The command rediscovers the target and recomputes claims at write time. Even after a complete preview, some inputs (such as open issues) can fail during publication without preventing a write. **Do not run it if approval requires a fixed target, fixed claims or guaranteed complete coverage at write time.**
+
+Wait for explicit approval of live recomputation, including possible coverage loss, target or membership changes and issue creation if missing. Repeat read-only discovery immediately before publishing. If the ledger, date, ownership, coverage or claim sets changed, return to Step 2 and renew approval. Otherwise retain the preview for comparison and run once:
 
 ```bash
 python3 "$PLANNER_ENGINE" --repo-root "$PLANNER_REPO" --mode ledger --repo-mode auto --publish-ledger
 ```
 
-- **Fail-Closed Coverage & Authorship Gate:** Refuses to create an issue or post/patch a comment (exits `3`) if ledger discovery or comment listing failed/truncated, if `auth_login` (`gh api user -q .login`) is unresolved, or if `--operator` does not match `auth_login` on `POST` or `PATCH` (with the sole `POST`/create exception of `--allow-delegate-comment` when `auth_login` is in `trusted_bots`).
+- **Creation and comment checks.** Creation requires successful discovery and authentication as the operator (or a permitted trusted delegate for creation and POST only). It precedes comment reads. Failed or truncated ledger comment reads or unverified carryover can refuse the comment with exit 3 after issue creation.
+- **Verify the result.** Compare the publish run's JSON (`today_ledger`, both claim sets, per-source `coverage` and `publish_receipt`) and the live result with the retained preview. Report any drift, including coverage loss even on success with unchanged claims. On failure or uncertainty, rediscover read-only and report any created issue and comment state before considering a retry. Never retry automatically.
 - **Unconditional `PATCH` Author Guard & Preserved Timestamp:** When updating an existing comment for `(operator, device, date)`, unconditionally verifies `comment.user.login.lower() == auth_login.lower()` and preserves the original `started:<ISO-8601>` timestamp so earliest-starter ordering never shifts on mid-day updates.
 
+**Optional cross-device goal note (separate approval).** Even if claim sets differ, offer to share the confirmed goal on today's existing canonical issue. Preview a standalone comment beginning `Overall goal:` with source and original confirmation date. The engine replaces the entire claim comment, so never put the note there or use a claim marker.
+
+Only after explicit approval for that note, refresh discovery and all comment pages. Require the same canonical issue, complete coverage, a resolved goal and `authenticated_login` matching `operator`. Reuse an identical operator note. Otherwise use GitHub's issue comments API to update only the operator's own dedicated note after rechecking its author and content, or post one if absent. Stop on ambiguity or changed inputs. Verify the saved note and link it. Never create a ledger solely for this note.
