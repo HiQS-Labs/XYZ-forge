@@ -457,9 +457,8 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
          Benign unrelated warnings (e.g. Docker overlay2 mounts) and companion disclaimers are
          tolerated strictly when paths are unrelated to the checkout (GH-1597).
       4. completed + empty stderr -> parse records; keep `n` paths at or within the checkout,
-         drop our own PID and ancestors; matches -> ACTIVE_PROCESS.
-      5. no match, but a record names no file (GH-1980) -> incomplete: the unnamed file may be ours.
-         Otherwise -> verified idle.
+         drop our own PID and ancestors; matches -> ACTIVE_PROCESS, no records -> verified idle.
+      5. any other record (GH-1980) -> incomplete: `+D` selected it, so it is not proof of idle.
     Returns {"verified": bool, "active": bool, "details": str, "holders": [{"pid","command","paths"}]}.
     """
     lsof = os.environ.get(LSOF_BIN_ENV) or shutil.which("lsof")
@@ -507,23 +506,20 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
     holders: Dict[int, Dict[str, Any]] = {}
     pid = None
     cmd = ""
-    unnamed = ""  # the open `p` or `f` record that no `n` line has named yet
-    incomplete = False
-    for line in stdout.splitlines():
+    # `+D` lists only files it matched inside the checkout, so every record that is not ours is a
+    # holder. One we cannot place there by name (no name, a cut-off line, an escaped, re-cased or
+    # hard-linked path) is evidence we cannot read, never proof of idle (GH-1980).
+    unplaced = bool(stdout) and not stdout.endswith("\n")
+    for line in stdout.split("\n"):
         if not line:
             continue
         tag, val = line[0], line[1:]
-        if tag == "p" or (tag == "f" and unnamed != "p"):
-            incomplete |= bool(unnamed) and pid not in skip
-        if tag in "pf":
-            unnamed = tag
-        elif tag == "n":
-            unnamed = ""
-            incomplete |= pid is None  # a file no process record owns
         if tag == "p":
-            pid = int(val) if val.isdigit() else None
+            pid = int(val) if val.isascii() and val.isdigit() else None
             cmd = ""
-        elif tag == "c":
+        if pid is None or pid not in skip:
+            unplaced = True
+        if tag == "c":
             cmd = val
         elif tag == "n" and pid is not None and pid not in skip:
             # GH-1475: the checkout root itself counts (a shell whose cwd is the clone holds it);
@@ -534,8 +530,8 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
     if holders:
         names = ", ".join(f"PID {h['pid']} ({h['command'] or '?'})" for h in holders.values())
         return {"verified": True, "active": True, "details": names, "holders": list(holders.values())}
-    if incomplete or (unnamed and pid not in skip):
-        return {"verified": False, "active": False, "details": "lsof enumeration incomplete: a process record names no file", "holders": []}
+    if unplaced:
+        return {"verified": False, "active": False, "details": "lsof enumeration incomplete: a record names no file in this checkout", "holders": []}
     return {"verified": True, "active": False, "details": "no open handles", "holders": []}
 
 

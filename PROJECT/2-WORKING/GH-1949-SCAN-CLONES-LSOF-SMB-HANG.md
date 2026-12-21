@@ -99,13 +99,15 @@ Private checkout manifest GH-1949. PRS read-back 2026-12-17 rated 85/82/50/72. B
 
 Rollback is an easy revert of the scanner and fixture. Preserve suspect folders manually if the earlier hang returns. No automatic mount changes or downstream deployment.
 
-## Incomplete lsof records (#1980, 2026-12-21)
+## Unplaced lsof records (#1980, 2026-12-21)
 
 The independent Codex review of `8b0de0943` found that `inspect_open_handles()` called a checkout idle when a process record
-named no file. The gap predates this PR, but it sits in the same deletion decision, so it is fixed here.
+named no file. A second round, on `cd3807326`, found two more routes to the same false idle: an empty or cut-off name, and a path
+`lsof` prints escaped (a clone named `a\b` with a live shell in it read `SAFE_REMOVE_CLONE`). The gap predates this PR but sits in
+the same deletion decision, so it is fixed here.
 
-- A `p` record with no `n` line, an `f` line with no `n` line, or a file under an unreadable PID now returns unverified, which
-  preserves the checkout. A holder named inside the checkout still wins and stays ACTIVE_PROCESS.
-- Empty output, files elsewhere and our own ancestor PIDs stay idle.
-- Nine controls sit in the existing `test_xiii` case (no new suite, GH-831). The old scanner fails exactly the five incomplete
-  ones; the fixed scanner passes all 46 GH-534 checks.
+- `lsof +D` lists only files it matched inside the checkout. Every record that is not ours or an ancestor's is therefore a
+  holder. If its name is in the checkout the result is ACTIVE_PROCESS; otherwise it is unverified, which preserves the checkout.
+- Only empty output, or records of our own process and its ancestors, is idle.
+- The controls sit in the existing `test_xiii` case (no new suite, GH-831), including a real `lsof` run on an escaped path. The
+  scanner at `cd3807326` fails five of them; the fixed scanner passes all.
