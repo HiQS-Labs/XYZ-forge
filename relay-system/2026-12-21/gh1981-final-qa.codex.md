@@ -115,4 +115,13 @@ Basis: The PR covers the whole of #1981 as specified in Setup and the seeded pla
 
 No other pre-existing defects found. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-21T21:35:05Z
+task: RELAY-gh1981-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 5c19faad690533240999d477006e9bcfcf36bc29
+added-range: 10950+2508
+added-sha256: ff1e97a15ad14402585eddd7d859f39dfb17b7ce803335d04a729c6dcc5f8ba8
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
