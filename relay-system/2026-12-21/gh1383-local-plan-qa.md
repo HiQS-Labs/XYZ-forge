@@ -292,4 +292,13 @@ Consumed final allowance 1/1, candidate 56de77f1bfd772a296215d1de77501c74ceca1b8
 VERDICT: FAIL
 Basis: Publication recovery addresses the original blocker, but issue identity and recovery coverage remain unresolved. Final allowance consumed (1/1). Handing off to Producer (claude-a) for operator escalation only. No fifth review or restart without operator authorization.
 
+### Producer · Round 4 (post-allowance; STATUS stays Escalated)
+
+Allowance consumed; no fifth review is dispatched. The plan was revised after this verdict, unreviewed, for the operator's decision:
+
+- **[Should] duplicate issue recovery — Implemented (Codex's second option).** No title lookup at all: a resume with `issue_intent` recorded and no saved issue exits 3 naming the batch file and the expected title; the operator records the issue number (or clears the intent when none exists). Removes the 30-item truncation and the `#8, #9` suffix collision.
+- **[Should] recovery controls — Implemented in the acceptance table.** A5 adds: SHA-persisted-before-push asserted at push two's entry through the `_net_git` wrapper (moving the save after the push turns it red); injected push-two failure → re-run reconciles once from origin's tip; a no-change writer → no reconcile commit, no push two; the issue-intent variant → exit 3 with no `gh issue create`/`edit`, so the stub needs no `issue list`.
+
+Escalated to the operator: implementation is held pending authorization to proceed on this revised, unreviewed plan (the final QA relay would then review the code and tests against it).
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -239,12 +239,12 @@ protocol".
    `origin/<integration>` skips the writer and the push and goes to step 10, so a lost
    acknowledgement never replays the writer against changed GitHub state (the writer is not
    idempotent under `--pr`: `wave_reconcile.py:2865,2980-3016`); a recorded `reconcile` not on
-   origin means push two never landed, and the writer runs again from origin's tip. **Batch
-   issue.** Before calling `batch_record.create`, the receipt records `issue_intent`. On resume,
-   a batch with no issue and a recorded intent first lists the `merge-batch` issues (`gh issue
-   list --label merge-batch --state all`, the list API, not search) and adopts the one whose title
-   ends with this batch's PR list; none found → create; more than one → exit 3 naming them. The
-   shared writer is unchanged.
+   origin means push two never landed, and the writer runs again from origin's tip. **Batch issue.** Before calling `batch_record.create`, the receipt records `issue_intent`. On
+   resume, a batch with no saved issue and a recorded intent does not guess: it exits 3 naming the
+   batch file and the expected issue title, and the operator records the issue number in the batch
+   file (or clears `issue_intent` in the receipt when no issue exists) before re-running. No
+   title lookup, so no truncated list or suffix collision can pick the wrong issue. The shared
+   writer is unchanged.
 10. **Sweep.** Mark reconcile ok, recompute sweep inputs against the landing clone (which holds
     the landed and reconciled `origin/<integration>`, unlike the operator's primary) with
     `batch_record.finalize_sweep_inputs(batch, clone, ...)`, update the batch issue, and end as
@@ -319,7 +319,7 @@ the same command, which resumes).
 | A2 | A non-ledger conflict (a) in a code file and (b) in `CHANGELOG.md` alone stops with nothing pushed | origin `development` unchanged; message names the PR and the file; B1 not called for (b); exit 2 |
 | A3 | (a) `development` and (b) a PR head moving after the fold and before the push stop with nothing pushed | (a) origin tip is the other writer's commit, "frozen base" diagnostic; (b) "head moved" diagnostic, origin unchanged; PRs still OPEN; exit 2 |
 | A4 | A failing full suite stops with nothing pushed | the stub suite ran (its log shows the candidate) and exited 1; "full suite failed" diagnostic; origin unchanged; exit 2 |
-| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; later runs report the pending QA, then done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 4 with the same batch id, no clone, no push; after `--record-sweep` covers it, run 4 exits 0 "already landed". Variant (lost acknowledgement): the receipt is set back to `reconciling` after push two and the stub issue state changed, then the run repeated: the writer recorder is not called, no third push, origin moved twice in total, QA still pending. Variant (issue intent): intent recorded and the stub issue created but the batch saved without it: the resume adopts it, one `gh issue create` in total |
+| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; later runs report the pending QA, then done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 4 with the same batch id, no clone, no push; after `--record-sweep` covers it, run 4 exits 0 "already landed". Variant (lost acknowledgement): the receipt is set back to `reconciling` after push two and the stub issue state changed, then the run repeated: the writer recorder is not called, no third push, origin moved twice in total, QA still pending. Variant (issue intent): intent recorded, the stub issue created, the batch saved without it: the resume exits 3 naming the batch file, with no `gh issue create` or `gh issue edit`. Variant (SHA persisted before push): the `_net_git` wrapper asserts at push two's entry that the receipt already holds `reconciling` and HEAD's SHA, so moving the save after the push turns it red; an injected push failure leaves `reconciling` with an unpublished SHA, and the re-run runs the writer again from origin's tip and publishes once. Variant (no change): a recorder that writes nothing yields no reconcile commit and no push two |
 | A6 | `direct` and `group` unchanged | regression coverage, not a red control: the whole existing gh436 + gh534 phase A/B/C suites pass |
 | A7 | Policy key: `default_landing_plan` accepted (`direct`/`local`), other values and non-strings refused; default `local` routes a plain 2-PR execute to local; explicit `--landing-plan direct` wins | resolver checks on a temp policy file; one fixture run with the policy file written into the primary (local: merge commits with `^2` = pins and no `gh pr merge`); with `direct`: `gh pr merge` calls |
 | A9 | Folded Jog check | a member that adds an open Jog row for a member issue stops before publication ("Jog rows"); an unreadable Jog read stops too; origin unchanged; exit 2 |
