@@ -52,9 +52,13 @@ when an external result leaves nothing actionable in the current turn.
    read the note in this workspace, cancel or disable the job from this
    conversation, and show a creation receipt plus an active-job readback.
    Record the job ID and stop method in the note. Prefer an exact native completion
-   event for an awaited result. Do not arm a timer for a wait already covered by a
-   suitable event continuation; stricter host/owner rules take precedence. Explicit
-   timer requests do not create a heartbeat exemption from those rules.
+   event for an awaited result, and do not arm a timer for a wait a suitable event
+   continuation already covers. When the operator explicitly asks for a timer,
+   including by invoking a timer skill such as `/8-minutes`, arm it as a backup
+   alongside the event, never instead of it; each wake first checks live state and
+   whether the event path already handled the work, and does nothing if so. Stricter
+   host, platform or owner rules take precedence: if one blocks the timer, say so
+   and name the rule. A timer grants no new authority to write, merge or deploy.
    Do not claim a wake is armed until those checks succeed.
 
    - In ChatGPT/Codex **app** chats, request a scheduled task *inside this chat*
@@ -111,7 +115,8 @@ identity when known:
 > Resume the authorized task in `temp/handsfree-...md` in this conversation.
 > Check terminal state and the hard deadline first. A terminal note permits no
 > further campaign work; cancel the remaining job and verify it inactive. Read the original task and its live source of
-> truth, including the exact CI/test run and commit SHA. If complete, blocked,
+> truth, including the exact CI/test run and commit SHA and, for a backup timer, whether the event path already handled
+> the work (if so, only the completion steps below apply). If complete, blocked,
 > awaiting user input, stopped by the user, or at the deadline, cancel **this**
 > scheduled job after marking the note terminal, verify it is inactive and report
 > the result. Otherwise consume one handled wake and take
