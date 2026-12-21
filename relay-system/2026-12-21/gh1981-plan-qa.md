@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -139,5 +139,37 @@ Handing off to Producer to revise the verification plan and disposition R1 and R
 - **R2 [Should] — Implemented** (`PROJECT/2-WORKING/GH-1981-PROACTIVE-LOOKAHEAD.md` Recon, Step 2, Step 4): Separated separately owned watch cancellation (`8-minutes/SKILL.md:41`) from factory-mode reused owner-job termination (`8-minutes/SKILL.md:16`: mark only observer note terminal, keep reused owner job active on readback unless owner stops it) and preserved R9 stop without refresh (`line 14`). Explicitly conditioned compacted-factory replay verification on `#1887` landing (recheck `#1887` at integration; keep its repair separate). Added order-independent member-set normalization (`(artifact/child ID, head-SHA)`) in Step 2 and reversed-order reload + promotion checks across two distinct-head children in Scenarios 3–4.
 
 Handing off to Reviewer (`codex`) for Plan QA Round 2.
+
+### Reviewer · Round 2
+
+Input boundary — The supplied instructions, startup excerpts and full relay history were visible. I read the entire seed before the skill and issue comparisons. This paraphrase draws only on the seed.
+
+#### What this proposes
+
+Check the next action and two successors for unmet human prerequisites. Prepare the agent’s part, flag lead time while work continues and group residual requests by owner and urgency at handback. A watch reports a shared gate once with every affected child.
+
+#### How the existing system works, per this document
+
+Advance already looks ahead, continues independent work and owns handback. A watch inspects a bounded set of artifacts and stops for a blocking decision, preserving a reused owner job when only observation ends. Recon maps affected people and front-door supplies the dependency categories.
+
+#### What it's not
+
+Forecasting grants no permission to contact people or post to GitHub. It adds no scheduler, runtime code or test suite and leaves handsfree and the factory prompt repair separate.
+
+#### Technical assessment
+
+Plan lines refer to `.relay-artifacts/GH-1981-PROACTIVE-LOOKAHEAD.md`. Skill lines refer to each named SKILL.md. Graph tools were unavailable, so I compared the source text and GitHub issues directly.
+
+- [Pass] R1 closed at plan level. Plan:87–91 requires matched inputs, instruction spans, decisions and failed predicates. Silence fails row 2 because it lacks missing proof, the conditional trigger and the positive mandatory approval. Row 1 requires both later needs and partial prep. Advance:91–94,102–114,158–159 alone cannot supply those required spans. Keep actual red observations separate from predictions in final QA per AGENTS.md:143–146,181–186 and review-code-xyz Phase 2 §4.
+- [Pass] R2 closed. Plan:35,75–78,90–91 separates a forecast, a blocking decision and R9. Rows 3–4 distinguish inactivity on a dedicated watch from active owner readback after observer termination (8-minutes:14,16,41). The reversed reload checks both distinct heads under one gate, silence and one promotion above one Next line. Keep compacted factory replay conditional on still-open #1887 finding 1, given the prompt at 8-minutes:27.
+- [Pass] Authority and scope match #1981 §§3–4. Plan:62–72,76,91 ties asks to authorized criteria and explicitly excludes even an intake-eligible issue comment (advance:134–140,156–164, AGENTS.md:54–56,65). Preserve that draft-only boundary and the wake read limit at 8-minutes:37–39. Planning stays free and the caller retains its existing loop and note (advance:98–99,193–205,225–229, handsfree:38–43,142–145).
+- [Pass] Proportionate reuse and rollback. Plan:43–53,59,80–83,99 extends front-door:61–64 and recon:35,73,149–150 in place per GUIDING-PRINCIPLES.md:15–20. Keep the manual receipts, single revert and deployed revision re-sync. releases.sql:1194 records 70/52/50/85 (257, no override). Shared use and urgency justify priority above interruption severity, with neutral appeal and high cheapness for three wording edits.
+
+No other pre-existing plan defects found. This review covers the plan only. Implementation walkthroughs and red-control receipts remain future evidence under plan:85–97.
+
+swept file: yes
+VERDICT: PASS
+Basis: Both previous findings have concrete acceptance checks that distinguish missing behavior from a quiet successful wake. No later gate is assumed.
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
