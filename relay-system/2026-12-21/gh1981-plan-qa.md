@@ -172,4 +172,13 @@ VERDICT: PASS
 Basis: Both previous findings have concrete acceptance checks that distinguish missing behavior from a quiet successful wake. No later gate is assumed.
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-21T21:26:49Z
+task: RELAY-gh1981-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: bbf7b570e71f3e5e8b26694c9c727f008e28158a
+added-range: 17736+3504
+added-sha256: 57e27ed9374e44093147cb2155c19e5f4a98bdd318394857cd5a5ad81f18ba30
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
