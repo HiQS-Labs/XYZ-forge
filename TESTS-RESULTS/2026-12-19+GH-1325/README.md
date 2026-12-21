@@ -8,8 +8,8 @@ Plan: `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md`.
 |---|---|
 | `witness_defer.py` | Part B. Drives the real `merge_cleanup.py --record-sweep ... --defer-to-promotion` against throwaway primaries. D01-D17, D19-D23. |
 | `witness_promotion.py` | Part A. P01-P36b drive the real `wave_reconcile.py` CLI; Q00-Q25 call the same functions in process with one patched `gh` answer each. |
-| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output of the run at the head named in each row. Part B 22/22 (plus D18, the manual base replay), Part A 63/63 (plus P24, the manual before/after), deliberate breaks 25/25 (two runs, see round 2 below). |
-| `witness_mutations.py` / `mutation-witnesses.log` | Deliberate-break receipts M1-M25: one behaviour broken in a scratch COPY, the named witness must turn red (below). Runs the six Part A copies in parallel, staggered. |
+| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output of the run at the head named in each row. Part B 22/22 (plus D18, the manual base replay), Part A 63/63 (plus P24, the manual before/after), deliberate breaks 25/25 (one run at `576758be7`, see the last section). |
+| `witness_mutations.py` / `mutation-witnesses.log` | Deliberate-break receipts M1-M25: one behaviour broken in a scratch COPY, exactly the named witnesses must turn red (below). Runs the six Part A copies in parallel, staggered. |
 | `provenance.jsonl` | 112 rows (D01-D23, P01-P36b, Q00-Q25, M1-M25), all `passed: true`. |
 
 ## How to rerun
@@ -172,3 +172,16 @@ The mutation run for this round: run 1 turned 15 of 25 red; the other ten (M7-M9
 "API rate limit exceeded" inside their Part A copies (the 5,000/hour limit is shared with other tools). They were re-run alone with two
 workers (`WIT_ONLY`, `WIT_WORKERS`) after the limit reset: 10/10 red. `mutation-witnesses.log` shows the red line from whichever run
 produced it, with this note at the top. Part A and Part B were single clean runs at `38facf485`.
+
+## Re-run with an exact red set, 2026-12-21 (#1979)
+
+The CodeRabbit thread on `witness_mutations.py` was right: a run passed when the expected witnesses were red, even if unrelated
+ones were red too. The check now requires the red set to **equal** the expected set, so an outage or a rate limit fails the run.
+
+- All 25 mutations, Part A (63/63) and Part B (22/22) were re-run at `576758be7` (this branch with `development` at `6f2e550ed`
+  merged). 25/25 turned exactly the named witnesses red. The logs and 110 of the 112 `provenance.jsonl` rows are from this run;
+  D18 and P24 are the earlier manual rows. These results replace the two-run mutation log described above.
+- M10-M14 had shown 18-19 unrelated red witnesses in the old log. Each now shows only its named witnesses, so the extras came from
+  the environment, not from the mutations.
+- M2, M8 and M23 have real extra witnesses, now part of their expected sets: P02 also asserts the empty-selection line; P21, P36b
+  and Q09 read the same bound repository name.

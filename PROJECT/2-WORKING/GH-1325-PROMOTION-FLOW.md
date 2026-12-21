@@ -2,7 +2,7 @@
 title: Script the development → main promotion and auto-record the deferred sweep verdict
 status: Implemented; PR #1968 open (final QA Approved; two operator-authorized delta reviews for the CodeRabbit rounds)
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-21
 owner: Noel Saw
 gh_issue: 1325
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1325
@@ -203,6 +203,15 @@ No finding was declined. The `AGENTS.md` "Promotion" pointer says the binding is
 Thread `relay-system/2026-12-19/gh1325-delta-qa-2.md`, scope `4a6fb2145..ae7203381`: round 1 VERDICT PASS, attested Approved by
 `codex` (`relay-drive` attestation `fbf6e0370`, reviewed head `781dc7101`); round 2 not needed. No finding; it confirmed that gh accepts
 `--repo [HOST/]OWNER/REPO` on every subcommand used, and that the `AGENTS.md` edit is in scope. Host gates were not claimed by the reviewer.
+
+## Independent review of 2026-12-21 and what changed
+
+Codex (gpt-6.3-astra) reviewed `ed61e951c` for merge plan #1975 and failed it on one contract contradiction. `merge-cleanup` step 7 told the
+caller to pass the review's compact `verdict:` file to the one `--record-sweep` write, but `--defer-to-promotion` refuses that header.
+
+- `merge-cleanup` step 7 and `review-merged-xyz` now give one rule: a terminal deferral takes the review's result as plain words in step 6's
+  evidence file; every other verdict takes the compact file. The composer is unchanged.
+- `witness_mutations.py` requires an exact red set (#1979); all witnesses were re-run (see the evidence README).
 
 ## Test scope
 
