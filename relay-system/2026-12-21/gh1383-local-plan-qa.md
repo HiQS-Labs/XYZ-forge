@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -162,8 +162,38 @@ Plan revised in place (`PROJECT/2-WORKING/GH-1383-MERGE-CLEANUP-OPTIMIZATION.md`
 - **[Should] Forge and development explicit — Modified.** Before any clone: integration must be `development`, strategy `merge`, `MERGE_CLEANUP_USE_HOSTED` not `1`, and the primary must carry the Forge gate files; the clone re-checks them. A8 asserts zero clone calls. Declined: binding to the canonical origin slug — a repository carrying Forge's own gate (`validate.sh`, `githooks/install.sh`, `gate_receipt.py`) is Forge or a fork of it, the vendored consumer (LTVera, `.xyz/` only) is refused by the file check, and the flag is explicit opt-in.
 - **[Should] separate review and sweep inputs — Implemented.** Step 10 recomputes sweep inputs against the landing clone (which holds the landed range; the primary is not advanced), keeps the clone when the sweep command is local, prints the hand-off to the separate post-merge regression review (drive loop step 7) over `base..<reconcile>`, and stays QA pending until a verdict covers it. `MERGE_CLEANUP_USE_HOSTED=1` is refused (step 1). The folded ledger is checked after every merge (step 5).
 - **[Should] false red controls — Implemented.** A2-A4/A8 now assert the specific diagnostic and the stage reached (suite log, clone count, B1 not called); A3 split into base vs head; A4 requires the suite to have run on the candidate; A7 mutates the policy file; A6 is labelled regression coverage; the fixture ignores `.xyz/`; A1 also checks origin's ref moved exactly twice. Real writer and real hook are exercised in the smoke, which says so if the writer cannot run against the stub GitHub.
-- **[Pass] selection/reuse** — no action.
+- **[Unverified — no citation] selection/reuse** — no action.
 
 Handing off to Reviewer: re-review the revised plan section.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Build ordered, pinned merges in a fresh Forge clone, qualify the final candidate and lease the first push. Confirm the individual merges, reconcile all members together and leave a durable batch for review. The receipt is meant to let one owner restart safely (159–254).
+
+**How the existing system works, per this document**
+
+Direct lands individually and group builds an aggregate PR. B1 can also resolve changelog conflicts, the writer requires a clean start and the push hook can consume an exact-commit full receipt (119–123, 187–196, 225–229, 270–281).
+
+**What it's not**
+
+No automatic restart, Jog writes, consumer rollout or in-process sweep. Both decisions are settled, with the operator batch and default flip deferred (132–135, 256–281, 330–331). I infer no permission to flip the setting.
+
+**Source-backed technical validation**
+
+swept file: yes
+Entire designated plan (107–345). No other pre-existing defects found in scope. Graph and coverage tools unavailable, so I used direct source reads at the supplied base (revision not independently queried). This is plan QA. Runtime and mutation results remain [Unverified — needs clone run].
+
+- [Blocker] A5 clears outstanding QA by rerun. Observed input: plan 231–238, 248–254, 299, 303 require exit 4 after landing but exit 0 on the next invocation without any verdict. batch_record.py:245–247 still returns true and merge_cleanup.py:5054–5062 reports 4. Affected scope: same-set reconciled receipts without coverage. Fix: reload the recorded batch, preserve exit 4 and the review instructions while pending, and fail visibly on unreadable evidence. Falsifier: A5 run 3 returns 4 with the same id and no clone/push, then returns 0 after a covering verdict. The separate review and landed-clone Small sweep otherwise address round 1 (batch_record.py:554–565).
+- [Should] Finish crash recovery. Observed input: plan 219–225, 240–243 versus batch_record.py:460–469. Interrupt after issue creation returns but before save. The record still has no issue and resume opens another. Also a commit with the specified subject and an unrelated tree satisfies step 9 without proving writer publication (merge_cleanup.py:2324–2327,2342–2354). Affected scope: interrupted issue creation and second-push recovery. Fix: persist creation intent, recover by batch id or stop on ambiguity. Persist the actual reconciliation SHA before push via a local-only hook point in the existing helper and require ancestry, distinguishing its no-change path (2319,2355–2356). Falsifier: extend A5 with both interruptions using the stub, one issue and two updates total. A same-subject unrelated commit must not discharge reconciliation. A5 currently interrupts before either boundary.
+- [Should] The declined Forge boundary remains open. Observed input: plan 134, 163–166, 178–181, 306 versus merge_cleanup.py:627–634,4331,4508. A different owner’s fork retaining all three files passes. A squash-default copy with preserve_commit_history=false and --strategy merge also resolves to merge. Affected scope: explicit and default local runs. Fix: verify the Forge origin and unoverridden project strategy before cloning, keeping the file checks. Stub identity in the bare fixture only (utils/py/harness_paths.py:133–147). Falsifier: A8 rejects both examples before cloning and accepts canonical Forge via SSH and HTTPS.
+- [Should] Step 5 does not implement the claimed folded Jog check. Observed input: plan 182–183,197–198 versus merge_cleanup.py:1958–1969,2164–2175. A PR adding a valid pending jog_queue row for a member issue passes the pre-fold intersection. Ledger integrity and an optional canary do not compare those issue sets. Affected scope: newly mapped open rows in the folded ledger. Fix: repeat the intersection for all members on the candidate before publication, failing closed on read errors. Falsifier: a valid newly mapped row refuses before push while an unrelated row passes. Reconciliation in the clone is otherwise appropriate given utils/py/harness_paths.py:177–184 and the hosted refusal (merge_cleanup.py:2256–2298).
+- [Should] Make the acceptance seed reach the new checks. Observed input: plan 166,178–180,311–316 versus test/gh534_phase_b_tests.py:220–233,243–249. The seed lacks githooks/install.sh. Mocking gate_unwired_reason cannot satisfy a separate file check, and adding the other two stubs only in the landing clone is too late. Affected scope: local positive fixtures and stage-specific negatives. Fix: seed all three before primary creation for local cases, remove one for A8. Name manual or existing-suite controls for the new guards, especially invalid full proof and inherited XYZ_SKIP_PREPUSH=1 with a refusing second hook. Falsifier: A1 reaches two observed origin updates, missing proof prevents push one and the refusing hook prevents update two even on resume. A2–A4/A7–A8 now distinguish argparse refusal via stage evidence or positive routing. A6 correctly stays regression-only. No executed red controls were supplied for this plan delta.
+- [Pass] The multi-PR invocation, conflict filter and environment cleanup resolve the original three blockers (plan 173–175,187–196,225–229, utils/py/wave_reconcile.py:2700–2702,2865, ledger_merge.py:427–446,578–594,619–633, githooks/pre-push:88–102). Selection, full pins for closers and the lease/readback design fit merge_cleanup.py:964–990,1227–1239,1522–1541,1690–1706,3938–3968. Different-set refusal and inline pin checks are coherent. The optional strict key and delayed flip fit 595–600,4355,4501–4518. Plan 283–293 keeps one writer and limits rebase overlap. No live rebase checked.
+- [Pass] Decision 2 describes normal reuse and its limits (plan 199–205,270–281, validate.sh:1040,1084–1089,1628–1635, utils/py/gate_receipt.py:26,91–110,319–342, githooks/pre-push:542–555,581–603, utils/ci-route.sh:63–66). Missing or partial proof stops before push. A tracked receipt changed by validation dirties the tree. One full run is conditional on the second route, so retain the actual smoke counts and operator timing at 323–331.
+
+VERDICT: FAIL
+Basis: The third invocation reports completion with QA still pending. Recovery identity, Forge eligibility, folded Jog checks and the acceptance seed still need revision. Handing off to Producer for those plan corrections.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
