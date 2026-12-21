@@ -1501,6 +1501,7 @@ class TestGh1383LocalLanding(LedgerFixture):
                        "utils/py/wave_reconcile.py": "raise SystemExit('replaced by the test recorder')\n"})
         self.st["infer_merged"] = True
         self.save()
+        self.real_slug = getattr(merge_cleanup, "_origin_slug", None)  # before the fixture patches it
         self.suite_log = self.tmp / "suite.log"
         self.suite_log.write_text("")
         for patch in (mock.patch.dict(os.environ, {"LOCAL_SUITE_LOG": str(self.suite_log)}),
@@ -1863,9 +1864,7 @@ class TestGh1383LocalLanding(LedgerFixture):
         for url in ("git@github.com:HiQS-Labs/XYZ-forge.git", "https://github.com/HiQS-Labs/XYZ-forge"):
             r = self.clone(f"slug-{len(os.listdir(self.tmp))}")
             _git(r, "remote", "set-url", "origin", url)
-            self.assertEqual(TestGh1383LocalLanding.__dict__["_real_slug"](r), "hiqs-labs/xyz-forge", url)
-
-    _real_slug = staticmethod(merge_cleanup._origin_slug)
+            self.assertEqual(self.real_slug(r), "hiqs-labs/xyz-forge", url)
 
     # --- A9: the folded Jog check --------------------------------------------------------------------
 
