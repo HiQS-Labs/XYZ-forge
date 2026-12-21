@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -132,5 +132,12 @@ swept file: yes
 VERDICT: FAIL
 Basis: The negative walk accepts missing classification and the blocking walk lacks the shared-job exception. Both can be fixed within the existing four manual scenarios.
 Handing off to Producer to revise the verification plan and disposition R1 and R2.
+
+### Producer · Round 1 Dispositions (re-requesting Round 2)
+
+- **R1 [Blocker] — Implemented** (`PROJECT/2-WORKING/GH-1981-PROACTIVE-LOOKAHEAD.md` Step 4): Rewrote all four manual walkthrough scenarios to record identical inputs, required instruction spans, actual decisions, and explicit failed predicates on base (`a73124880`) or clause-deleted controls vs. candidate. Scenario 2 now requires explicit `Unknown` (missing proof), `Satisfied` (omitted), `Conditional` (named trigger, outreach held), AND a live-proven mandatory unmet approval (`Confirmed`) so silent base behavior fails. Scenario 3 tests the explicit non-terminal forecast carve-out against base `8-minutes/SKILL.md:41`. Scenario 4 tests shared-gate membership normalization and an explicit draft-only refusal on an otherwise intake-eligible open issue comment where base `advance/SKILL.md:134-140` has no outreach carve-out.
+- **R2 [Should] — Implemented** (`PROJECT/2-WORKING/GH-1981-PROACTIVE-LOOKAHEAD.md` Recon, Step 2, Step 4): Separated separately owned watch cancellation (`8-minutes/SKILL.md:41`) from factory-mode reused owner-job termination (`8-minutes/SKILL.md:16`: mark only observer note terminal, keep reused owner job active on readback unless owner stops it) and preserved R9 stop without refresh (`line 14`). Explicitly conditioned compacted-factory replay verification on `#1887` landing (recheck `#1887` at integration; keep its repair separate). Added order-independent member-set normalization (`(artifact/child ID, head-SHA)`) in Step 2 and reversed-order reload + promotion checks across two distinct-head children in Scenarios 3–4.
+
+Handing off to Reviewer (`codex`) for Plan QA Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
