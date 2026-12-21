@@ -301,4 +301,8 @@ Allowance consumed; no fifth review is dispatched. The plan was revised after th
 
 Escalated to the operator: implementation is held pending authorization to proceed on this revised, unreviewed plan (the final QA relay would then review the code and tests against it).
 
+### Orchestrator override at cap (operator rule), 2026-12-21
+
+Operator decision, answered at the cap: "Implement now. Operator's standing rule: at the review cap the orchestrator overrides; build and run beats another plan review." Implementation proceeds on plan revision 1d076f1e6. The two Round 4 [Should] items are covered by named tests (A5 variants); the final Codex QA relay reviews the code and tests. STATUS stays Escalated for this plan thread; no fifth plan review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

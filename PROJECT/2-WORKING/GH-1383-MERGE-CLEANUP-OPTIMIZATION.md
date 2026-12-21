@@ -156,6 +156,11 @@ protocol".
 | Reconcile | `run_local_wave_reconcile` widened to take several PRs (`wave_reconcile.py --pr N1 N2 ...`, one invocation, as the 2026-12-21 hand batch ran it), `releases_app.py check`, `pdda.sh issue-doc-sync` once, `commit_and_push_phase5_writes` once |
 | Batch record | `batch_record.new/set_landing_plan/set_allowlist/create/set_outcome`, `_sync_batch` |
 
+**Plan QA:** `relay-system/2026-12-21/gh1383-local-plan-qa.md`, Codex (`gpt-6.3-astra`), 3 rounds plus
+the final verification allowance, ended Escalated with two [Should] findings, both addressed below.
+Orchestrator override at cap (operator rule), 2026-12-21: implement on this revision; final Codex QA
+reviews the code.
+
 ### Behavior (`--landing-plan local`)
 
 1. **Select.** Refuse (exit 2, nothing cloned) unless: `--execute`; 2+ PRs in `--prs` (inline
