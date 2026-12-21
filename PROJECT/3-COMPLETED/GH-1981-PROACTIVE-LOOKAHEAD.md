@@ -2,7 +2,7 @@
 gh_issue: 1981
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1981
 title: "Proactive human & team-dependency lookahead in /advance, /8-minutes, and /recon"
-status: Active
+status: Complete
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator
