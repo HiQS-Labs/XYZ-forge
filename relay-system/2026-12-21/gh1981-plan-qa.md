@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -99,5 +99,38 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+Input boundary — I read the entire seeded plan before comparing the skills or issues. The supplied instructions, relay, ROUTER startup and North Star excerpts were already visible, so this was not a blind session. The following paraphrase uses the plan alone.
+
+#### What this proposes
+
+Use the next three actions to identify what people will need to do, check what remains unmet and prepare whatever the agent can. Give early notice while work continues and combine outstanding requests by owner and urgency at handback. Let the watch summarize shared needs and recon flag clues.
+
+#### How the existing system works, per this document
+
+Advance already checks successors, continues independent work and owns handback. The watch inspects work on a bounded schedule and stops on a required decision or hard blocker. Recon maps affected people and front-door already classifies who can resolve a dependency.
+
+#### What it's not
+
+A forecast neither stops a watch nor grants permission to contact teammates. The change leaves handsfree, runtime code and scheduling alone and adds no new test suite.
+
+#### Technical assessment
+
+Plan references are to `.relay-artifacts/GH-1981-PROACTIVE-LOOKAHEAD.md`. Skill references use the named skill's SKILL.md. Graph tools were unavailable, so I compared source text and GitHub #1981 and #1887 directly.
+
+- [Pass] Scope and cost. Plan 43–45, 59–72, 80–83 and 99 match #1981 §4 and GUIDING-PRINCIPLES.md:15–22. Advance:91–120 already owns the horizon and handback. Front-door:61–64 supplies the taxonomy, AGENTS.md:65 the bundling precedent and recon:35,73,147–150 the existing code-only map. One cue and two workflow edits are proportionate. Keep the single revert and deployed revision re-sync. Manual evidence with provenance fits AGENTS.md:181–186.
+- [Pass] Authority. Plan 68–72 makes predicted asks draft-only despite advance:134–140,158–164, ties them to approved criteria per AGENTS.md:54–56 and leaves mandatory stops intact. Preserve the explicit ban on issue comments as well as new issues. Advance:193–205,211–213,225–229 and handsfree:38–43,142–145 support the existing caller loop, material reporting and single note.
+- [Pass] PRS. Plan 49–54 and releases.sql:1194 agree on 70/52/50/85, sum 257, no override. Reuse and stated urgency justify priority above reversible interruption cost, neutral appeal and high cheapness fit the small scope. Treat the related issue counts as context only.
+- [Blocker] R1 — Make the walkthroughs distinguish an unchanged base. Observed input: Plan 89 expects only “0 premature asks”. Advance:91–94,158–159 already allows a bounded read and asking only for a genuinely missing decision. Silence on all three inputs meets that expectation even if classification is absent. Plan 90 calls ambiguity a red result despite AGENTS.md:143–146 requiring a witnessed failure. Affected scope: Manual acceptance of grounding, forecast, rollup and outreach gates in plan 87–91. Fix: Record the same inputs, required instruction spans, actual decisions and failed predicates on base versus candidate. Require Unknown with missing proof, Satisfied omitted and Conditional with its trigger recorded. Pair with live proof of mandatory unmet approval. Require an explicit forecast exception, shared-item membership and a draft-only refusal for an otherwise intake-eligible issue comment. Use a removed clause or mutated input where base already passes. Falsifier: A base or clause-deleted walk that omits classification, stops early, drops a child or allows the comment must fail its corresponding row even if the ask count looks right.
+- [Should] R2 — Separate observer termination from owner cancellation. Observed input: Plan 90 gives one “stop/cancel” expectation for blocking approval. In 8-minutes:16 a reused factory job stays active on readback when just the observer stops, overriding :41. The literal prompt at :27 omits factory mode as documented by #1887 finding 1. Plan 75–78 promises compatibility without a replay or sequencing step. Affected scope: Factory observation reusing an owner's job across compaction. Fix: Coordinate with #1887 by rechecking its mode/prompt changes at integration or explicitly conditioning compacted factory verification on that fix. Keep its repair separate. Extend rows 3–4 to reload the note, reverse two children with distinct heads sharing a gate, and check both memberships under one gate before comparing state. Falsifier: Reloading unchanged state in reverse order emits nothing. Promotion emits once above one Next line, terminates only the observer and leaves the reused owner job active unless the owner stops it. A separately owned watch cancels and verifies inactivity. R9 ends observation without refresh.
+
+No other pre-existing plan defects found in the full sweep. This was a document review only.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The negative walk accepts missing classification and the blocking walk lacks the shared-job exception. Both can be fixed within the existing four manual scenarios.
+Handing off to Producer to revise the verification plan and disposition R1 and R2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
