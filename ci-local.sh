@@ -188,8 +188,9 @@ check_prereqs() {
 }
 
 # ── 2-5. the cheap static checks, verbatim from the workflow ─────────────────────────────────────
-# GH-365 step 5 census: THIS is the one local scan site for the shellcheck BINARY (the hosted
-# job in ci.yml is the other); no registered suite executes it — everything else in test/ is
+# GH-365 step 5 census: THIS is the one local FULL scan site for the shellcheck BINARY; the
+# pre-push hook lints only the .sh files a push adds or modifies (GH-1966) and the hosted job in
+# ci.yml is the third site; no registered suite executes it — everything else in test/ is
 # directives. Parallel at the balanced four-worker width (the same policy validate.sh's pool
 # uses): one process per file, so per-file diagnostics are IDENTICAL to the serial shape — only
 # their interleaving in the aggregate stream can differ. (A comment here must never START with

@@ -1,4 +1,23 @@
-# Run shellcheck on changed `.sh` files at pre-push (paused)
+# Run shellcheck on changed `.sh` files at pre-push (reversed 2026-12-19: built)
+
+**Promoted: [#1966](https://github.com/HiQS-Labs/XYZ-forge/issues/1966)**
+(`PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md`). This note stays as the record of the original pause.
+
+## Reversed 2026-12-19
+
+Decision (operator, 2026-12-19): "I approve re-enabling the pre-push shellcheck of changed `.sh` files, per
+`PARKED/2026-11-13-pre-push-shellcheck.md`." This is the GH-831 operator decision for the hook step.
+
+Why: the trigger below was met. After the GH-1455 fix, three more shebang-less scripts landed under `TESTS-RESULTS/`:
+`2026-12-03+GH-1790/controls/issued-probe.sh` (fixed by #1862) and the two GH-1910 race probes
+(`2026-12-12+GH-1910/race-probe.sh`, `race-probe-2.sh`, reported as #1966). Like `pdda_fn.sh`, each surfaced only at a
+later `ci-local.sh` qualifying run, on a branch that did not touch it.
+
+What was built is the "cheapest form" below: `githooks/pre-push` lints the `.sh` files a push adds or modifies with
+`shellcheck -S error`, on every route, by their pushed bytes, without excluding `TESTS-RESULTS/` and without a global
+`shell=bash`. A finding refuses the push. If `shellcheck` is not installed, the hook warns and the push continues.
+
+## Original note (2026-11-13, paused)
 
 Decision (operator, 2026-11-13): **paused, not built.** Recorded here so the question does not resurface
 as a new finding.
