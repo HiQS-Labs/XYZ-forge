@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,20 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+Reviewer model: Codex (GPT-6)
+swept file: yes
+VERDICT: PASS
+Basis: The PR covers the whole of #1981 as specified in Setup and the seeded plan:61–92. I reviewed the local snapshots directly because graph tools were unavailable. No external issue fetch, suite, scheduler run or later gate underlies this verdict.
+
+- [Pass] Advance SKILL.md:91–115,118–150 classifies three ways, requires live unmet proof for Confirmed, retains triggers and missing proof, and omits satisfied needs. Keep the early notice during eligible work and the single zero-step handback grouped by owner and urgency. Lines 164–174,192–202 exclude even matching issue comments, bind asks to authorized criteria and protect credentials.
+- [Pass] 8-minutes SKILL.md:20,25,37–41 limits the report to inspected artifacts. SUMMARY.md:78–91 keeps both distinct heads under one gate, suppresses a reversed reload and reports promotion once above Next. Keep the forecast exception and actual stop split at :14,16,41. Dedicated watches cancel with readback, reused jobs stay under owner control and R9 ends observation without refresh. The pre-existing factory prompt gap at :27 remains separately tracked under #1887 per plan:35 and SUMMARY.md:25. Compacted factory replay remains unverified.
+- [Pass] Read-only Python comparison of local object trees a73124880 → 41d0382ee exited 0. Nine changed paths include the eight in Setup plus the plan receipt (gh1981-plan-qa.md:180). Recon's only hunk was “@@ -73 +73 @@”, preserving :35 and :79–110. No handsfree or test changes. Keep the single Lane D cue. Immutable SQLite readback returned “[(70, 52, 50, 85)]” and “accepted_start”: true, matching releases.sql:1194,7557.
+- [Pass] SUMMARY.md:29–91 records matched manual controls. Base advance:91–120,134–140 lacks the bundle, grounding and outreach exclusions. Base 8-minutes:25,39,41 lacks membership and the explicit forecast exception. These are instruction checks, not observed live cancellations. The 353f7670e → 41d0382ee delta contains only SUMMARY.md and provenance.jsonl. `shasum -a 256 TESTS-RESULTS/*1981/SUMMARY.md` exited 0 with e7bfb1c354db0bfdc1c2708e73a2a2a071de42f9cbfa794de9cb27714a69eb85, matching provenance.jsonl:1. Retain that evidence pin.
+- [Nit] Plan:26 still lists writing walkthroughs as next. Move that item to completed on the next status refresh (SUMMARY.md:29–97).
+
+No other pre-existing defects found. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
