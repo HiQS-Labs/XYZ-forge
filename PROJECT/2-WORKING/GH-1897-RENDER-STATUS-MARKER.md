@@ -27,7 +27,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Implemented and carried onto current `development`; acceptance checks pass with base red controls (`TESTS-RESULTS/2026-12-09+GH-1897/`). The first final QA ended at its four-review limit with one finding, since fixed. The operator authorized one more review of that fix on 2026-12-21. | That review, gate, PR. |
+| Implemented and carried onto current `development`; acceptance checks pass with base red controls (`TESTS-RESULTS/2026-12-09+GH-1897/`). The first final QA ended at its four-review limit with one finding, since fixed. One more operator-authorized review, limited to that fix, approved it on 2026-12-21. | Gate, PR, merge. |
 
 ## Observed problem
 

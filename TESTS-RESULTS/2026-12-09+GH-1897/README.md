@@ -84,3 +84,11 @@ input with and without the backslash, for LF and CRLF line endings.
 |---|---|---|---|---|---|
 | Fix `22a73a1aa` | ✅ | ✅ | ✅ | ✅ | 0 |
 | Previous commit `51543033b` (red control) | ✅ | **🆕** | ✅ | ✅ | 1 |
+
+Existing suites at `4640054b8`, in a disposable clone: `test/gh423-roadmap-render.sh` passed,
+`test/marathon-plan.sh` gave 70 passed, 0 failed, 2 skipped, and
+`test/gh418-planner-ledger-source.sh` passed.
+
+One independent Codex review (gpt-6.3-astra), limited to the last fix commit `22a73a1aa`, approved
+it. Its own probe varied unfinished labels and targets with 0–3 trailing backslashes over LF, CR and
+CRLF: every case read the stored marker, and removing the two added lines failed again for LF and CR.
