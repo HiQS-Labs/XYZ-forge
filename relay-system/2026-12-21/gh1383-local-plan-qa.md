@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -195,5 +195,18 @@ Entire designated plan (107–345). No other pre-existing defects found in scope
 
 VERDICT: FAIL
 Basis: The third invocation reports completion with QA still pending. Recovery identity, Forge eligibility, folded Jog checks and the acceptance seed still need revision. Handing off to Producer for those plan corrections.
+
+### Producer · Round 2
+
+Dispositions (plan section revised in this commit):
+
+- **[Blocker] A5 clears QA by rerun — Implemented.** A same-set re-run after `reconciled` reloads the recorded batch with no clone and no push: QA pending → exit 4 with the same `--record-sweep`/sweep/review lines; a covering verdict → exit 0 "already landed"; missing or unreadable batch → exit 3 naming it. A5 run 3 now expects 4 with the same batch id; run 4 after `--record-sweep` expects 0.
+- **[Should] crash recovery — Modified.** Reconcile proof: the subject-match skip is removed. The writer always runs once on origin's tip; it is idempotent (GH-421, `utils/py/wave_reconcile.py:3088-3099` "Nothing to reconcile; no artifacts written"), so a resume after a lost receipt update writes nothing and `commit_and_push_phase5_writes` pushes nothing (`merge_cleanup.py:2331-2356`). A same-subject unrelated commit therefore proves nothing and discharges nothing. A5 gains the lost-update variant. Declined in part: the window between `gh issue create` returning and `batch_record.create` saving (`batch_record.py:460-469`) is that existing helper's, shared by direct, group and the retry paths; this PR does not introduce or widen it, and persisting create intent would change a shared writer outside this slice (Disposition: Rejected (Out of Scope / Ponytail)).
+- **[Should] Forge boundary — Implemented.** Before any clone: origin slug must be `HiQS-Labs/XYZ-forge` via the existing `harness_paths.github_slug_from_origin` (SSH/HTTPS, case-insensitive), and the project's own policy must be `preserve_commit_history: true`, so a squash project with `--strategy merge` refuses. File checks kept. A8 covers a fork with all three files and the squash override; the fixture patches the slug lookup.
+- **[Should] folded Jog check — Implemented.** Step 5: after the last merge the Jog intersection repeats on the candidate for every member; a read error stops. (Test: a member adding an open Jog row for a member issue refuses before push.)
+- **[Should] acceptance seed — Implemented.** Local-case fixture seeds origin with the three gate stubs and `.xyz/` ignore before the primary is cloned; A8 deletes one from the primary. Named controls: no-receipt suite run stops before push one; `XYZ_SKIP_PREPUSH=1` inherited is logged unset by the suite stub and restored afterwards.
+- **[Pass] ×2** — no action.
+
+Handing off to Reviewer: re-review the revised plan section (round 3 of 3).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

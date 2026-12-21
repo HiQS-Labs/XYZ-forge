@@ -160,8 +160,10 @@ protocol".
 
 1. **Select.** Refuse (exit 2, nothing cloned) unless: `--execute`; 2+ PRs in `--prs` (inline
    `N@sha` or dry-run pins, as `--build`); `--closes` given; `--landing-reason` non-empty and
-   without a closing keyword; the project strategy is `merge` (squash/rebase refused with the
-   reason); the integration branch is `development` (a local push never lands on `main`, which
+   without a closing keyword; the project's own strategy is `merge` (policy
+   `preserve_commit_history: true`; a squash or rebase project is refused even with `--strategy
+   merge`, with the reason); the primary's origin is `HiQS-Labs/XYZ-forge` (`github_slug_from_origin`,
+   SSH or HTTPS, case-insensitive; a fork or downstream child is refused); the integration branch is `development` (a local push never lands on `main`, which
    only promotion moves); `MERGE_CLEANUP_USE_HOSTED` is not `1` (no hosted reconcile during a
    local landing, #1756); the primary carries the Forge gate files listed in step 2; not combined with `--build`, `--resume`, `--batch`, `--reconcile-pr`,
    `--record-sweep`, `--scan-only`, `--prs-only`, `--teardown-only`, `--retire-published-pr`,
@@ -195,7 +197,10 @@ protocol".
    naming the PR, the conflicted files and the reason. Clone kept and printed. `direct` and
    `group` keep B1's current path set.
 5. **Light check after each merge.** `releases_app.py check`; `canary_command` too if the
-   policy sets one (300s bound, in the landing clone). No per-PR push or reconcile.
+   policy sets one (300s bound, in the landing clone). No per-PR push or reconcile. After the last
+   merge the Jog refusal of step 2 is repeated on the candidate (`jog_open_issues(clone)` at the
+   folded ledger ∩ every member's issues), so a member that itself adds an open Jog row for a
+   member issue stops before the push; an unreadable Jog read stops too.
 6. **Full suite once, on the candidate.** After the closing-keyword range check
    (`run_check_closers base..cand`), run `./validate.sh --parallel 4` (full, tier 3, no
    subsystem; the spec's command) in the landing clone with local `<integration>` at the
@@ -220,14 +225,19 @@ protocol".
    path into the landing receipt before opening its issue, so a resume reuses the same batch
    (and opens the issue only if the record has none); mark each member merged with its merge
    commit (rung `local-landing`). In the landing clone, put local `<integration>` at
-   `origin/<integration>`. If `origin/<integration>` already holds, after the candidate, the
-   commit `chore: reconcile after PRs #a, #b, ...` (a resume after a reconcile push whose
-   receipt update was lost), skip to step 10. Otherwise run the writer **once** for all members
+   `origin/<integration>`. Then run the writer **once** for all members
    (`wave_reconcile.py --pr a b ... --base development`; it refuses a dirty tree, so per-member
    calls would stop on the second), refusing when the writer is missing; then
    `releases_app.py check`, `pdda.sh issue-doc-sync` once, and `commit_and_push_phase5_writes`
    once with that message (its push goes through the hook; the sanitized environment applies).
-   Any failure: exit 3, resumable.
+   Any failure: exit 3, resumable. On a resume after a reconcile push whose receipt update was
+   lost, the same steps run again: the writer is idempotent (GH-421: on an already reconciled
+   tree it writes nothing, `wave_reconcile.py` "Nothing to reconcile"), so the tree stays clean,
+   `commit_and_push_phase5_writes` finds HEAD equal to origin and pushes nothing. Proof of
+   reconciliation is the writer's own run on origin's tip, never a commit subject. The batch issue
+   is opened only when the record has none; the window between `gh issue create` returning and
+   `batch_record.create` saving is that existing helper's, shared by every landing plan, and is
+   not changed here.
 10. **Sweep.** Mark reconcile ok, recompute sweep inputs against the landing clone (which holds
     the landed and reconciled `origin/<integration>`, unlike the operator's primary) with
     `batch_record.finalize_sweep_inputs(batch, clone, ...)`, update the batch issue, and end as
@@ -246,8 +256,10 @@ state `pushing` → the push never landed, so the receipt is dropped and the run
 candidate absent in any later state → exit 3 (history changed; investigate). The receipt is
 consulted before any open-PR selection, and an inline `N@sha` that differs from the receipt's
 pin refuses. An unfinished receipt for a different set refuses (exit 2) and names it. A same-set
-re-run after `reconciled` reports "already landed and reconciled" with the batch and exits 0
-without cloning; a different set replaces a `reconciled` receipt.
+re-run after `reconciled` reloads the recorded batch without cloning or pushing: QA still pending
+→ exit 4 with the same `--record-sweep <file> --batch <id>` line, sweep command and review hand-off;
+a verdict covers every member → "already landed and reconciled", exit 0; the batch file missing or
+unreadable → exit 3 naming it. A different set replaces a `reconciled` receipt.
 
 **Exit codes** (as `--build`): 0 done with no sweep owed; 4 landed and reconciled, QA pending;
 2 refused with nothing pushed; 3 needs attention after or around the push (prints the recovery:
@@ -300,17 +312,23 @@ the same command, which resumes).
 | A2 | A non-ledger conflict (a) in a code file and (b) in `CHANGELOG.md` alone stops with nothing pushed | origin `development` unchanged; message names the PR and the file; B1 not called for (b); exit 2 |
 | A3 | (a) `development` and (b) a PR head moving after the fold and before the push stop with nothing pushed | (a) origin tip is the other writer's commit, "frozen base" diagnostic; (b) "head moved" diagnostic, origin unchanged; PRs still OPEN; exit 2 |
 | A4 | A failing full suite stops with nothing pushed | the stub suite ran (its log shows the candidate) and exited 1; "full suite failed" diagnostic; origin unchanged; exit 2 |
-| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; a third run reports done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 0 "already landed" with no clone and no push |
+| A5 | Interrupt after the merge push (confirmation withheld → exit 3), then re-run: reconcile finishes without a second merge; later runs report the pending QA, then done | run 2 makes no merge commit and no merge push, one reconcile push, one batch record and one batch issue across both runs; run 3 exits 4 with the same batch id, no clone, no push; after `--record-sweep` covers it, run 4 exits 0 "already landed". Variant: the receipt is reset to `pushed` after a completed reconcile (lost update) and the run repeated: the writer runs, no reconcile commit, no third push, still one issue |
 | A6 | `direct` and `group` unchanged | regression coverage, not a red control: the whole existing gh436 + gh534 phase A/B/C suites pass |
 | A7 | Policy key: `default_landing_plan` accepted (`direct`/`local`), other values and non-strings refused; default `local` routes a plain 2-PR execute to local; explicit `--landing-plan direct` wins | resolver checks on a temp policy file; one fixture run with the policy file written into the primary (local: merge commits with `^2` = pins and no `gh pr merge`); with `direct`: `gh pr merge` calls |
-| A8 | Squash strategy, `--integration-branch main`, `MERGE_CLEANUP_USE_HOSTED=1` and a primary without the Forge gate files are refused before any clone | the strategy/branch/hosted/files diagnostic; zero `git clone` calls through `_net_git`; origin unchanged; exit 2 |
+| A8 | A squash project (also with `--strategy merge`), `--integration-branch main`, `MERGE_CLEANUP_USE_HOSTED=1`, a primary missing one Forge gate file, and an origin slug other than `HiQS-Labs/XYZ-forge` (a fork with all three files) are refused before any clone | the specific diagnostic each; zero `git clone` calls through `_net_git`; origin unchanged; exit 2. The slug check accepts the canonical SSH and HTTPS URL forms |
 
 Red controls: A1-A5 and A7-A8 fail on the base commit, which has no `local` choice and no policy
 key. The A2-A4 and A8 checks assert the specific diagnostic and the stage reached (a clone count,
 a suite-log entry), not just exit 2 and an unchanged origin, so argparse's own exit 2 on the base
-does not satisfy them. The fixture adds `.xyz/` to its `.gitignore` and gives the landing clone a
-stub `validate.sh` (writes the exact-commit receipt and logs the SHA it ran on, or exits 1 when
-the test asks) and a stub `utils/py/gate_receipt.py check`, so steps 6-7 run for real. The real
+does not satisfy them. For the local cases the fixture seeds origin, before the primary is cloned,
+with `.xyz/` in `.gitignore` and stubs of the three Forge gate files: `validate.sh` (logs the SHA it
+ran on and whether `XYZ_SKIP_PREPUSH` was set; writes the exact-commit receipt; exits 1, or writes
+no receipt, when the test asks), `githooks/install.sh`, and `utils/py/gate_receipt.py check`; A8
+deletes one from the primary. The test patches the origin-slug lookup to `HiQS-Labs/XYZ-forge`
+(the fixture's origin is a bare path) and A8 patches it to a fork. Named controls: a suite run
+that writes no receipt stops before push one ("no full-gate receipt"), and a run started with
+`XYZ_SKIP_PREPUSH=1` in the environment shows it unset in the suite log and restored afterwards.
+Steps 6-7 run for real. The real
 hook stays stubbed in this fixture as in every phase-b test, and the real `wave_reconcile.py` is
 not in the fixture: the tests replace `run_local_wave_reconcile` with a recorder that writes one
 file, and the smoke exercises the real writer and the real hook.
