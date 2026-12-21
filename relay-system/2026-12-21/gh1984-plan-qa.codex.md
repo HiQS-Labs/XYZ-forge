@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -102,5 +102,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+What this proposes
+
+The plan changes handsfree so an explicit operator timer request, including a timer-skill invocation, arms a backup alongside the preferred native event. Each wake checks live state and prior event handling; stricter rules and existing authority limits remain binding. The actual skill edit follows plan QA.
+
+How the existing system works, per this document
+
+Handsfree owns bounded scheduling and currently refuses a timer on an event-covered wait. Its existing lifecycle supplies one job, no second writer, finite caps, deadlines, creation/readback checks and cancellation. Consumer skills impose additional event-first restrictions that this change reports as follow-ups rather than editing.
+
+What it's not
+
+The input boundary is an explicit timer request; inference: a general desire for progress updates alone does not activate this exception. This is neither a new scheduler nor implementation delivery approval. Reader-context caveat: the relay instructions and startup policy were already read before the artifact; the paraphrase above was recorded in commentary before opening the technical comparison sources, but this was not a context-free reader experiment.
+
+- [Pass] Q1 — The replacement preserves the event-first default and states the narrow explicit-request exception, check-before-action, stricter host/platform/owner precedence with named refusal, and no new write/merge/deploy authority (`.relay-artifacts/GH-1984-HANDSFREE-TIMER-BACKUP.md:77-82`). “Stricter ... rules take precedence” makes this no permission to bypass a host restriction. It matches GitHub issue #1984, fetched through the GitHub connector this turn (Outcome and Acceptance). Keep this wording and its limited scope.
+- [Pass] Q2 — Retain the prompt clause (`.relay-artifacts/GH-1984-HANDSFREE-TIMER-BACKUP.md:83-85`). The prompt is the actual saved wake instruction (`skills/1-hourly/handsfree/SKILL.md:107-120`), so putting the event-handled check there usefully carries the instruction into a resumed turn. “Only the completion steps below apply” preserves terminal-note/cancel/readback behavior rather than allowing duplicate task work. This is a textual sufficiency assessment, not an empirical claim about compaction behavior.
+- [Pass] Q3/Q6 — Swept the entire 106-line artifact and all 168 lines of handsfree. No additional contradictory in-file instruction or pre-existing defect requiring a change was found. The “no-duplicate” check at handsfree:48-49 is resolved by the explicit exception in step 3; handsfree:163-164 prohibits a second work loop or another job for the same note, not a native event plus one timer. Caps/deadlines and busy-wake coalescing remain at handsfree:25-49 and :124-164; creation/readback/cancellation remain at :50-53, :58-105 and :142-159. Plan lines 74 and 86-87 extend the existing owner and preserve those controls. No extra mechanism, test or consumer edit is needed.
+- [Pass] Q4 — Follow-up conflicts are accurate, with a scope qualification: 8-minutes:16 is specifically **factory observation**, not its ordinary Launch section. Exact conflicting spans are advance:228-231, “A timer is fallback continuation only when no suitable native event continuation covers the wait” and “even if periodic updates were requested”; its example at :292-293 says “explain why no duplicate check-in timer was armed.” 8-minutes:16 says “Only when no job or event covers the wait may the normal launch contract below apply”. Flywheel:163-165 says “only when no suitable event continuation exists” and “Do not arm duplicate watchers/timers for one wait”. Anti-stall:90-91 says “only the timer fallback Flywheel allows when no event continuation exists”. Keep these as reported follow-ups; their stricter owner rules remain effective as the plan states at :66-67 and :106.
+- [Pass] Q5 — Plan QA does not certify delivery: artifact:35 explicitly places the edit and final QA after this review. Its :89-91 requires removal-check, scoped diff and final-commit verification. Observed red control against the unchanged skill this turn: command `python3 - <<'PY'
+from pathlib import Path
+s=' '.join(Path('skills/1-hourly/handsfree/SKILL.md').read_text().split())
+old='Explicit timer requests do not create a heartbeat exemption from those rules.'
+print('old prohibition present:', old in s)
+print('explicit backup rule present:', 'arm it as a backup alongside the event' in s)
+raise SystemExit(1 if old in s or 'arm it as a backup alongside the event' not in s else 0)
+PY` → exit **1**, decisive output `old prohibition present: True` / `explicit backup rule present: False`. This rejects the seeded unchanged file, whose old prohibition is at handsfree:56-57. Delivery must still demonstrate the replacement and final scoped diff; no later gate was assumed or run here. Preserve this distinction in final QA.
+
+swept file: yes
+VERDICT: PASS
+Basis: The surgical two-location wording plan satisfies the six requirements and preserves the existing lifecycle; source-backed consumer conflicts are explicitly deferred. This approves the plan only. Implementation, final-commit gates and delivery evidence remain outstanding, as its status table says.
+Handoff: relay closed (Approved), no further turn needed. Producer owns implementation and subsequent final QA outside this closed plan-review relay.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
