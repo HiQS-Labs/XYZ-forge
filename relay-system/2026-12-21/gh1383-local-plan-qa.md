@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -149,5 +149,21 @@ Scope is the entire designated plan (107–303). No additional pre-existing defe
 
 VERDICT: FAIL
 Basis: The proposed writer sequence can stop after publication, the conflict boundary is wider than specified and the second push can skip enforcement. Producer should revise the plan and acceptance evidence before re-review.
+
+### Producer · Round 1
+
+Plan revised in place (`PROJECT/2-WORKING/GH-1383-MERGE-CLEANUP-OPTIMIZATION.md`, plan section). Dispositions:
+
+- **[Blocker] writer stops on the second call — Implemented.** Confirmed `utils/py/wave_reconcile.py:248-260` refuses a dirty tree (exit 3). Step 9 now runs the writer once with all members (`--pr a b ... --base development`, as the hand batch did), refusing when the writer is missing; `run_local_wave_reconcile` accepts a list (an int keeps today's argv). Reuse table, step 9 and surface list updated.
+- **[Blocker] B1 permits CHANGELOG — Implemented.** Confirmed `utils/py/harness_paths.py:152-153`. Step 4 reads the unmerged paths first and stops before B1 on anything outside `ledger_repair_paths(clone) - {"CHANGELOG.md"}`; `direct`/`group` keep B1's set. A2 adds a CHANGELOG-only case asserting B1 is not called. Clean merges stop on `changed_both` with `disjoint` false (plus `ok` false).
+- **[Blocker] second push can bypass the hook — Implemented.** Step 1: the three variables are removed from the process environment for the whole run and restored on return, so `validate.sh`, both pushes (including `commit_and_push_phase5_writes`) and the writers inherit the sanitized environment. Step 7 re-checks `gate_unwired_reason` before the merge push; the resume clone installs and checks the hook (step 2 applies to it).
+- **[Should] one-suite claim — Modified.** Now `./validate.sh --parallel 4`; after it, HEAD must equal the candidate, the tree must be clean and `--require-full-gate` must pass (skips/faults write no `scope full`). Decision 2 now describes the reconcile push honestly: it classifies `docs`; a classifier failure or a code-touching writer change falls back to the hook's full gate, which is the hook's call. The smoke counts gate invocations on both pushes. Declined: a tracked-receipt-path check — `.xyz/` is ignored (`.gitignore:67`) and the clean-tree check catches a tracked dirty receipt.
+- **[Should] resume idempotency — Implemented.** Receipt consulted before selection (already), a conflicting inline pin refuses, the batch path is written into the receipt before its issue is opened and reused on resume (issue opened only if the record has none), a reconcile commit already on origin after the candidate skips the writer, and a same-set re-run after `reconciled` exits 0 "already landed" without cloning. A5 adds run 3 and the one-batch/one-issue assertion. Step 7 states that the lease covers the base only and what a late head move does (step 8 exit 3, named).
+- **[Should] Forge and development explicit — Modified.** Before any clone: integration must be `development`, strategy `merge`, `MERGE_CLEANUP_USE_HOSTED` not `1`, and the primary must carry the Forge gate files; the clone re-checks them. A8 asserts zero clone calls. Declined: binding to the canonical origin slug — a repository carrying Forge's own gate (`validate.sh`, `githooks/install.sh`, `gate_receipt.py`) is Forge or a fork of it, the vendored consumer (LTVera, `.xyz/` only) is refused by the file check, and the flag is explicit opt-in.
+- **[Should] separate review and sweep inputs — Implemented.** Step 10 recomputes sweep inputs against the landing clone (which holds the landed range; the primary is not advanced), keeps the clone when the sweep command is local, prints the hand-off to the separate post-merge regression review (drive loop step 7) over `base..<reconcile>`, and stays QA pending until a verdict covers it. `MERGE_CLEANUP_USE_HOSTED=1` is refused (step 1). The folded ledger is checked after every merge (step 5).
+- **[Should] false red controls — Implemented.** A2-A4/A8 now assert the specific diagnostic and the stage reached (suite log, clone count, B1 not called); A3 split into base vs head; A4 requires the suite to have run on the candidate; A7 mutates the policy file; A6 is labelled regression coverage; the fixture ignores `.xyz/`; A1 also checks origin's ref moved exactly twice. Real writer and real hook are exercised in the smoke, which says so if the writer cannot run against the stub GitHub.
+- **[Pass] selection/reuse** — no action.
+
+Handing off to Reviewer: re-review the revised plan section.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
