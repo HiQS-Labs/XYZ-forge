@@ -1,0 +1,14 @@
+== test: gh365-shellcheck-parallel ==
+  workdir: <WORKDIR>
+== test: gh365-shellcheck-parallel ==
+  PASS: S1: each of the three canonical scan sites runs a shellcheck scan (ci-local.sh + pre-push changed files + hosted workflow; found 3 of 3)
+  PASS: S1b: no registered suite executes shellcheck (directives and marker checks only)
+  PASS: S2: parallel shape is green on a clean corpus
+  PASS: S2b: serial shape (P1) green on the same corpus
+  PASS: S3 MUTATION RED (parallel): the flip is rejected and the file is named
+  PASS: S3b MUTATION RED (serial): same flip, same rejection
+  PASS: S4: both shapes report the identical SC-code set (SC2148 SC2148 )
+  PASS: S5: ci-local scan defaults to the balanced 4-worker width (XYZ_SHELLCHECK_JOBS override)
+  PASS: S5b: severity contract unchanged (-S error)
+  PASS: S5c: NUL-safe file enumeration (names with spaces survive)
+== gh365-shellcheck-parallel: 10 passed, 0 failed ==
