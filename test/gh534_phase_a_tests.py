@@ -490,6 +490,26 @@ class TestA4OpenHandles(_Fixture):
         self.assertIn("signal", h["details"])
         self.assertEqual(info["disposition"], "PRESERVE_UNVERIFIED_SESSION")
 
+        # GH-1980: a record that names no file is incomplete, not idle. Empty output, files elsewhere
+        # and our own ancestors stay idle; a holder named in the checkout stays active.
+        other, mine, inside = 99999999, os.getpid(), self.clone.resolve() / "README.md"  # lsof prints resolved paths
+        for out, verified, active in (
+                (f"p{other}\ncbash\n", False, False),
+                (f"p{other}\ncbash\nfcwd\n", False, False),
+                (f"p{other}\ncbash\nfcwd\np{other - 1}\ncsh\nfcwd\nn/elsewhere\n", False, False),
+                (f"p{other}\ncbash\nfcwd\nf3\nn/elsewhere\n", False, False),
+                ("pjunk\ncbash\nfcwd\nn/elsewhere\n", False, False),
+                ("", True, False),
+                (f"p{mine}\ncpython\n", True, False),
+                (f"p{other}\ncbash\nfcwd\nn/elsewhere\nf3\nn/elsewhere/b\n", True, False),
+                (f"p{other}\ncbash\nfcwd\nn{inside}\np{other - 1}\ncsh\n", True, True)):
+            stub.write_text(f"#!/bin/sh\ncat <<'EOF'\n{out}EOF\nexit 1\n")
+            with self.subTest(out=out), stub_env(**{LSOF_BIN_ENV: str(stub)}):
+                h = inspect_open_handles(self.clone)
+                self.assertEqual((h["verified"], h["active"]), (verified, active), h)
+                want = "ACTIVE_PROCESS" if active else "SAFE_REMOVE_CLONE" if verified else "PRESERVE_UNVERIFIED_SESSION"
+                self.assertEqual(self.inspect()["disposition"], want)
+
         # A timeout is also incomplete. Do not pay for another hung probe per checkout.
         calls = Path(str(stub) + ".calls")
         stub.write_text('#!/bin/sh\necho probe >> "$0.calls"\nexec sleep 30\n')

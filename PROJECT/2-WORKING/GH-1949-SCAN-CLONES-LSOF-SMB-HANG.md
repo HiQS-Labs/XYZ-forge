@@ -1,7 +1,7 @@
 ---
 title: "merge-cleanup: scan_clones.py lsof +D hangs indefinitely on stale macOS SMB mounts"
 status: In progress
-updated: 2026-12-18
+updated: 2026-12-21
 created: 2026-12-17
 owner: Noel Saw
 gh_issue: 1949
@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Verified stalled refusal and healthy recovery, including a shell in the checkout root (see TESTS-RESULTS/2026-12-17+GH-1949/recovery.md) | Final independent QA and classified push gate |
+| Fixed the incomplete-record gap found by the 2026-12-21 Codex review (#1980) in the existing GH-534 fixture | Independent Codex re-review of the new head, then landing |
 
 ## Symptom
 `scan_clones.py` `lsof +D` hangs indefinitely on stale macOS SMB mounts (caused Wave A's stuck PID `56491`).
@@ -98,3 +98,14 @@ Private checkout manifest GH-1949. PRS read-back 2026-12-17 rated 85/82/50/72. B
 3. Extend the existing GH-534 incomplete-exit case with a short sleeping executable through the real environment seam, including a second checkout inspection. Expect unverified then PRESERVE_UNVERIFIED_SESSION without another launch. Keep signal, idle, active and warning coverage. No new suite. Exercise real stalled lsof if still present, otherwise a controlled stall, and the scratch refusal path. Verify a real holder at the checkout root when lsof is healthy. Check a simulated still-unreaped wait against the old and new path under an independent guard. Run final Codex QA and the classified push gate. Never infer idle from a timeout.
 
 Rollback is an easy revert of the scanner and fixture. Preserve suspect folders manually if the earlier hang returns. No automatic mount changes or downstream deployment.
+
+## Incomplete lsof records (#1980, 2026-12-21)
+
+The independent Codex review of `8b0de0943` found that `inspect_open_handles()` called a checkout idle when a process record
+named no file. The gap predates this PR, but it sits in the same deletion decision, so it is fixed here.
+
+- A `p` record with no `n` line, an `f` line with no `n` line, or a file under an unreadable PID now returns unverified, which
+  preserves the checkout. A holder named inside the checkout still wins and stays ACTIVE_PROCESS.
+- Empty output, files elsewhere and our own ancestor PIDs stay idle.
+- Nine controls sit in the existing `test_xiii` case (no new suite, GH-831). The old scanner fails exactly the five incomplete
+  ones; the fixed scanner passes all 46 GH-534 checks.
