@@ -138,4 +138,13 @@ I reviewed the full seeded merge-prepare/SKILL.md against the plan, scripts and 
 VERDICT: PASS
 Basis: The prompt meets the acceptance items at GH-1995-MERGE-PLAN-COMPARE.md:89–94 using the existing writer. The GH-831 evidence is a manual walkthrough. Live exit 6 was not reproduced (SUMMARY.md:6–10). Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T18:24:17Z
+task: GH1995-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: d61be755cdaaaa1f5f2f8328f30b52d719561986
+added-range: 12542+1580
+added-sha256: ffad863a3a64d868dde098d042147da0e445a543634a305df0f9913664dd66fd
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
