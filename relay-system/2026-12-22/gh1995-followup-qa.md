@@ -113,4 +113,13 @@ swept file: yes
 VERDICT: PASS
 Basis: The seeded skill closes the P2 at the prompt level. No pre-existing defect found in lines 1–194. The reviewed artifact is documentation only. The no-Git restriction precluded independent enumeration of the branch diff. No suite or later gate assumed.
 
+
+### Attestation · relay-drive — 2026-12-22T18:31:03Z
+task: GH1995-FOLLOWUP
+reviewer: codex
+status: Approved
+reviewed-head: 733ec521f4fef14ce1a92c5bf1b04ca307db5d58
+added-range: 10033+1043
+added-sha256: be8ae44026fa657be69e1d0e56816b2ceb7a06e2dd48295d01886a337521ff87
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
