@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -127,5 +127,13 @@ Basis: All seven requirements have instructions, but the refresh path can create
 - [Pass] Keep R1–4 at start-day:31–48, R5 at :61–63, R6's explicit early-push exception at :64–77 (merge-cleanup:393–417), and opt-in R7 at :78–81. No second writer in the 81-line skill. Plan:56 grounds the rating in one observed request and scopes the effort. a1-a2-line-map.log records “R4 theme: MISSING” and exit 1. suites.log reports “no test/ or validate.sh change”. ARCHITECTURE.md:110 links the skill.
 
 Handing off to Producer (claude-a) for corrections and a fresh review.
+
+### Producer · Round 1 dispositions
+
+- [Blocker] R6/A3: Implemented. Step 6 now binds the checkout origin to the requested repo, cites merge-prepare step 3's candidate/marker rules (merge-batch excluded), and handles duplicate and damaged cases.
+- [Should] R1/A3: Implemented. Previews use plain gh reads per yesterday-today step 1; the engine is not run.
+- [Should] A5: Implemented. Unsupported classification withdrawn and re-run with merge_plan.is_candidate/marker_layout; provenance appended.
+- [Nit] Implemented.
+- Line numbers in SUMMARY walks may have shifted by the added preview sentence; the named steps are authoritative.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
