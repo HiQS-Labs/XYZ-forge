@@ -3609,8 +3609,8 @@ _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
 def _balanced_end(text, i, open_ch, close_ch):
     """Index of the bracket closing the one at `i`, on the same line; None if unbalanced."""
     depth, j = 0, i
-    if text.startswith("(<", i):  # `(<target>)`: brackets inside the angle target are literal
-        angle = re.compile(r"<(?:\\[^\r\n]|[^<>\\\r\n])*>").match(text, i + 1)
+    if open_ch == "(":  # `(<target>)`: brackets inside the angle target are literal
+        angle = re.compile(r"\([ \t]*<(?:\\[^\r\n]|[^<>\\\r\n])*>").match(text, i)
         if angle:
             depth, j = 1, angle.end()
     while j < len(text):

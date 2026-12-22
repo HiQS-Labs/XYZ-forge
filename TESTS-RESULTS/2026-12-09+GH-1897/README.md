@@ -99,15 +99,16 @@ A Codex (gpt-6.3-astra) review of `72a59c434` found that removing a marker from 
 could turn a continuation line into a new entry (`- 🆕 **GH-123** x`) or a heading (`🆕## x`), so
 entries appeared or disappeared when parsed. Such a line now shows the stored marker instead.
 
-`check_multiline.py` compares the parsed entries before and after rendering, for 11 named shapes and
+`check_multiline.py` compares the parsed entries before and after rendering, for 12 named shapes and
 18,724 random single entries:
 
 | Side | Named shapes failed | Random entries failed | Exit |
 |---|---|---|---|
 | Fix | 0 | 0 | 0 |
-| `72a59c434` (red control) | 9 | 269 | 1 |
+| `72a59c434` (red control) | 10 | 269 | 1 |
 
-- **Angle-bracket link targets** (`[x](<PROJECT/a)🆕.md>)`) are now protected like other targets.
+- **Angle-bracket link targets** (`[x](<PROJECT/a)🆕.md>)`, with or without spaces around the
+  target) are now protected like other targets.
 - **Current ledger:** no row is multi-line. The whole render of `c8531ce5c:releases.db` (683 rows) is
   byte-identical before and after this fix. Its marker disagreements are 0, and so are those of
   `28f710931` (649 rows) and `6f2e550ed` (680 rows).

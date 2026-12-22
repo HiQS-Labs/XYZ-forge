@@ -28,12 +28,12 @@ def shape(entries):
 bad = 0
 for tail in ("- 🆕 **GH-123** detail", "- 🆕[GH-123](PROJECT/X.md)", "🆕## other", "🆕### other", "#🆕## other",
              "##🆕 other", "-🆕 **GH-123** 🚧 d", "🆕- **GH-123** d", "  - 🆕 **GH-123** d", "  detail 🆕 ok",
-             "see [x](<PROJECT/a)🆕.md>) 🆕 end"):
+             "see [x](<PROJECT/a)🆕.md>) 🆕 end", "see [x]( <PROJECT/a)🆕.md> ) 🆕 end"):
     raw = "- **GH-1 · first** 🆕 text\n" + tail
     shown = a._roadmap_with_marker(raw, STORED)
     before, after = parse(raw), parse(shown)
     ok = shape(before) == shape(after) and ("<" in tail or after[0]["status_marker"] == STORED)
-    ok = ok and ("<" not in tail or "(<PROJECT/a)🆕.md>)" in shown)
+    ok = ok and ("<" not in tail or "<PROJECT/a)🆕.md>" in shown)
     bad += not ok
     print("%-4s %-36r -> %r" % ("ok" if ok else "FAIL", tail, shown.split("\n", 1)[1]))
 
