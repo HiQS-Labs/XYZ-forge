@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan Approved (Codex r4). Skill written, manual checks and existing suites recorded. | Final Codex QA, then PR. |
+| Final Codex QA Approved (round 3). | PR open; awaiting merge. |
 
 ## Requirements (operator prompt, 2026-12-22)
 
