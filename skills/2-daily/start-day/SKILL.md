@@ -20,7 +20,9 @@ script, scheduler or merge path.
 
 - **A greeting or plain phrase** ("good morning", "start my day"): read-only. Show the ledger draft
   and Slack message in chat, look up the merge plan, then offer the writes, the `/sharpen` pass and
-  supervision.
+  supervision. Preview with plain `gh` reads as in [`/yesterday-today`](../yesterday-today/SKILL.md)
+  step 1, judging the theme by `daily-planner`'s goal criteria; do not run the planner engine, which
+  writes files.
 - **`/start-day`, the skill by name:** also the ledger body update (step 2, step 5) and refreshing a
   script-maintained merge plan (step 6).
 - **Never implied:** publishing a claim comment, sending Slack, merging, creating a plan issue,
@@ -46,12 +48,14 @@ script, scheduler or merge path.
 5. **Apply and draft Slack.** Put adopted changes into the ledger through step 2's guard. Then give
    the team message in chat, about 8 lines: theme, what landed, today's order with owners,
    blockers and asks, ledger and merge plan links. Draft only; no private names, hosts or secrets.
-6. **Merge plan.** Look for an open merge plan issue with a plain read (label `merge-plan`, or a
-   title starting "Merge plan" or "Merge sequence").
-   - None: suggest computing one on a GitHub issue with
-     [`/merge-prepare`](../merge-prepare/SKILL.md) and wait. It creates the issue as soon as it runs.
-   - Hand-written: ask first, because `merge-prepare` replaces its body.
-   - Script-maintained: run `merge-prepare` to recalibrate it against today's open PRs.
+6. **Merge plan.** Use a checkout whose `origin` is the requested repository; if that is uncertain,
+   stop. Look for the open plan with plain reads, using the candidate and marker rules in step 3 of
+   [`/merge-prepare`](../merge-prepare/SKILL.md) (a `merge-batch` landing record never counts).
+   - None: suggest computing one on a GitHub issue and wait. `merge-prepare` creates it as soon as
+     it runs.
+   - More than one: ask which is active. Damaged markers: stop and say so.
+   - Hand-written (no script markers): ask first, because `merge-prepare` replaces its body.
+   - One script-maintained plan: run `merge-prepare` to recalibrate it against today's open PRs.
 
 Then report: theme, ledger link, what the cross-check changed, the Slack draft, merge plan link,
 and what is waiting on the operator.

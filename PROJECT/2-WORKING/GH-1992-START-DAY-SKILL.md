@@ -65,7 +65,7 @@ goal: >
 ## Plan
 
 1. Write `skills/2-daily/start-day/SKILL.md` -> expect triggers `start-day`, "good morning", "start my day"; each of requirements 1-7 traceable to a line.
-2. In `daily-planner/SKILL.md:131`, replace the "start my day" example with a pointer to `start-day` -> expect `rg -n '"start my day"' skills/2-daily/daily-planner` to find nothing.
+2. In `daily-planner/SKILL.md:131`, replace the "start my day" example with a pointer to `start-day` -> expect the only `daily-planner` mention to be the pointer to `start-day`, not a local trigger.
 3. Add the `ARCHITECTURE.md` Skills Index row -> expect one `start-day` row.
 4. Record manual checks and a smoke read under `TESTS-RESULTS/2026-12-22+GH-1992/`; run the existing docs-route checks -> expect green.
 5. Final Codex relay QA, push through the hook, open the PR against `development`.
