@@ -159,4 +159,13 @@ Basis: The Producer implemented the consent option from round 1. The operator no
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T17:35:51Z
+task: RELAY-gh1992-post-approval-qa
+reviewer: codex
+status: Approved
+reviewed-head: f2ffe1a70cfb38574398c54028cc7929ea2f7f02
+added-range: 12985+1659
+added-sha256: 3029cba1e13b0f0559e6857a15b34bd585c0210e175ce0009325c0875e15083b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
