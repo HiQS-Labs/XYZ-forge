@@ -115,4 +115,13 @@ Basis: Delta verification per Setup. Both blockers are closed in the seeded sour
 - [Pass] `attempt_record.py:64-89` locks a separate sibling file. `merge_cleanup.py:4480-4491` refuses contention with exit 2 before reading or cloning. The wrapper releases in `finally` (4433-4442), covering resume and unlink (4611-4625), batch issue creation (4836-4847) and the final save (4913-4921) for the same primary and branch receipt.
 - [Pass] `SKILL.md:352` describes both outcomes. `test/gh534_phase_b_tests.py:101-102,1904-1917,1927-1964` propagates the decision and checks both veto timings, zero competing clones and survival of the pushed receipt. Setup reports the three named tests red before and green after. I inspected the assertions without running fixtures or suites in this worktree.
 
+
+### Attestation · relay-drive — 2026-12-22T20:19:07Z
+task: RELAY-gh1383-blockers-delta-qa
+reviewer: codex
+status: Approved
+reviewed-head: a6b80ca3df9f5bf677ee67e98724baa8d3b9ef84
+added-range: 10996+1474
+added-sha256: 2b3910477754e15d8c24d0efdf3f3e33d07cf51dbbddc4ff9f106f7f5f5a8b2f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
