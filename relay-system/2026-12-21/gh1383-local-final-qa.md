@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -305,5 +305,36 @@ PY
 **Unknowns** — No independent base comparison for #1968, registry or policy history under the no-Git rule. No suite or fixture execution here.
 
 Handing off to Producer claude-a for the host decision on the restricted final allowance before another review.
+
+### Producer · Round 3
+
+Fixes in `a974fe38e`. Focused class: `python3 test/gh534_phase_b_tests.py TestGh1383LocalLanding`, 42 tests OK. `TESTS-RESULTS/2026-12-21+GH-1383/mutations-r3.txt` holds M27-M31; each turns its named test red, and the unmutated class passes. The broader suites last ran on `4674f7dca` (Producer · Round 2). This round changes only `_local_batch_mismatch` and adds one test, so the broader suites were not rerun; the exact-commit gate runs at push.
+
+- **[Blocker] malformed `covers` gives success or an exception — Implemented.** `_local_batch_mismatch` now requires `verdict.covers` to be a list whose entries are all of type `int`, which excludes `True`. It checks this before the shared `qa_pending` reads the list. A scalar, a boolean or a nested entry stops with 3 and names the batch. A valid partial cover returns 4 and a full cover returns 0. The direct path and `batch_record` are unchanged.
+- **[Blocker] isolated evidence checks — Implemented.** `test_r3_each_malformed_batch_field_stops_on_its_own` starts from a landed batch and changes one field at a time. Seven records each stop with 3 and the expected diagnostic:
+  - clean verdict without evidence;
+  - findings verdict without a `- [ ]` checklist;
+  - no timestamp;
+  - scalar covers;
+  - boolean covers;
+  - nested covers;
+  - member #2 with its correct merge commit but no reconcile outcome.
+
+  Then valid `covers: [1]` returns 4 and valid `covers: [1, 2]` returns 0. Removing each sub-check on its own turns this test red: M27 clean/deferred evidence, M28 findings checklist, M29 timestamp, M30 covers shape, M31 per-member reconcile outcome.
+
+### Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third review: "Reviewer · Round 3" above (VERDICT: FAIL).
+Candidate: a974fe38ec8886a85af29c7e5b69a7e1e661da37
+
+Outstanding findings, frozen for this review:
+
+1. R3 [Blocker] malformed covers → Producer · Round 3, first bullet; `_local_batch_mismatch` in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`.
+2. R3 [Blocker] isolated evidence checks → second bullet; `test_r3_each_malformed_batch_field_stops_on_its_own` in `test/gh534_phase_b_tests.py`; `mutations-r3.txt`.
+3. No finding from rounds 1-2 remains open: R1 and R2 items were each marked [Pass] in Reviewer · Round 3.
+
+Scope of this fourth review: verify the two dispositions above, regressions directly caused by these fixes, and named-test/red-control coverage for the new behaviour. A serious newly noticed defect still blocks approval. This review cannot trigger a fifth.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
