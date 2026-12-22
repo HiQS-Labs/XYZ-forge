@@ -2130,5 +2130,38 @@ class TestGh1383LocalLanding(LedgerFixture):
         self.reconcile_read_fails(["rev-parse", "HEAD"], 1, (128, "", "fatal"),
                                   "did not leave a clean tree at a readable HEAD")
 
+    # --- final QA r3: each batch-binding check on its own ------------------------------------------
+
+    def test_r3_each_malformed_batch_field_stops_on_its_own(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        intact = json.loads(path.read_text())
+        good = {"value": "clean", "body": "ran the sweep", "at": "2026-12-21T00:00:00Z", "covers": [1, 2]}
+        def with_verdict(**kw):
+            rec = json.loads(json.dumps(intact))
+            rec["verdict"] = dict(good, **kw)
+            return rec
+        no_reconcile = json.loads(json.dumps(intact))
+        no_reconcile["outcomes"]["2"].pop("reconcile")
+        cases = [
+            ("clean without evidence", with_verdict(body=""), "its verdict is not a recorded"),
+            ("findings without a checklist", with_verdict(value="findings", body="something broke"), "its verdict is not a recorded"),
+            ("no timestamp", with_verdict(at=""), "its verdict is not a recorded"),
+            ("scalar covers", with_verdict(covers=2), "its verdict is not a recorded"),
+            ("boolean covers", with_verdict(covers=[True, 2]), "its verdict is not a recorded"),
+            ("nested covers", with_verdict(covers=[1, []]), "its verdict is not a recorded"),
+            ("member without its reconcile outcome", no_reconcile, "#2 lack the recorded merge commit or reconcile outcome"),
+        ]
+        for name, rec, needle in cases:
+            path.write_text(json.dumps(rec))
+            self.assertEqual(self.land(pins), 3, f"{name}: {self.err}")
+            self.assertIn(needle, self.err, name)
+        path.write_text(json.dumps(with_verdict(covers=[1])))
+        self.assertEqual(self.land(pins), 4, "a valid verdict covering #1 only leaves QA pending: " + self.err)
+        path.write_text(json.dumps(with_verdict()))
+        self.assertEqual(self.land(pins), 0, "a valid covering verdict completes: " + self.err)
+
 if __name__ == "__main__":
     unittest.main()

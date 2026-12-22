@@ -4393,7 +4393,9 @@ def _local_batch_mismatch(batch: Dict[str, Any], receipt: Dict[str, Any]) -> str
     v = batch.get("verdict")
     if v is not None:  # qa_pending reads `covers` alone; a covering verdict must also be one record_verdict writes
         value, body = (v.get("value"), v.get("body") or "") if isinstance(v, dict) else (None, "")
+        covers = v.get("covers") if isinstance(v, dict) else None
         if (value not in batch_record.VERDICTS or not isinstance(body, str) or not v.get("at")
+                or not isinstance(covers, list) or any(type(c) is not int for c in covers)  # True is not PR 1
                 or (value in ("clean", "deferred") and not body.strip())
                 or (value == "findings" and "- [ ]" not in body)):
             return "its verdict is not a recorded `verdict: clean|findings|deferred` with its evidence"

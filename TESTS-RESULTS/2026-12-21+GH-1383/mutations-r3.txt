@@ -1,0 +1,6 @@
+M27 clean/deferred evidence unchecked: test_r3_each_malformed_batch_field_stops_on_its_own -> rc=1 (FAILED (failures=1))
+M28 findings checklist unchecked: test_r3_each_malformed_batch_field_stops_on_its_own -> rc=1 (FAILED (failures=1))
+M29 timestamp unchecked: test_r3_each_malformed_batch_field_stops_on_its_own -> rc=1 (FAILED (failures=1))
+M30 covers shape unchecked: test_r3_each_malformed_batch_field_stops_on_its_own -> rc=1 (FAILED (errors=1))
+M31 reconcile outcome unchecked: test_r3_each_malformed_batch_field_stops_on_its_own -> rc=1 (FAILED (failures=1))
+unmutated: TestGh1383LocalLanding -> rc=0 (OK)
