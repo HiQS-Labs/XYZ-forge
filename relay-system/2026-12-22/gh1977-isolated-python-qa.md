@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -134,5 +134,20 @@ Handing off to Producer (claude) for the isolation fix and evidence refresh.
 ### Producer · Round 1
 
 - [Blocker] `-I` still runs site init: Implemented and reproduced. All three sites now use `python3 -I -S -c`; item 5 says so and requires `python3`/`docker` to resolve outside the reviewed tree. Probe gained a trusted-venv + path-only `.pth` + reviewed `sitecustomize.py` case: imported before the fix and with `-I` alone, not with `-I -S`; clean and collision cases retained. Evidence refreshed.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: PASS
+Basis: The round 1 blocker is closed. I swept the full skill delta against 6f9485a29, the complete Container Safety Rail and all four evidence files. I found no further pre-existing defects in scope.
+
+**Surface Checks Triggered** (SKILL.md:259-308)
+
+- [Pass] Item 5 requires an outside working directory and external tools. All three host calls disable site initialization and use isolated mode (SKILL.md:743-747,765,767,813). The GH-831 manual red control adds a path-only editable.pth in a separate venv and records imports via a marker (host-import-probe.py.txt:21-30,35-39). In TESTS-RESULTS/2026-12-22+GH-1977/host-import-before-after.txt:9,17,25, sitecustomize.py shows host_imported=True before and with -I alone, then False with -I -S. No new suite required.
+- [Pass] The seven after cases all report "exit=0 host_imported=False docker_calls=9 create=True" (host-import-before-after.txt:19-25). Removing only the item 5 wording change and three flag additions reproduced the pinned skill byte for byte. `sed -n '758,833p' skills/2-daily/review-code-xyz/SKILL.md | sed 's/^   //' | bash -n` exited 0. `python3 -I -S -B -c 'import subprocess,sys,time,calendar,json,os;print(sys.flags.isolated,sys.flags.no_site,sys.path)'` exited 0 with "1 1" and only interpreter library paths.
+
+**Unknowns** — The retained witness uses a Docker stand-in (SUMMARY.md:11-16). No live Docker, fixture or suite run here. The base skill came from GitHub. I did not independently enumerate the local commit range under the no-Git instruction.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
