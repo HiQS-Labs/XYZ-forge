@@ -96,3 +96,14 @@ The fixes and their dispositions are in `relay-system/2026-12-21/gh1383-local-fi
   So the full suite ran once, and the hook took the documentation route on both pushes.
 - Smoke, adjacent path (`smoke-r1-rerun.log`): process exit 4 in 0.1s, "already landed and reconciled;
   nothing cloned or pushed". The re-run passed the new batch-binding check against the real batch record.
+
+## Final QA round 2 (`4674f7dca`)
+
+- Focused suites (disposable verify clone of `4674f7dca`, unsandboxed): `python3 test/gh534_phase_b_tests.py` 113 tests OK (2231s); `python3 test/gh436-merge-cleanup.py` 327 tests OK (1473s); `python3 test/gh534_phase_c_tests.py` 129 tests OK (2959s), run because `batch_record.py` changed.
+  `TestGh1383LocalLanding` has 41 tests.
+- `mutations-r2.txt`: nine mutations (verdict shape, per-member merge commit, stale issue error, terminal
+  save, the three reconcile reads, the recorded issue title, the bypass variable on resume). Each turns its
+  named test red, and the unmutated class passes.
+- The smoke was not re-run. This round changes the verdict check, the error reset before `update()` and the
+  issue title passed to `create()`, none of which touches the merge, gate or push path the round 1 smoke
+  exercised.

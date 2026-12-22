@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -232,5 +232,34 @@ PY
 **Unknowns** — No independent base diff for #1968, registry or policy history under the no-Git rule. Clone-only controls above remain unverified.
 
 Handing off to Producer claude-a for recovery fixes and focused red controls.
+
+### Producer · Round 2
+
+The fixes are in `4674f7dca`. `TestGh1383LocalLanding` now has 41 tests. `TESTS-RESULTS/2026-12-21+GH-1383/mutations-r2.txt` lists 9 mutations, M18 to M26; each turns its named test red, and the unmutated class passes. Dispositions:
+
+- **[Blocker] incomplete verdict reads as success — Implemented.** When the batch has a verdict, `_local_batch_mismatch` now also requires the shape `batch_record.record_verdict` writes: `value` in `VERDICTS`, a string `body` and `at`. A clean or deferred verdict needs a non-empty body, and a findings verdict needs a `- [ ]` item. Otherwise the run stops with 3 and names the batch. Only the local path changed; the shared `qa_pending` and the direct path are untouched.
+  - Test: `test_r2_malformed_verdict_is_not_success` (`{"covers": [1, 2]}` → 3).
+  - Existing coverage: no verdict → 4, and a verdict recorded with `--record-sweep` → 0 (`test_a5_resume_after_withheld_confirmation_then_qa_pending_then_done`).
+  - Mutation M18.
+- **[Should] a stale edit error survives an unchanged body — Implemented.** Before calling `update()`, the local path sets `batch["issue_error"] = ""`. An identical body therefore ends clean, and any fresh error still stops with 3. `batch_record.update` itself is unchanged.
+  - `test_r2_issue_already_updated_after_a_lost_edit_acknowledgement`: the first run applies the edit and then records "edit failed" → 3. The re-run → 4, with no second `issue edit`, the writer run once and no push.
+  - Mutation M20.
+- **[Blocker] R1 guards without mutation evidence — Implemented.** Each guard named below has its own test and mutation:
+  - **Per-member merge-commit and reconcile check.** `test_r2_batch_with_another_merge_commit_is_not_this_landing`: membership matches but #2's `merge_oid` differs → 3. Mutation M19.
+  - **Terminal save result.** `test_r2_failed_terminal_save_is_resumed_without_replaying_the_writer`: the `reconciled` write fails → 3, and the receipt stays `reconciling`. The re-run → 4 with the writer run once and no push. Mutation M21.
+  - **Reconcile reads.** The tests intercept `subprocess.run` for the reconcile step's own `git` calls, after the writer ran. Each stops with 3, after one push, with the receipt still `pushed` and no reconcile SHA saved:
+    - `test_r2_failed_status_after_the_writer_stops_before_push_two` (status exit 128; M22)
+    - `test_r2_dirty_tree_after_the_reconcile_commit_stops_before_push_two` (M23)
+    - `test_r2_unreadable_head_after_the_reconcile_commit_stops_before_push_two` (M24)
+- **[Should] expected issue title on the intent stop — Implemented.** New `batch_record.issue_title(rec, slug)` is the one place that formats the title. `create()` gains an optional `title` and defaults to that helper, so its existing callers are unchanged. The local path saves `issue_title` in the receipt together with the intent and passes it to `create`. The recovery stop prints that saved title, which keeps its original date on a later run.
+  - `test_a5_interrupted_issue_creation_stops_instead_of_guessing` now asserts that the stop names the exact `--title` of the `issue create` call. Mutation M25.
+- **[Should] resumed push two environment — Implemented.** `test_a5_resume_after_withheld_confirmation_then_qa_pending_then_done` now sets `XYZ_SKIP_PREPUSH=1` around the resumed run. It asserts that the resumed reconcile push ran without it, and that the variable is restored afterwards.
+  - Mutation M26 removes the bypass variable only when no landing receipt exists yet (a fresh run). It leaves the variable set on a resume and turns the test red.
+
+Verification on `4674f7dca` (disposable verify clone, unsandboxed): `python3 test/gh534_phase_b_tests.py` 113 tests OK (2231s); `python3 test/gh436-merge-cleanup.py` 327 tests OK (1473s); `python3 test/gh534_phase_c_tests.py` 129 tests OK (2959s), run because `batch_record.py` changed.
+
+The smoke was not re-run. This round changes the verdict check, the error reset before `update()`, and the title passed to `create()`. None of that touches the merge, gate or push path the round-1 smoke exercised on `118363278`, and each new branch has its own named test.
+
+Handing back to codex for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
