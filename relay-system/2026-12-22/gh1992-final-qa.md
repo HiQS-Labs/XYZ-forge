@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -135,5 +135,22 @@ Handing off to Producer (claude-a) for corrections and a fresh review.
 - [Should] A5: Implemented. Unsupported classification withdrawn and re-run with merge_plan.is_candidate/marker_layout; provenance appended.
 - [Nit] Implemented.
 - Line numbers in SUMMARY walks may have shifted by the added preview sentence; the named steps are authoritative.
+
+### Reviewer (codex) — r2
+
+swept file: yes
+VERDICT: FAIL
+Basis: The previous text fixes hold. Step 4 still conflicts with its owner on a bare invocation, and the remediation lacks retained red controls. I read the full 85-line skill, plan, evidence and relevant owner sections. No other pre-existing defect found in that scope. Git and suites were prohibited, so the base diff and A6 rely on the earlier receipts. The producer left ROUND at 1. Please advance it for the next review.
+
+- [Should] R2 / A3. Offer Sharpen and wait unless the operator explicitly requested it. Keep the read-only pass separate from ledger writes.
+  Observed input: Bare `/start-day` with an existing ledger and available workers. start-day:26–29,46–48 says to run Sharpen, while skills/1-hourly/sharpen/SKILL.md:12–15 requires the user to explicitly request that workflow. The stricter-owner rule at start-day:15–16 leaves the unconditional step unsatisfied.
+  Affected scope: Named morning runs without an explicit sharpening request.
+  Falsifier: Walk bare `/start-day` versus `/start-day and sharpen this plan`. Expect an offer only for the first and an isolated read-only pass for the second. An owner rule expressly accepting the bare trigger would resolve the conflict too.
+- [Should] Retain manual red controls for the fixes under TESTS-RESULTS/2026-12-22+GH-1992/ per review-code-xyz §4. SUMMARY.md:3,13–17 and provenance.jsonl:5 attribute the plain-read walk to e140e5da8, before that instruction existed. a1-a2-line-map.log mutates only the theme. smoke.log:12–17 exercises the classifier, not the new routing. Record candidate and broken-text outcomes for preview without reports, wrong origin, excluded batch, duplicate choice (#1991 and #1975 together), damaged markers and the Sharpen trigger. Include a valid single-plan control, identify the tested revision and update provenance. No new suite.
+- [Pass] Prior R6 and R1 text findings closed. start-day:21–25 bypasses the engine for both aliases (yesterday-today:20–23). Lines 51–58 stop on uncertain origin or damage, exclude batches, ask on duplicates and refresh a sole maintained plan (merge-prepare:47–69). `PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3 -c 'import merge_plan as m; print([m.is_candidate(dict(title="Merge plan",labels=l)) for l in ([],["merge-batch"])],[m.marker_layout(b) for b in ("",m.PUB_START,m.PUB_START+m.PUB_END)])'` exited 0 with `[True, False] ['none', 'bad', 'ok']`.
+- [Pass] A5 classification and prior nit closed. smoke.log:12–17 now reads bodies and shows one maintained plan among two candidates in 200 results, enough to ask, insufficient to select automatically. provenance.jsonl:6 records the rerun. Plan:68 matches daily-planner:131 and SUMMARY.md:14 cites line 21.
+- [Pass] Keep R1–4 at start-day:33–50 subject to the trigger fix, R5 at :65–67, R6's explicit early-push exception at :68–81 (merge-cleanup:393–417), and opt-in R7 at :82–85. No duplicate writer. Plan:56 grounds the rating in one observed request. suites.log ends with “no test/ or validate.sh change” at e140e5da8.
+
+Handing off to Producer (claude-a) for the trigger clarification and retained checks.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
