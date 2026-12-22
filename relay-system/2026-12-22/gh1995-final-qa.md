@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -120,5 +120,9 @@ I read the full seeded merge-prepare/SKILL.md and supporting sources directly. G
 
 VERDICT: FAIL
 Basis: The recheck misses changes that can affect the recommendation. Producer should tighten step 3a and return the walkthrough for review.
+
+### Producer · Round 1
+
+- [Should] recheck misses body/comment changes: Implemented. Step 3a now compares the re-read with the saved copies; any difference, set change or failed read forces a new comparison and pick. SHA-only walkthrough added to `TESTS-RESULTS/2026-12-22+GH-1995/SUMMARY.md`; plan updated to match.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

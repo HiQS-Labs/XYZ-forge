@@ -70,8 +70,8 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
    - The operator decides. Unattended: the run report records
      "decision needed: open merge plan issues #A, #B; recommend keep #A: <reason>"; no GitHub write.
    - After the pick, list the open plan issues again (the script's lookup: `merge-plan` label or the
-     "Merge plan"/"Merge sequence" titles) and re-read their bodies and comments. A new candidate, a
-     changed hold or ruling, or a failed read: compare again and get a fresh pick. The script closes every
+     "Merge plan"/"Merge sequence" titles) and re-read their bodies and comments. Compare with the saved copies: a candidate added or gone, any
+     body or comment change, or a failed read: compare again and get a fresh pick. The script closes every
      candidate it finds, including ones nobody reviewed.
    - Then, before `--plan-issue N`: post one comment on the survivor listing every unlifted
      hold, condition, open unknown and still-open ruling or ASK from the plans to be closed, each with source URL and head SHA. If

@@ -89,9 +89,10 @@ never a criterion: ledger and changelog edits make every PR conflict.
      comparison in its report, ending "decision needed: open merge plan issues #A, #B; recommend keep
      #A: <reason>", writes nothing to GitHub and stops.
    - **After the pick, look again:** list the open plan issues (label `merge-plan`, or titled starting
-     "Merge plan" or "Merge sequence", never `merge-batch`) and re-read them. A new candidate, a changed
-     hold or ruling, or a failed read: compare again and get a fresh pick. The re-run closes every other
-     candidate it finds, including one nobody has read.
+     "Merge plan" or "Merge sequence", never `merge-batch`) and re-read their bodies and all comments
+     against the saved copies. A candidate added or gone, **any** change to a body or comment, or a failed
+     read: compare again and get a fresh pick. Only an identical, complete re-read proceeds. The re-run
+     closes every other candidate it finds, including one nobody has read.
    - **Then carry over, before anything is closed:** post one comment on the picked issue, "Carried over
      before closing #B", listing every unlifted hold and condition, open unknown and still-open ruling or
      ASK from the plans to be closed, each with its source URL and the head SHA it was made on. Nothing to carry: say so in the

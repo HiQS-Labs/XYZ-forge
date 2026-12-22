@@ -32,6 +32,9 @@ step 10's restore instruction has a real source to read.
 ## Adjacent paths (walked on the text, not executed)
 - Unattended: comparison and recommendation go in the run report; no GitHub write; stop.
 - Third plan appears while the operator decides: "After the pick, look again" forces a new comparison.
+- SHA-only edit while waiting (#1975's #1983 checklist head 21dde16e → 6f9485a2, no ruling changed):
+  the body differs from the saved copy, so the old pick is void before any carry comment or re-run.
+- Identical, complete re-read: proceeds to carry-over.
 
 ## Red control
 `development`'s step 3 says "suggest the clearest title": it compares no head, review or SHA and would
