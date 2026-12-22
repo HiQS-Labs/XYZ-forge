@@ -27,7 +27,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Implemented and carried onto current `development`; acceptance checks pass with base red controls (`TESTS-RESULTS/2026-12-09+GH-1897/`). The first final QA ended at its four-review limit with one finding, since fixed. One more operator-authorized review, limited to that fix, approved it on 2026-12-21. | Gate, PR, merge. |
+| Fixed the 2026-12-21 landing hold: removing a marker from a multi-line entry can no longer create, end or hide an entry (`TESTS-RESULTS/2026-12-09+GH-1897/README.md` section 7). Earlier: implemented, with acceptance checks and base red controls. | Codex re-review of the new head, then landing. |
 
 ## Observed problem
 
@@ -74,6 +74,9 @@ repair.
    titles and link targets are identity and are never rewritten. On the pinned snapshot only
    GH-424 carries a marker in a span (🆕 in its title) and it stores 🆕, so the whole-ledger
    check below still expects 0. (The task branch's own GH-1897 row is the same shape.)
+   **Multi-line entries (landing hold, 2026-12-21):** when removing a marker would make a
+   continuation line read as a new entry or heading, that line shows the stored marker in place of
+   the stale one. The parsed marker still matches and the entry keeps its shape.
 2. Use one small marker reader (sync's existing list-order rule at `:3570-3574`) from both sync
    and render, so the two cannot drift apart.
 

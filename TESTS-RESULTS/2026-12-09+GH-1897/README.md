@@ -92,3 +92,27 @@ Existing suites at `4640054b8`, in a disposable clone: `test/gh423-roadmap-rende
 One independent Codex review (gpt-6.3-astra), limited to the last fix commit `22a73a1aa`, approved
 it. Its own probe varied unfinished labels and targets with 0–3 trailing backslashes over LF, CR and
 CRLF: every case read the stored marker, and removing the two added lines failed again for LF and CR.
+
+## 7. Landing hold fix — 2026-12-21
+
+A Codex (gpt-6.3-astra) review of `72a59c434` found that removing a marker from a multi-line entry
+could turn a continuation line into a new entry (`- 🆕 **GH-123** x`) or a heading (`🆕## x`), so
+entries appeared or disappeared when parsed. Such a line now shows the stored marker instead.
+
+`check_multiline.py` compares the parsed entries before and after rendering, for 11 named shapes and
+18,724 random single entries:
+
+| Side | Named shapes failed | Random entries failed | Exit |
+|---|---|---|---|
+| Fix | 0 | 0 | 0 |
+| `72a59c434` (red control) | 9 | 269 | 1 |
+
+- **Angle-bracket link targets** (`[x](<PROJECT/a)🆕.md>)`) are now protected like other targets.
+- **Current ledger:** no row is multi-line. The whole render of `c8531ce5c:releases.db` (683 rows) is
+  byte-identical before and after this fix. Its marker disagreements are 0, and so are those of
+  `28f710931` (649 rows) and `6f2e550ed` (680 rows).
+- **This branch's own ledger has 1 disagreement, not 0:** GH-1897's title contains 🆕 while the row
+  stores 🚧. That is the documented title exception. The zero results above predate that row.
+- **Not changed:** many unmatched `[` make the link scan quadratic (4,000 take 1.0 s). The longest
+  current row is 1,491 characters, so it was left as is.
+- `check_gh1897.py`, `check_line_break.py` and `test/gh423-roadmap-render.sh` still pass.

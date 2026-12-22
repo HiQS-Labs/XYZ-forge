@@ -3609,6 +3609,10 @@ _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
 def _balanced_end(text, i, open_ch, close_ch):
     """Index of the bracket closing the one at `i`, on the same line; None if unbalanced."""
     depth, j = 0, i
+    if text.startswith("(<", i):  # `(<target>)`: brackets inside the angle target are literal
+        angle = re.compile(r"<(?:\\[^\r\n]|[^<>\\\r\n])*>").match(text, i + 1)
+        if angle:
+            depth, j = 1, angle.end()
     while j < len(text):
         ch = text[j]
         if ch in "\r\n":
@@ -3658,6 +3662,8 @@ def _roadmap_with_marker(raw, marker):
     Unchanged when the stored marker is already the only one present. Otherwise markers outside the
     title and link spans are removed and `marker` goes right after the title. Titles and link
     labels/targets are identity and never edited, so a marker inside one still wins in sync.
+    A continuation line that would open a new entry or section once its marker is gone
+    (`- 🆕 **GH-2** x`, `🆕## x`) shows `marker` in its place instead, so entries never split or end.
     """
     if _roadmap_markers_in(raw) == [marker]:
         return raw
@@ -3675,19 +3681,25 @@ def _roadmap_with_marker(raw, marker):
     spans = _roadmap_link_spans(rest)
     # A run of adjacent markers (`🆕🚧`) is removed as one unit, so it leaves one separator.
     pattern = "(?:%s)+" % "|".join(re.escape(m) for m in sorted(_ROADMAP_STATUS_MARKERS, key=len, reverse=True))
-    out, last = [], 0
-    for hit in re.finditer(pattern, rest):
-        a, b = hit.span()
-        if any(s <= a < e for s, e in spans):
-            continue  # inside a link label or target: identity, never edited
-        # Drop the marker's leading space only where a space or line end really follows, so
-        # `a 🆕 b` -> `a b`, while `use 🆕flag`, `see 🆕[x](y)` and indentation keep their spacing.
-        if a - 1 >= last and rest[a - 1] == " " and rest[b:b + 1] in (" ", "\r", "\n", ""):
-            a -= 1
-        out.append(rest[last:a])
-        last = b
-    out.append(rest[last:])
-    return lead + body[:title_end] + " " + marker + "".join(out)
+
+    def edit(shown):
+        out, last = [], 0
+        for hit in re.finditer(pattern, rest):
+            a, b = hit.span()
+            if any(s <= a < e for s, e in spans):
+                continue  # inside a link label or target: identity, never edited
+            # Drop the marker's leading space only where a space or line end really follows, so
+            # `a 🆕 b` -> `a b`, while `use 🆕flag`, `see 🆕[x](y)` and indentation keep their spacing.
+            if not shown and a - 1 >= last and rest[a - 1] == " " and rest[b:b + 1] in (" ", "\r", "\n", ""):
+                a -= 1
+            out += [rest[last:a], shown]
+            last = b
+        return ("".join(out) + rest[last:]).splitlines(keepends=True)
+
+    # Edits never touch line breaks, so both versions have the same lines. Line 0 follows the title.
+    lines = [kept if n and (_is_ledger_bullet(gone) or re.match(r"##{1,2}\s", gone)) else gone
+             for n, (gone, kept) in enumerate(zip(edit(""), edit(marker)))]
+    return lead + body[:title_end] + " " + marker + "".join(lines)
 
 
 def validate_raw_text(raw_text, issue_num=None):
