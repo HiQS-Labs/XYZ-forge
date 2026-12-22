@@ -116,4 +116,13 @@ Basis: Both CodeRabbit concerns are resolved at prompt level. I read the entire 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T18:36:21Z
+task: GH1995-CR
+reviewer: codex
+status: Approved
+reviewed-head: 9c3bb49ab1a75d7bddbca50e9c599949438642f5
+added-range: 10060+1312
+added-sha256: 242619a4bc0c66eec4e2011bfb37c0cbbb785180b37f22a5a944574eaa57a809
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
