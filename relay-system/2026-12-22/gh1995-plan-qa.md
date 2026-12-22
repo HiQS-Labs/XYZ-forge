@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -147,5 +147,31 @@ Basis: The comparison needs an explicit source for the tip, and the reviewed set
 
 - [Should] integration SHA: Implemented. Step 3a reads the live tip with `git ls-remote origin refs/heads/<integration>` in the plan clone; a failed read is unknown, never a mismatch.
 - [Should] closure set: Implemented. Step 3a re-lists and re-reads the candidates after the pick; a new candidate, changed hold or ruling, or failed read forces a new comparison and pick. Acceptance line added; the smoke walks it.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Compare every duplicate and its comments against live PRs, reviews and the branch tip, then explain which to keep and which to close. Ask the operator after at most one consult on unresolved discrepancies. Unattended runs report and stop. After a pick, refresh the candidates and copy outstanding decisions before publication.
+
+**How the existing system works, per this document**
+
+The skill suggests the clearest title when publication stops on duplicates. The script has already printed the live plan by then. A chosen issue gets refreshed and its peers close without transferring their decisions. The script preserves text outside a marked block but archives a hand-written body in a comment.
+
+**Source-backed assessment**
+
+swept file: yes
+
+Using the request at plan:29–34 and direct source reads because graph tools were unavailable.
+
+- [Pass] Round 1 tip finding closed. Plan:60–65 supplies an independent live branch read when Markdown omits the tip (merge_plan.py:225–251), matching the ref queried at merge_cleanup.py:3720–3721. Keep the unknown result for failed reads, including an empty response.
+- [Pass] Round 1 closure finding closed. Plan:72–78,93 requires another comparison and pick if C joins A/B or a hold changes. Keep step 3's candidate filter including the merge-batch exclusion (merge-prepare/SKILL.md:58–59, merge_plan.py:274–281). This addresses the decision wait. The publisher still rediscovers candidates and closes peers without an atomic check (merge_cleanup.py:3812–3835,3904–3908).
+- [Pass] Plan:54–82 covers reasoned keep/close advice, conditional one-shot consultation, operator authority, unattended reporting, carry-over before closure and restoration after archival (merge_cleanup.py:3894–3908, merge_plan.py:296–298). Keep the single-skill scope.
+- [Pass] The unchanged title-based path goes directly from pick to rerun (merge-prepare/SKILL.md:65–68), failing plan:89–93. For the planned GH-831 manual smoke (plan:94), include an unavailable tip and a new candidate or changed hold during the wait. Expect no invented mismatch and no publication on the old pick. This is plan QA only. No implemented skill or smoke receipt was supplied for runtime verification.
+
+No additional pre-existing defects found in the plan.
+
+VERDICT: PASS
+Basis: Both earlier findings are resolved at the prompt-design level. The acceptance checks distinguish the proposed behavior from the current skill. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
