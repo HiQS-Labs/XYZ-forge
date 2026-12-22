@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 2
 
@@ -104,5 +104,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The inspected issue is pinned, but the flag also authorizes closing other plans. No additional pre-existing defects found in the full start-day skill.
+
+- [Pass] Keep the date and URL handoff in `skills/2-daily/start-day/SKILL.md:38-43,51`. It matches `skills/2-daily/daily-planner/SKILL.md:153,167` and `skills/2-daily/yesterday-today/SKILL.md:13,27-36,109-113`.
+- [Pass] Keep the fallback at `skills/2-daily/start-day/SKILL.md:15-18`. The linked names match their owner frontmatter, including `skills/1-hourly/sharpen/SKILL.md:2` and `skills/2-daily/merge-prepare/SKILL.md:2`.
+- [Blocker] Preserve operator choice when refreshing a single inspected plan.
+  Observed input: `skills/2-daily/start-day/SKILL.md:59-63` supplies choice 11 after inspecting only #11. With #11 and #12 at publication, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3824-3835,3904-3909` bypasses exit 6 and closes #12 even after an unchanged #11. This contradicts `skills/2-daily/merge-prepare/SKILL.md:7-9,65-68`. Isolated selection and closure branches with a successful target update assumed and writes stubbed (exit 0, no GitHub calls):
+
+  ```sh
+  sed -n '3824,3835p;3904,3909p' skills/2-daily/merge-cleanup/scripts/merge_cleanup.py | sed 's/^        //' | python3 -c 'import sys
+  found={i:dict(number=i,title="Merge plan") for i in (11,12)}
+  cands=list(found.values())
+  primary_repo=None
+  _plan_write=lambda args,*a:print(args)
+  exec("def probe(choice):\n"+"".join("    "+line for line in sys.stdin).replace("    for o in others:", "    n=target[\"number\"]\n    for o in others:"))
+  for choice in (None,11): print(choice,probe(choice))'
+  ```
+
+  Output: `None 6`, `['issue', 'close', '12', '--comment', 'Superseded by #11 (one open merge plan per repository).']`, `11 0`.
+  Affected scope: Another candidate appears between inspection and publication while the inspected plan remains eligible.
+  Falsifier: With choice 11 and both candidates, refuse before writes with no close request. With only #11, refresh it. With only #12, refuse.
+  Fix: For a prompt-only change, offer the pinned refresh and require explicit acceptance of its duplicate-closure effect before running it. Otherwise defer automatic refresh until the publisher supports a single-candidate guard. Keep the missing-target stop.
+
+Handing off to Producer (claude-a) for the step 6 correction and evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
