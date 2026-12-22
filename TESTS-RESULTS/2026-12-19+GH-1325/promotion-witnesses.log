@@ -1,0 +1,242 @@
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+promotion: GH_REPO=someone-else/other-repo conflicts with origin HiQS-Labs/XYZ-forge; unset GH_REPO or point origin at that repository before promoting
+promotion: GH_HOST=ghes.invalid.example is not github.com, the host of origin HiQS-Labs/XYZ-forge; unset GH_HOST before promoting
+fixture: PUB=cd6d0df3d TIP=6f2e550ed controls={'gate': '89a5daa2f', 'result': 'f9bda50e5', 'rc': 'd23a4629d', 'tier': '564e9baeb', 'mixed': 'b276bd66c', 'several': '23f6f514d', 'nonbot': '3440ee434', 'undeclared': 'ddd72abeb', 'revert-undeclared': 'd5ae3d90a', 'revert-declared': '03ad667d9'}
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=0 (want 0)
+  | ok   run 49030559739 qualifies cd6d0df3dd (tested a5371d7ffb; bot-only commits after it)
+WITNESS P01: PASS - positive: real run 49030559739 qualifies development at its publishing bot commit
+$ wave_reconcile.py --root <w1> --verify-promotion 47003511956
+  exit=1 (want 1)
+  | FAIL run 47003511956 conclusion is 'failure', not success
+  |   FAIL no committed receipt for run 47003511956 at cd6d0df3dd
+  | promotion: run 47003511956 does NOT qualify cd6d0df3dd; redispatch with --dispatch-promotion
+WITNESS P02: PASS - red: a real FAILED dispatch run with no receipt is refused, naming both checks
+$ wave_reconcile.py --root <w1> --verify-promotion 1
+  exit=2 (want 2)
+  | promotion: gh run view 1 failed: failed to get run: HTTP 404: Not Found (https://api.github.com/repos/HiQS-Labs/XYZ-forge/actions/runs/1?exclude_pull_requests=true)
+WITNESS P03: PASS - red: a nonexistent run id is a GitHub error (exit 2), never a pass
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739 --promotion-pr 1913
+  exit=1 (want 1)
+  | promotion: PR #1913 is MERGED against main, not an open PR into main
+WITNESS P04: PASS - red: PR state, a merged PR is not an open PR into main
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  | promotion: run 49030559739 does NOT qualify 89a5daa2f6; redispatch with --dispatch-promotion
+WITNESS P05: PASS - red: wrong gate on every entry refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt result is 'fail' rc 0, not pass/0
+  |   FAIL receipt result is 'fail' rc 0, not pass/0
+  |   FAIL receipt result is 'fail' rc 0, not pass/0
+  |   FAIL receipt result is 'fail' rc 0, not pass/0
+  |   FAIL receipt result is 'fail' rc 0, not pass/0
+  | promotion: run 49030559739 does NOT qualify f9bda50e56; redispatch with --dispatch-promotion
+WITNESS P06: PASS - red: failed result on every entry refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt result is 'pass' rc 1, not pass/0
+  |   FAIL receipt result is 'pass' rc 1, not pass/0
+  |   FAIL receipt result is 'pass' rc 1, not pass/0
+  |   FAIL receipt result is 'pass' rc 1, not pass/0
+  |   FAIL receipt result is 'pass' rc 1, not pass/0
+  | promotion: run 49030559739 does NOT qualify d23a4629d6; redispatch with --dispatch-promotion
+WITNESS P07: PASS - red: nonzero rc with result pass on every entry refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt gate is 'validate.sh --parallel 4' (tier), not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --parallel 4' (tier), not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --parallel 4' (tier), not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --parallel 4' (tier), not the full 'validate.sh --parallel 4'
+  |   FAIL receipt gate is 'validate.sh --parallel 4' (tier), not the full 'validate.sh --parallel 4'
+  | promotion: run 49030559739 does NOT qualify 564e9baeb5; redispatch with --dispatch-promotion
+WITNESS P08: PASS - red: tier key on every entry refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt gate is 'validate.sh --sequential', not the full 'validate.sh --parallel 4'
+  | promotion: run 49030559739 does NOT qualify b276bd66c4; redispatch with --dispatch-promotion
+WITNESS P09: PASS - red: one bad entry among five valid ones (every entry is checked, not the first) refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL receipt entries for run 49030559739 name several tested commits
+  | promotion: run 49030559739 does NOT qualify 23f6f514de; redispatch with --dispatch-promotion
+WITNESS P10: PASS - red: entries for one run naming two tested commits refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL non-bot commits after the tested commit: 3440ee4349
+  | promotion: run 49030559739 does NOT qualify 3440ee4349; redispatch with --dispatch-promotion
+WITNESS P11: PASS - red: a human-authored commit after the tested commit (declared path) refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL Refusing undeclared reconciliation artifacts: ['utils/py/not_declared.py']
+  | promotion: run 49030559739 does NOT qualify ddd72abeb3; redispatch with --dispatch-promotion
+WITNESS P12: PASS - red: a bot-authored commit touching an undeclared path refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL Refusing undeclared reconciliation artifacts: ['utils/py/not_declared.py']
+  | promotion: run 49030559739 does NOT qualify d5ae3d90a4; redispatch with --dispatch-promotion
+WITNESS P22: PASS - red: a bot commit adds an undeclared path and a later bot commit deletes it (net diff empty) refuses at its named check only
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=0 (want 0)
+  | ok   run 49030559739 qualifies 03ad667d97 (tested a5371d7ffb; bot-only commits after it)
+WITNESS P23: PASS - positive control for P22: a bot change to a DECLARED path that a later bot commit reverts still qualifies
+WITNESS P25: PASS - red: a clone whose fetch mapping excludes development still verifies the FETCHED tip (stale tracking ref is updated, then refused)
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=1 (want 1)
+  | FAIL non-bot commits after the tested commit: 6f2e550ed0, 76362ee57d, d0d8fe013a, 24bd782e11, d7002ccdc5
+  |   FAIL Refusing undeclared reconciliation artifacts: ['ARCHITECTURE.md', 'LESSONS-LEARNED.md', 'PARKED/2026-11-13-pre-push-shellcheck.md', 'PARKED/2026-12-16-review-code-skip-wording.md', 'PROJECT/2-WORKING/GH-1905.md', 'PROJECT/3-COMPLETED/GH-190 ... (13179 chars)
+  | promotion: run 49030559739 does NOT qualify 6f2e550ed0; redispatch with --dispatch-promotion
+WITNESS P13: PASS - red: real current origin/development (human commits follow the tested commit) refuses
+WITNESS P14: PASS - red: a stale local origin/development is fetched past, then refused
+WITNESS P15: PASS - red: unreachable origin is exit 2 and never prints a qualifies line
+$ wave_reconcile.py --root <w1> --verify-promotion 49030559739
+  exit=0 (want 0)
+  | ok   run 49030559739 qualifies cd6d0df3dd (tested a5371d7ffb; bot-only commits after it)
+WITNESS P16: PASS - recovery: remote back at the publishing commit passes again
+$ wave_reconcile.py --root <w1> --promotion-pr 5
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: use exactly one of --verify-promotion RUN_ID [--promotion-pr N], --dispatch-promotion, --open-promotion-pr RUN_ID
+WITNESS P17: PASS - --promotion-pr alone is refused
+$ wave_reconcile.py --root <w1> --verify-promotion 5 --dispatch-promotion
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: use exactly one of --verify-promotion RUN_ID [--promotion-pr N], --dispatch-promotion, --open-promotion-pr RUN_ID
+WITNESS P18: PASS - two promotion modes are refused
+$ wave_reconcile.py --root <w1> --verify-promotion 5 --qualify
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: the promotion checks do not combine with the reconcile, qualification or sweep modes
+WITNESS P19: PASS - a promotion mode with a qualification mode is refused
+$ wave_reconcile.py --root <w1> --dispatch-promotion --dry-run
+  exit=0 (want 0)
+  | would run: gh workflow run wave-reconcile.yml --ref development --repo github.com/HiQS-Labs/XYZ-forge
+  | would take the run id from the URL that command prints (refusing if it prints none), then run: gh run watch <id> --repo github.com/HiQS-Labs/XYZ-forge
+  | would fetch, then verify that run (see --verify-promotion)
+WITNESS P20: PASS - dry-run: dispatch prints its gh commands (bound to origin's repository on github.com) and runs none
+$ wave_reconcile.py --root <w1> --open-promotion-pr 49030559739 --dry-run
+  exit=0 (want 0)
+  | would fetch, then verify run 49030559739 at the fetched development tip (see --verify-promotion)
+  | would run: gh pr create --base main --head development --title 'Promote development to main (2026-12-21)' --body-file <body> --repo github.com/HiQS-Labs/XYZ-forge
+  | would then re-fetch and verify at the PR head
+WITNESS P21: PASS - dry-run: open-pr names the PR it would reuse or create and fetches nothing (read-only gh pr list)
+WITNESS P26: PASS - red: --dry-run in all three modes leaves refs and FETCH_HEAD untouched (absent origin/development stays absent) and says it would fetch
+WITNESS P27: PASS - red: GH_REPO naming another repository is refused (exit 2) before any command
+WITNESS P27b: PASS - red: the same conflict refuses the dispatch preview too (nothing would be dispatched)
+WITNESS P28: PASS - red: an origin that is not a github.com URL is refused (exit 2)
+WITNESS P36: PASS - red: GH_HOST naming another server is refused (exit 2) naming it, although GH_REPO agrees; nothing qualifies
+WITNESS P36b: PASS - positive control for P36: GH_HOST naming github.com (any case, trailing slash) is no conflict; the same run still qualifies
+WITNESS P29: PASS - red: a tag called origin/development at a qualified commit does not hide the fetched tip (still refused, human commits follow)
+$ wave_reconcile.py --root <w1> --verify-promotion 0
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: --verify-promotion needs a positive number, got 0
+WITNESS P30: PASS - run id 0 is refused (a falsy id used to be ignored)
+$ wave_reconcile.py --root <w1> --verify-promotion 0 --dispatch-promotion --dry-run
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: use exactly one of --verify-promotion RUN_ID [--promotion-pr N], --dispatch-promotion, --open-promotion-pr RUN_ID
+WITNESS P31: PASS - id 0 plus a second mode counts as two modes (not hidden by bool(0))
+$ wave_reconcile.py --root <w1> --verify-promotion 5 --promotion-pr 0
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: --promotion-pr needs a positive number, got 0
+WITNESS P32: PASS - PR number 0 is refused
+$ wave_reconcile.py --root <w1> --open-promotion-pr -3 --dry-run
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: --open-promotion-pr needs a positive number, got -3
+WITNESS P33: PASS - a negative run id is refused
+$ wave_reconcile.py --root <w1> --offline x.json --dispatch-promotion --dry-run
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: the promotion modes need the network and git; they do not combine with --offline
+WITNESS P34: PASS - --offline with a live promotion mode is refused
+$ wave_reconcile.py --root <w1> --promotion-pr 0
+  exit=2 (want 2)
+  |                          [--catch-up] [--promotion] [--only-receipted]
+  |                          [--delivered-issue DELIVERED_ISSUE]
+  |                          [--issue-doc-sweep] [--fix] [--census [CENSUS]]
+  |                          [--verify-promotion RUN_ID] [--promotion-pr N]
+  |                          [--dispatch-promotion] [--open-promotion-pr RUN_ID]
+  | wave_reconcile.py: error: use exactly one of --verify-promotion RUN_ID [--promotion-pr N], --dispatch-promotion, --open-promotion-pr RUN_ID
+WITNESS P35: PASS - --promotion-pr 0 without --verify-promotion is refused (presence, not truthiness)
+WITNESS Q00: PASS - the real run log of 49030559739 has no deferred landing line (log is nonempty)
+WITNESS Q01: PASS - red: the run's reported dispatch head is an ancestor of the tested commit (queued-run case); only the dispatch-head predicate refuses
+WITNESS Q02: PASS - red: run conclusion not success; only that predicate refuses
+WITNESS Q03: PASS - red: a deferred landing line in the run log; only that predicate refuses
+WITNESS Q18: PASS - red: empty receipt selection with a SUCCESSFUL run; only the no-receipt predicate refuses (isolates P02's second check)
+WITNESS Q04: PASS - positive control for Q01-Q03: unpatched, the same call passes
+WITNESS Q05: PASS - positive: the just-before-merge recheck at an open PR's live head (PR view patched; no open promotion PR exists to read)
+WITNESS Q06: PASS - red: an open PR whose head is not in the fetched history is refused (exit 1)
+WITNESS Q16: PASS - red: a PR from another branch at a known qualifying head is refused (exit 1); only the source predicate differs from the Q05 positive
+WITNESS Q17: PASS - red: a fork PR whose head branch is named development at a known qualifying head is refused (exit 1); only the source predicate differs from the Q05 positive
+WITNESS Q07: PASS - red: the PR head moved to a human commit after verification; the recheck refuses (redispatch)
+WITNESS Q08: PASS - red: a dispatch that returns a run in another repository is refused (exit 2) and nothing is watched
+WITNESS Q09: PASS - red: a dispatch that prints no run URL is refused (exit 2) after dispatching once, asking for the run id; nothing is watched or guessed
+promotion: dispatched run 2; watching (a full-registry run takes about an hour). Hold the quiet window: no merges to development until the promotion PR is merged.
+  ok   run 2 qualifies cd6d0df3dd (tested a5371d7ffb; bot-only commits after it)
+WITNESS Q10: PASS - positive: the run is the one the dispatch returned (id 2), watched by that id bound to the repository, then verified
+promotion: dispatched run 2; watching (a full-registry run takes about an hour). Hold the quiet window: no merges to development until the promotion PR is merged.
+WITNESS Q11: PASS - red: a watch error is exit 2 naming the run id and how to resume, never exit 1 'did not succeed'; the verifier is not consulted
+promotion: dispatched run 2; watching (a full-registry run takes about an hour). Hold the quiet window: no merges to development until the promotion PR is merged.
+  FAIL run 2 conclusion is 'failure', not success
+promotion: run 2 does NOT qualify cd6d0df3dd; redispatch with --dispatch-promotion
+WITNESS Q12: PASS - a watch that completes hands the question 'did the run succeed' to the verifier: a failed run is exit 1
+promotion: dispatched run 2; watching (a full-registry run takes about an hour). Hold the quiet window: no merges to development until the promotion PR is merged.
+  ok   run 2 qualifies cd6d0df3dd (tested a5371d7ffb; bot-only commits after it)
+WITNESS Q12b: PASS - control for Q12: the same call with a passing verifier is exit 0
+WITNESS Q13: PASS - open-pr (create faked): verifies, creates once, re-verifies at the PR head, prints READY with the repository and the FULL verified SHA pinned by --match-head-commit, never merges or pushes
+WITNESS Q23: PASS - red: the PR head moved to a human commit after creation; the final head check refuses and READY is never printed (skipping that check fails this witness)
+WITNESS Q21: PASS - red: a fork PR whose branch is named development is never the reuse target (the same-repository PR is; with only the fork PR a new PR would be created)
+WITNESS Q22: PASS - red: a gh pr create timeout leaves no temporary PR body behind (and the file existed while gh ran)
+WITNESS Q24: PASS - red: a LIVE dispatch under a conflicting GH_REPO is refused (exit 2) before any gh or fetch command is issued (gh is blocked in this witness)
+WITNESS Q25: PASS - red: a LIVE dispatch under a GH_HOST that is not github.com is refused (exit 2) before any gh or fetch command is issued (gh is blocked in this witness)
+WITNESS Q14: PASS - the PR body names the run, tested commit and verified SHA and truncates 60 merges to 50
+WITNESS Q19: PASS - every gh command the in-process part issued ends --repo github.com/<origin's repository> (the host is part of the argument, so GH_HOST cannot redirect it), as does the watch (QA: one repository identity)
+WITNESS Q15: PASS - no command routed through wr._promo_sh in the in-process part was a merge or a push (scope: not the receipt reader's own git ls-tree/show, and not the `gh run watch` that Q12 checks)
+
+SUMMARY: 63/63 witnesses passed
