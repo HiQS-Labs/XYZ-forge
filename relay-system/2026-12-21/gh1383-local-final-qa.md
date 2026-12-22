@@ -354,4 +354,13 @@ The consumed final allowance restricts this review to the two fixes, their cover
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T02:14:22Z
+task: RELAY-gh1383-local-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 6a9053e717c9d40ab107c5506591aab9ed2cba85
+added-range: 48747+1698
+added-sha256: f10ae048f13e75a299ee7e2880cb4ae712066388883900bddbdc717e569d3490
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
