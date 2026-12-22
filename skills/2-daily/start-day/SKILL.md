@@ -1,0 +1,81 @@
+---
+name: start-day
+description: >-
+  One morning routine over existing skills: today's themed work ledger first pass, a three-way
+  cross-check of recent activity, sharpened plans, a Slack draft for the team, one canonical merge
+  plan and delegated sub-sessions. Trigger on /start-day, "good morning" or "start my day"; the two
+  plain phrases only preview and offer. Use daily-planner alone to post your own claim comment, or
+  yesterday-today alone to refresh a ledger body.
+metadata:
+  argument-hint: "[repo] [today's theme] [ledger issue URL]"
+---
+
+# /start-day: open the working day
+
+This skill only sequences other skills and adds the steps none of them own. Each owner's stops and
+approvals still apply; where this text and an owner disagree, the stricter one wins. It adds no
+script, scheduler or merge path.
+
+## What the invocation authorizes
+
+- **A greeting or plain phrase** ("good morning", "start my day"): read-only. Show the ledger draft
+  and Slack message in chat, look up the merge plan, then offer the writes, the `/sharpen` pass and
+  supervision.
+- **`/start-day`, the skill by name:** also the ledger body update (step 2, step 5) and refreshing a
+  script-maintained merge plan (step 6).
+- **Never implied:** publishing a claim comment, sending Slack, merging, creating a plan issue,
+  installing a skill.
+
+## Steps
+
+1. **Theme.** One line naming today's focus (for example "Theme: v1.7x build"). Take the
+   operator's words; otherwise settle it with [`/daily-planner`](../daily-planner/SKILL.md)
+   `--mode ledger` Step 2 (overall goal), and ask if it stays unresolved. It goes first in the
+   ledger body and first in the Slack message.
+2. **Ledger first pass.** Run `daily-planner` ledger discovery for today's existing issue, then
+   [`/yesterday-today`](../yesterday-today/SKILL.md) to draft and publish its body under that
+   skill's guard and validator, with the theme line on top (a deploy-day run sheet stays directly
+   below it). No issue for today: offer to create it and write nothing.
+3. **Triangulate.** Start three read-only Claude Haiku 5.5 sub-agents with the ledger URL and one
+   lane each, never your conclusions: (a) commits, reviews and comments since the previous working
+   day; (b) open PRs, heads and checks against the ledger and merge plan; (c) local branches,
+   clones, running sessions, and the team channel when a connector is available. If that model is
+   unavailable, stop this step and say so; do not substitute. Verify each finding firsthand.
+4. **Sharpen.** Run [`/sharpen`](../../1-hourly/sharpen/SKILL.md) on today's plans, using the
+   verified findings. It is read-only: nothing is written while it runs.
+5. **Apply and draft Slack.** Put adopted changes into the ledger through step 2's guard. Then give
+   the team message in chat, about 8 lines: theme, what landed, today's order with owners,
+   blockers and asks, ledger and merge plan links. Draft only; no private names, hosts or secrets.
+6. **Merge plan.** Look for an open merge plan issue with a plain read (label `merge-plan`, or a
+   title starting "Merge plan" or "Merge sequence").
+   - None: suggest computing one on a GitHub issue with
+     [`/merge-prepare`](../merge-prepare/SKILL.md) and wait. It creates the issue as soon as it runs.
+   - Hand-written: ask first, because `merge-prepare` replaces its body.
+   - Script-maintained: run `merge-prepare` to recalibrate it against today's open PRs.
+
+Then report: theme, ledger link, what the cross-check changed, the Slack draft, merge plan link,
+and what is waiting on the operator.
+
+## Rules for the rest of the day
+
+- **Keep this session free.** It orchestrates and does the QA after a build. Delegate other work to
+  sub-sessions, and give a new task to an existing one that fits before starting another, within its
+  owner's limits. Never have the session that built something review it; one writer per checkout.
+- **No piecemeal merges.** A PR that is ready goes into today's merge plan (rerun step 6) and waits
+  for the sequence. Only the operator can make an exception, named for that PR.
+- **Landing.** Only through [`/merge-cleanup`](../merge-cleanup/SKILL.md), after the operator
+  accepts. The operator wants: sequence locally, minimal checks between merges, full suite and lint
+  at the end, then one push. No existing path does exactly that. The nearest is group landing, only
+  where the repo sets `group_build`:
+  1. Say that its build pushes a `group/<slug>` branch before the full suite has run, and ask the
+     operator to accept that. No acceptance: push nothing.
+  2. Build by `merge-cleanup`'s rules, then run the repo's full suite and lint on the group head in
+     a disposable full clone and record the result.
+  3. Only on green, offer the landing step.
+
+  `group_build` off, a single PR, ineligible or conflicting PRs, or a red or unrun suite: stop and
+  ask. Never fall back to landing PRs one at a time on your own.
+- **Carrying on.** When the operator's invocation names them or they say yes, use
+  [`/advance`](../advance/SKILL.md) for the authorized queue and
+  [`/8-minutes`](../../1-hourly/8-minutes/SKILL.md) to supervise sub-sessions, under their own
+  limits. Neither resets a session; when the watch expires, offer to arm it again.

@@ -107,6 +107,7 @@ _landing, queueing and driving work; multi-session and multi-repo coordination._
 | [review-merged-xyz](skills/2-daily/review-merged-xyz/SKILL.md) | Report-only post-merge regression review of a landed PR or batch: rank cross-PR suspects, test against the pre-landing base, end in a go / no-go for pre-deployment QA. |
 | [review-pr-xyz](skills/2-daily/review-pr-xyz/SKILL.md) | Report-only GitHub PR review: validate the PR's claims first, then recon + debug-mantra, post graded findings. |
 | [review-xyz](skills/2-daily/review-xyz/SKILL.md) | Multi-model, worktree-isolated code review; posts to GitHub PRs. |
+| [start-day](skills/2-daily/start-day/SKILL.md) | Morning routine over existing skills: themed ledger first pass, three-way cross-check, Slack draft, one merge plan, delegation. |
 | [start-marathon](skills/2-daily/start-marathon/SKILL.md) | Review intake and plans, prepare collision-safe lanes, and dry-run the marathon. |
 | [todo-list](skills/2-daily/todo-list/SKILL.md) | Turn the preceding assistant list into a numbered todo list, execute it in recommended order, and arm a 10x10m watchdog wake via handsfree. |
 | [where-are-we-at](skills/2-daily/where-are-we-at/SKILL.md) | Deep ground-truth status assessment of a topic/subsystem using recon, debug-mantra, and merge-cleanup. |

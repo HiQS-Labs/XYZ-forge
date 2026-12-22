@@ -128,7 +128,7 @@ and are not refreshed from here.
 
 ## Daily Work Ledger (`--mode ledger` · GH-1459)
 
-Use `--mode ledger` when starting or calibrating a workday (`"daily work ledger"`, `"start my day"`, `"calibrate my day"`, `"what is already checked out today"`), or in repositories where no weekly plan baseline file exists.
+Use `--mode ledger` when starting or calibrating a workday (`"daily work ledger"`, `"calibrate my day"`, `"what is already checked out today"`), or in repositories where no weekly plan baseline file exists. For the whole morning routine ("start my day", "good morning"), use [`start-day`](../start-day/SKILL.md).
 
 **Boundary with Rebalance `/daily`:** Rebalance's `/daily` skill (`rebalance-OS`) is the 15-minute local prompt/telemetry synthesizer (`temp/daily-log/YYYY-MM-DD.log`). Do **not** replace or invoke `/daily` for GitHub issue coordination; `/daily-planner` (`--mode ledger`) owns the repository-level GitHub Daily Work Ledger issue workflow.
 
