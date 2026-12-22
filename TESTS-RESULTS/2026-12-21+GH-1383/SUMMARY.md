@@ -1,7 +1,8 @@
 # GH-1383 `--landing-plan local` — verification receipts (2026-12-21)
 
 Code under test: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (`run_local_landing` and helpers,
-the `local` choice, `default_landing_plan`, the list form of `run_local_wave_reconcile`). Suites and the
+the `local` choice, `default_landing_plan`, the list form of `run_local_wave_reconcile`). The final QA
+round 1 fixes (`118363278`) were verified again; see "Final QA round 1" at the end. The first suites and
 smoke ran on commit `7fc4a29d7`. The only later code commit, `aee9f8622`, changes the test file alone: it
 looks up `_origin_slug` per test, so a run against the base fails per test instead of at import. The
 mutation run below used that later test file.
@@ -48,10 +49,10 @@ with the stub GitHub removed from the environment.
 | Push one (leased on the base) | the hook classified the ledger-only diff as docs: "documentation gate GREEN in 354s"; no second full run |
 | Confirm | both PRs MERGED at their pins, `mergeCommit` = their own merge commits |
 | Reconcile | the real `wave_reconcile.py --pr 1 2` ran once (31s); one commit `chore: reconcile after PRs #1, #2` |
-| Push two | 426s through the hook |
+| Push two | 426s through the hook; its route was not captured (this driver kept stderr only, and the hook prints its route on stdout) |
 | Origin | base → `Merge pull request #1` → `Merge pull request #2` → reconcile; each merge's `^2` is its pin |
 
-So the full suite ran once, both pushes went through the hook, and the writer ran once.
+So the explicit full suite ran once, push one took the documentation route, both pushes went through the hook, and the writer ran once. Which gate push two ran is not shown by this run; the round 1 smoke below records it. `main()` returned 4; this driver did not pass that on as its process exit (exit 0), which the round 1 driver fixes.
 
 The reconcile commit rewrote one plan doc from the stub's canned issue answers. That is an artifact of
 the stub GitHub, not of the landing.
@@ -69,3 +70,29 @@ behaviour. The harness was then fixed to give the suite a real environment.
 - A real GitHub batch: the spec's rubric run (push count and time per phase against live PRs) is the
   operator's first batch after merge. Forge's `.merge-cleanup.json` is unchanged; `local` stays an
   explicit choice until then.
+
+## Final QA round 1 (`118363278`)
+
+The fixes and their dispositions are in `relay-system/2026-12-21/gh1383-local-final-qa.md` (Producer · Round 1).
+
+- Focused suites (disposable verify clone of `118363278`, unsandboxed): `python3 test/gh534_phase_b_tests.py`
+  106 tests OK (1404s), `python3 test/gh436-merge-cleanup.py` 320 tests OK (1254s). `TestGh1383LocalLanding`
+  now has 34 tests.
+- `mutations-r1.txt`: eleven mutations, one per round 1 fix. Each turns its named test red, and the
+  unmutated class passes.
+- Smoke, main path (`smoke-r1-main.log`, `smoke-r1-push1-excerpt.log`, `smoke-r1-push2-excerpt.log`). The
+  driver now makes origin's default branch `main`, keeps both streams of every push and exits with
+  `main()`'s code. Process exit 4 (landed, QA pending), 2402s in total:
+
+| Phase | Observed |
+|---|---|
+| Clone | `git clone -b development` from an origin whose default branch is `main` |
+| Full suite, once, on the candidate | `./validate.sh --parallel 4` green, 1634s |
+| Push one (leased on the base) | "pre-push: docs-only update — running the documentation gate, not validate.sh." then "documentation gate GREEN in 304s" |
+| Reconcile | the real `wave_reconcile.py --pr 1 2` ran once (25s) |
+| Push two | "pre-push: docs-only update — running the documentation gate, not validate.sh." then "documentation gate GREEN in 252s" |
+| Origin | base → `Merge pull request #1` → `Merge pull request #2` → `chore: reconcile after PRs #1, #2` |
+
+  So the full suite ran once, and the hook took the documentation route on both pushes.
+- Smoke, adjacent path (`smoke-r1-rerun.log`): process exit 4 in 0.1s, "already landed and reconciled;
+  nothing cloned or pushed". The re-run passed the new batch-binding check against the real batch record.

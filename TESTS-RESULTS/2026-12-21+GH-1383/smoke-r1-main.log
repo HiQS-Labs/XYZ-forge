@@ -1,0 +1,147 @@
+{
+ "label": "main",
+ "rc": 4,
+ "secs": 2401.5,
+ "events": [
+  {
+   "op": "clone",
+   "args": [
+    "--quiet",
+    "-b",
+    "development",
+    "<smoke-root>/origin.git",
+    "<tmp>/merge-cleanup-local-u93bkfxl/repo"
+   ],
+   "rc": 0,
+   "secs": 2.5,
+   "hook": []
+  },
+  {
+   "op": "full_suite",
+   "secs": 1634.0,
+   "result": ""
+  },
+  {
+   "op": "push",
+   "args": [
+    "--force-with-lease=refs/heads/development:1183632787161a3552acf3caae6a05154c8c1f8d",
+    "origin",
+    "refs/heads/development:refs/heads/development"
+   ],
+   "rc": 0,
+   "secs": 304.1,
+   "hook": [
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-561-GATE-TICK-TELEMETRY-CLONES.md:1 issue #561 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-645-MERGE-CLEANUP-LEDGER-GATE-AND-RECONCILE-FAIL-IN-REPOS-THAT-V.md:1 issue #645 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-737-DEBUG-MANTRA-RCA-GATE.md:1 issue #737 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-764-BASELINE-GATE-FAILURES.md:1 issue #764 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-773-MARATHON-DRIVE-GATE-MEMORY.md:1 issue #773 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-808-GH251-GATE-COST.md:1 issue #808 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-831-THREE-TIER-GATE.md:1 issue #831 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-1-SUITE-CONTAINMENT-GATE.md:1 doc is in 3-COMPLETED (issue #1) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-136-ATTEMPTS-GATE-ROOT.md:1 doc is in 3-COMPLETED (issue #136) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-4-GATE-TRAVELS-WITH-CLONES.md:1 doc is in 3-COMPLETED (issue #4) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-45-WORKTREE-GATE-REFUSAL.md:1 doc is in 3-COMPLETED (issue #45) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "pre-push: documentation gate GREEN in 304s \u2014 pushing."
+   ]
+  },
+  {
+   "op": "writer",
+   "secs": 24.8,
+   "result": true
+  },
+  {
+   "op": "push",
+   "args": [
+    "origin",
+    "HEAD:development"
+   ],
+   "rc": 0,
+   "secs": 252.7,
+   "hook": [
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-561-GATE-TICK-TELEMETRY-CLONES.md:1 issue #561 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-645-MERGE-CLEANUP-LEDGER-GATE-AND-RECONCILE-FAIL-IN-REPOS-THAT-V.md:1 issue #645 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-737-DEBUG-MANTRA-RCA-GATE.md:1 issue #737 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-764-BASELINE-GATE-FAILURES.md:1 issue #764 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-773-MARATHON-DRIVE-GATE-MEMORY.md:1 issue #773 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-808-GH251-GATE-COST.md:1 issue #808 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-831-THREE-TIER-GATE.md:1 issue #831 state unavailable (gh absent/offline and no cached state) \u2014 sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-1-SUITE-CONTAINMENT-GATE.md:1 doc is in 3-COMPLETED (issue #1) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-136-ATTEMPTS-GATE-ROOT.md:1 doc is in 3-COMPLETED (issue #136) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-4-GATE-TRAVELS-WITH-CLONES.md:1 doc is in 3-COMPLETED (issue #4) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-45-WORKTREE-GATE-REFUSAL.md:1 doc is in 3-COMPLETED (issue #45) but frontmatter status still reads 'active' (non-terminal) \u2014 reconcile the status or move the doc back to 2-WORKING",
+    "pre-push: documentation gate GREEN in 252s \u2014 pushing."
+   ]
+  }
+ ],
+ "origin_log": "49d0b0356 5d4b6211b chore: reconcile after PRs #1, #2\n5d4b6211b 49718f929 f052e897c Merge pull request #2 from smoke/b\n49718f929 118363278 499e3aa72 Merge pull request #1 from smoke/a\nf052e897c 118363278 smoke: ledger-only edit on smoke/b\n499e3aa72 118363278 smoke: ledger-only edit on smoke/a\n118363278 7dbeeab21 fix(GH-1383): final QA r1 \u2014 re-veto after the suite, bind the batch, finish the handoff last",
+ "pr_states": {
+  "1": [
+   "MERGED",
+   "49718f9297eeab26bbd2f708cba33266ca3c01f6"
+  ],
+  "2": [
+   "MERGED",
+   "5d4b6211b8047021e0d58b60bdcc28d7dfd62399"
+  ]
+ },
+ "writer_calls": [
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,state,isDraft,title,body,mergeable,headRefOid,headRefName,baseRefName,labels,mergeCommit,url,reviewDecision"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "files"
+  ],
+  [
+   "pr",
+   "view",
+   "1",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ]
+ ]
+}
+
+--- stdout ---
+merge-cleanup: Landing will close: none
+merge-cleanup: Landing will close: none
+merge-cleanup: PR #1: merged locally as 49718f9297
+merge-cleanup:   B1: classification: keep=theirs generation ours/theirs=(3712, 3712) replay=1 op(s)
+merge-cleanup:   B1: check --rebuild on the kept side: rc=0
+merge-cleanup:   B1: roadmap update GH-223 (raw_text): rc=0 
+merge-cleanup:   B1: releases-merge-resolve.sh: rc=0
+merge-cleanup:   B1: removed verified rebuild backup: releases.db.bak
+merge-cleanup: PR #2: merged locally as 5d4b6211b8
+merge-cleanup: Landing will close: none
+merge-cleanup: closing keywords in 1183632787..5d4b6211b8 against 2 pinned member PR(s):
+merge-cleanup:   none
+merge-cleanup: Running the full suite once on the candidate 5d4b6211b8 (./validate.sh --parallel 4)...
+merge-cleanup: Landing will close: none
+merge-cleanup: Landing will close: none
+merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
+merge-cleanup:   pre-push: documentation gate GREEN in 304s — pushing.
+merge-cleanup: --landing-plan local published 1183632787..5d4b6211b8 to origin/development (2 merge commits, one push)
+merge-cleanup: GitHub confirms #1, #2 MERGED at their pins
+merge-cleanup: ✅ local wave_reconcile for PRs #1, #2 passed
+merge-cleanup: ✅ chore: reconcile after PRs #1, #2 committed; primary is clean at origin/development
+merge-cleanup: Landing clone kept for the sweep command: <tmp>/merge-cleanup-local-u93bkfxl/repo
+merge-cleanup: STATUS: landed, QA pending — record a verdict with --record-sweep <file> --batch batch-20261222T004259Z-1 (batch: https://example.invalid/issues/900)
+merge-cleanup:   sweep: T=$(mktemp -d) && git clone --no-local <tmp>/merge-cleanup-local-u93bkfxl/repo "$T" && cd "$T" && bash validate.sh --sequential --subsystem small
+merge-cleanup:   review: the separate post-merge regression review (SKILL.md drive loop step 7) over 1183632787..49d0b0356a
+
+--- stderr ---

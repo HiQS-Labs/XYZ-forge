@@ -277,6 +277,25 @@ unreadable → exit 3 naming it. A different set replaces a `reconciled` receipt
 2 refused with nothing pushed; 3 needs attention after or around the push (prints the recovery:
 the same command, which resumes).
 
+**Changes from final QA round 1** (`relay-system/2026-12-21/gh1383-local-final-qa.md`):
+
+- After the suite and before the push, the per-member approval and check vetoes run again, and so
+  does the closing-keyword consent on each member's live title and body (they can change during the
+  suite).
+- A finished receipt counts only when its batch record holds this landing: the same members at their
+  recorded merge commits, reconciled, an issue, and sweep inputs. Otherwise the run stops with 3.
+- A failed issue create or update stops with 3. The receipt's `reconciled` state is written last,
+  after the sweep inputs and the issue update, and a failed write stops with 3, so every earlier stop
+  resumes through the same steps without replaying the writer.
+- The landing clone is cloned with `-b development` and put at origin's tip before any
+  branch-dependent read (Jog rows, policy, sweep), including when a published reconcile commit is
+  reused.
+- The project default (`default_landing_plan: local`) refuses the same options as the explicit flag.
+- A failed `git status` is a stop, never "clean". The reconcile commit must leave a clean tree at a
+  readable HEAD before its SHA is saved.
+- Local mode requires the clone's own `utils/py/wave_reconcile.py` and `utils/pdda/pdda.sh`; the
+  primary's copies are never used.
+
 ### Decisions settled here
 
 1. **Per-repo default setting: `"default_landing_plan": "direct"|"local"` in

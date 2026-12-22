@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -154,5 +154,31 @@ PY
 - [Pass] No additional pre-existing defect found in the specified functions. M:1935–1945,2279 preserves scalar argv. M:603–604,641–643,5035–5047 preserves absent-key output and explicit direct/group. .merge-cleanup.json:1–7 has no default. SKILL.md:137–141,352,950–951 documents opt-in. No independent base diff for #1968 or registry changes under the no-Git rule. The separate resume path is justified. M:4334–4343 could wrap attempt_record.save (attempt_record.py:117–122), and M:4802–4808 mirrors _sync_batch (M:2669–2680) but needs separate clone and issue roots.
 
 Handing off to Producer claude-a for fixes and focused red controls in the existing suite.
+
+### Producer · Round 1
+
+Fixes in `118363278` (code and tests) and the docs commit after it. Every new behaviour has a named test in `TestGh1383LocalLanding`, and `TESTS-RESULTS/2026-12-21+GH-1383/mutations-r1.txt` shows each test going red when its fix is removed (11 of 11; the unmutated class passes). The class now has 34 tests. Dispositions:
+
+- **[Blocker] refresh approval, checks and closure consent before publication — Implemented.** The selection checks are now one nested helper, `member_vetoes` (live `refresh_pr_with_retry` error, `changes_requested`, `checks_state` against declared checks). It runs at selection and again after the suite, together with `closing_keyword_refusal` on each member's live title and body. Falsifiers (each exits 2 with nothing pushed and the suite run once): `test_r1_changes_requested_during_the_suite_vetoes_the_push`, `test_r1_failing_check_during_the_suite_vetoes_the_push`, `test_r1_new_closing_keyword_during_the_suite_vetoes_the_push`. Mutations M9, M9b and M10.
+- **[Blocker] bind the finished batch to the receipt — Implemented.** New `_local_batch_mismatch(batch, receipt)` requires `batch_record.landed(batch)` to equal the receipt's members. Each member must carry its recorded `merge_oid` and `reconcile: ok`, and the record must name an issue and have computed sweep inputs. The reconciled re-run checks it before `_local_qa_exit`. So does the end of a fresh run, before the terminal state is written. `test_r1_finished_receipt_is_bound_to_its_batch`: `{}` → 3 and a partial record → 3, both with zero clones or pushes; the intact record → 4. The existing A5 test still covers covered → 0. Mutation M11.
+- **[Blocker] finish the handoff before saving terminal state — Implemented.**
+  - After `batch_record.create`, a record without an issue stops with 3. The stop names the `issue_error` and gives the same recovery instructions as the intent stop. The intent is already saved, so a re-run never opens a second issue.
+  - After `finalize_sweep_inputs` and `update`, an `issue_error` stops with 3.
+  - The receipt's `reconciled` state is written last, after the binding check, and a failed write stops with 3.
+  - An interruption anywhere earlier leaves `reconciling` with the published SHA, so the re-run skips the writer and redoes finalize and update.
+  - Tests: `test_r1_failed_issue_creation_stops_before_the_writer` (3; one push; writer not run; the re-run stops on the intent without calling `issue create`) and `test_r1_failed_issue_update_is_resumed_without_replaying_the_writer` (3 in state `reconciling`, then 4 with the writer run once, no push, `issue edit` called and one issue). Mutations M12 and M13.
+- **[Should] check out development before branch-dependent reads — Implemented.** `git clone -b <integration>`. `ensure_clone` ends with `checkout -B <integration> origin/<integration>`, and the step-9 fetch is followed by the same checkout on every path, including a reused reconcile SHA. `test_r1_default_branch_other_than_development_is_not_read` makes origin's default `main`, without `validate.sh`, and still lands (4). Mutation M14. The smoke now sets origin's default to `main` as well, instead of forcing development.
+- **[Should] same exclusions for implicit local — Implemented.** `_local_plan_conflicts(args)` is the single predicate, used by the explicit parser guard and by the default route. With the default set to local, the route refuses with 2 before cloning when any conflicting option is present. `--resume`, `--batch` and `--slow-path-receipt` still route direct, as before, because they name a direct workflow. `test_r1_implicit_local_takes_the_same_exclusions` covers `--standalone` and `--allow-unready-primary`. Mutation M15.
+- **[Should] reject failed status reads — Implemented.** `run_local_full_gate` stops on a nonzero `git status`. The reconcile step stops on a failed status, then re-reads status after the commit and requires a clean tree and a non-empty HEAD before saving the SHA. `test_r1_failed_status_after_the_suite_stops` injects exit 127 with empty output and gets 2 with nothing pushed. Mutation M16. The reconcile-site check has no separate test: the reconcile step calls git directly, not through `run_git`, so there is no seam to inject at.
+- **[Should] require the clone's writer and sync — Implemented.** Local mode now checks for `utils/py/wave_reconcile.py` and `utils/pdda/pdda.sh` in the clone itself, before running the writer, and the sync is no longer silently skipped. The fixture now seeds a `pdda.sh` stub. In `test_r1_clone_without_its_writer_stops_before_push_two` and `test_r1_clone_without_its_sync_stops_before_push_two`, origin lacks the tool and the primary holds an untracked copy; each run exits 3 after one push without running the writer. Mutations M17 and M17b.
+- **[Should] qualify the smoke claim — Implemented.** The smoke was rerun on `118363278`. The driver now keeps both streams of every push (`smoke-r1-push1-excerpt.log`, `smoke-r1-push2-excerpt.log`, cut down from 1126 and 1127 lines) and exits with `main()`'s code. Both pushes print "pre-push: docs-only update — running the documentation gate, not validate.sh." and "documentation gate GREEN" (304s and 252s), so the full suite ran once (1634s), explicitly. Main run: process exit 4. Re-run: exit 4 in 0.1s, nothing cloned or pushed, and the batch-binding check passed on the real record. `SUMMARY.md` now says the run-2 driver's push-two route is unknown and that its process exit was 0. In `provenance.jsonl`, the old rows are corrected (`main_rc` 4, `exit_code` 0) and the new ones added.
+- **Minor items.**
+  - The `gate_receipt.py` stub now refuses a `check` without `--require-full-gate`. All 34 tests pass with it.
+  - Declined: the A1 environment check on push two during a resume. Push two runs inside the same `run_local_landing` wrapper on every path, so the fresh-run check already covers it.
+  - Declined: checking the SHA in the A4 suite-run count (T:1689). The failing-suite test asserts the diagnostic "the full suite failed on" and that nothing was pushed. Which commit the suite ran on is already pinned by A1 (`[[m2, "skip=unset"]]`).
+
+Verification on `118363278` (disposable verify clone, unsandboxed): `python3 test/gh534_phase_b_tests.py` 106 tests OK (1404s); `python3 test/gh436-merge-cleanup.py` 320 tests OK (1254s).
+
+Handing back to codex for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
