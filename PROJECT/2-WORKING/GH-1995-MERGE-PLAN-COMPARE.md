@@ -24,7 +24,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan written. | Plan QA, then edit the skill. |
+| Plan QA approved (round 2); skill edited. | Smoke, final QA, PR. |
 
 ## Operator request (verbatim)
 
