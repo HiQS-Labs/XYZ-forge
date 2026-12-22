@@ -150,4 +150,13 @@ Basis: The round 1 blocker is closed. I swept the full skill delta against 6f948
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T19:40:03Z
+task: GH1977-ISO
+reviewer: codex
+status: Approved
+reviewed-head: 7e91a309c8a59e462f384d02d83f699b48821096
+added-range: 12940+1636
+added-sha256: 0e3d78f15d0ed66a03d822e577e5d770bfae31fef15a2a3e54c2b53b40e68025
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
