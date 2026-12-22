@@ -751,7 +751,7 @@ execution authority; it only narrows what is already permitted.
    # EP = checked endpoint; IMG = inspected sha256 ID; RUN = one collision-resistant id per review run
    # BUDGET_S = whole-probe budget (default 300); READY = the image's TCP-loopback readiness command (array)
    D=(env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H "$EP")
-   FIND="${D[*]} ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=$RUN"
+   FIND="${D[*]} ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=$RUN"
    T='import subprocess,sys,time
    now = time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.monotonic()'
    at() { python3 -c "$T
@@ -792,7 +792,7 @@ execution authority; it only narrows what is already permitted.
        ids=$(ids_of --filter label=xyz.super.review=1 --filter "label=xyz.super.run=$RUN" \
          --filter "label=xyz.super.owner=$$") || echo "RESIDUAL? inventory failed (rc=$?): $FIND"
        for id in $ids; do drop "$id"; done
-       [ -n "$ids" ] || echo "RESIDUAL? create unresolved for xyz.super.run=$RUN (no ID): $FIND ; then ${D[*]} rm -fv <id>"
+       [ -n "$ids" ] || echo "RESIDUAL? create unresolved for xyz.super.run=$RUN (no ID): $FIND ; then ${D[*]} rm -fv <full 64-character id>"
      fi
      nets=$(tidy "${D[@]}" network ls -q --filter "label=xyz.super.run=$RUN") && [ -z "$nets" ] || echo "RESIDUAL? network for run $RUN"
    }
@@ -823,7 +823,8 @@ execution authority; it only narrows what is already permitted.
    ```
 
    Report every `RESIDUAL` line with its IDs or run label and a bounded recovery command
-   (`ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=<run-id>`, then `rm -fv <id>`). When a
+   (`ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=<run-id>`, then `rm -fv` with
+   the full 64-character ID, never a shortened one). When a
    probe script ran, confirm at the end of the review run that listing is empty (a run that skipped Docker,
    or was refused it, issues no `docker` call, not even this one); an unreadable listing is itself a residual
    disclosure, and an empty one does not clear an unresolved create. `rm -fv` removes only that container's
