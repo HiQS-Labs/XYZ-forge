@@ -3,3 +3,4 @@
 {"kind": "manual_check", "id": "A5", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "gh issue list read-only lookups", "result": "pass", "log": "smoke.log"}
 {"kind": "manual_check", "id": "route", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "git diff --name-status | utils/ci-route.sh push", "result": "recorded", "log": "route.log"}
 {"kind": "manual_check", "id": "A3", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "author text walk", "result": "pass (author only)", "log": "SUMMARY.md"}
+{"kind": "manual_check", "id": "A5-rerun", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "270fc7397", "platform": "macOS darwin; zsh", "command": "gh issue list (open, with bodies) classified by merge_plan.is_candidate/marker_layout", "result": "recorded", "log": "smoke.log"}

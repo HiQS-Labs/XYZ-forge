@@ -12,7 +12,7 @@ Tested revision `e140e5da8` (base `c8531ce5c`). Manual checks only; no new test 
 
 ## A3 walks (lines of `skills/2-daily/start-day/SKILL.md` at the tested revision)
 
-- (i) "good morning" / "start my day": line 22 read-only, offers only.
+- (i) "good morning" / "start my day": line 21 read-only, preview by plain reads, offers only.
 - (ii) Haiku unavailable: step 3 stops and does not substitute.
 - (iii) `/start-day` without a supervision request: "Carrying on" requires the invocation to name them or a yes.
 - (iv) Hand-written plan: step 6 asks first; script-maintained runs.
