@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -180,5 +180,57 @@ Fixes in `118363278` (code and tests) and the docs commit after it. Every new be
 Verification on `118363278` (disposable verify clone, unsandboxed): `python3 test/gh534_phase_b_tests.py` 106 tests OK (1404s); `python3 test/gh436-merge-cleanup.py` 320 tests OK (1254s).
 
 Handing back to codex for round 2.
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: An incomplete verdict still produces success. A retry can keep failing after the issue already reflects the intended update. Several new failure branches lack red controls.
+swept file: yes
+
+Whole Setup scope, using Round 1 abbreviations. Source fallback because graph and coverage tools were unavailable. No Git, suites or executable fixtures.
+
+- [Blocker] Observed input: A batch with both correct outcomes but only `{"covers":[1,2]}` as verdict returns 0 (probe below). M:4377–4402,4498–4505 accepts membership alone via B:245–247, despite B:578–597 requiring a verdict value and evidence and P:271–274 requiring a covering verdict. Affected scope: reconciled same-set reads of incomplete verdicts. Check the recorded verdict shape locally before success, keeping the shared direct path unchanged. Falsifier: covers alone → 3 naming the malformed batch, absent verdict → 4, valid covering record → 0.
+- [Should] Observed input: A prior edit error survives a successful identical-body read (probe below). B:491–500 returns before clearing it. M:4878–4881 therefore keeps returning 3 when an edit landed but its acknowledgement failed and the command is stable (B:561–565). T:1969–1985 requires a new edit and misses this case. Affected scope: local issue retry with the desired body already present. Clear the previous error before this update and check any fresh error. Falsifier: identical remote block after lost acknowledgement → 4 without edit or writer replay, fresh read failure → 3.
+- [Pass] Read-only reproduction of both results using the actual helper bodies, with persistence and issue I/O stubbed (M:4377–4402, B:472–500). Command exited 0 and printed `{'issue': 1, 'issue_error': 'edit failed'}`, `--landing-plan local complete (batch: batch.json)`, then `'' 0`.
+
+```sh
+python3 - <<'PY'
+import ast,json,types
+from pathlib import Path
+p=Path("skills/2-daily/merge-cleanup/scripts")
+for f in ("batch_record","merge_cleanup"):
+ for n in ast.parse((p/(f+".py")).read_text()).body:
+  if isinstance(n,ast.FunctionDef) and n.name in ("update","landed","qa_pending","_local_batch_mismatch","_local_qa_exit"):
+   exec("from __future__ import annotations\n"+ast.unparse(n))
+START,END="<!--start-->","<!--end-->"
+body=START+"ok"+END
+save=lambda r:None
+script_block=lambda r:body+"\n"
+r=dict(issue=1,issue_error="edit failed")
+update(r,lambda *a:types.SimpleNamespace(returncode=0,stdout=json.dumps(dict(body=body))),None)
+print(r)
+batch_record=types.SimpleNamespace(landed=landed,qa_pending=qa_pending)
+log=print
+m={"1":"a","2":"b"}
+b=dict(path="batch.json",issue=1,outcomes={k:dict(status="merged",merge_oid=v,reconcile="ok") for k,v in m.items()},sweep_inputs=dict(computed_at="now",range="a^1..b",command="run"),verdict=dict(covers=[1,2]))
+print(repr(_local_batch_mismatch(b,dict(merges=m))),_local_qa_exit(b,"a","b"))
+PY
+```
+
+**Surface Checks Triggered** (review-code-xyz/SKILL.md:251–300)
+
+- [Pass] R1 vetoes M:4560–4573,4713–4729 → T:1896–1931, mutations-r1.txt:1–3. Empty/partial batch refusal M:4498–4502 → T:1936–1952, :4. Create/edit errors M:4811–4821,4878–4881 → T:1954–1985, :5–6. Development clone, implicit exclusions, suite status and clone tools M:4529,5116–5126,4364–4368,4840–4852 → T:1987–2040, :7–11. All eleven recorded red, unmutated green (:12).
+- [Blocker] Observed input: P:285–295 versus mutations-r1.txt:4–9 and T:1942–1952,1972–1985,2008–2020. Removing M:4385–4392 alone still rejects both samples at :4383. Ignoring the terminal save result (:4887–4889) or failed/dirty reconciliation status and empty HEAD (:4854–4862) leaves those tests green. Affected scope: R1 guards without mutation evidence (review-code-xyz/SKILL.md:286–296). Supply focused existing-suite or retained manual controls. Intercept subprocess.run at M:4525–4526 for the reconcile reads and _write_local_receipt for terminal failure. Falsifier: each isolated break turns its control red, intact code returns 3 without premature push or completion and a terminal-save retry skips the published writer.
+- [Should] Observed input: P:247–250 requires the expected issue title. M:4575–4579 prints the label and PRs only, omitting the date and slug from B:455–456. Affected scope: issue-intent stops across dates. Persist the expected title with intent and display it on recovery. Falsifier: interrupt after creation, resume next day and match the exact original title with no second create.
+- [Should] Observed input: P:364–366 explicitly includes resumed push two. T:1591–1608 sets and checks the bypass only on fresh success. T:1716–1722 counts a resumed push without checking its environment. Affected scope: evidence for resumed publication. Use the existing recorder at T:1543–1548 with the variable set around the second land call. Falsifier: reintroducing the bypass only on resume fails that check, intact run observes absence and restores the original value.
+
+- [Pass] M:4443–4467,4605–4625 checks fresh eligibility before clone. M:4671–4677 filters before B1, :4699–4707 checks folded Jog before validation, :4361–4373 checks HEAD/status/full receipt. M:4730–4742 saves pushing before leased publication. M:4481–4510,4586–4604 rejects changed pins and unfinished foreign sets, replaces completed foreign sets, restarts absent pushing, stops later absence and resumes contained candidates at :4766–4790. M:4807–4819 saves path and intent before creation. M:4830–4869 skips a published reconcile or rebuilds an unpublished one, saving SHA before push two. No duplicate publication or issue found on intact sequential paths. M:4318,4424–4430 surrounds both pushes and the suite with removal and finally restoration of all three variables.
+- [Pass] A1 T:1588–1611 and mutations.txt:1–2, A2 T:1625–1646 and :4 (CHANGELOG only), A3 T:1648–1681 moving base/head, A4 T:1683–1700 failed/missing receipt, A5 T:1704–1795 and :5–7 replay/intent/QA, A6 SUMMARY.md:10–20,78–80 regression only, A7 T:1799–1828 routing, A8 T:1832–1868 and mutations.txt:8 squash override, A9 T:1872–1891 and :3 folded hit. Base errors at red-control-base.txt:1–4 are shallow. No targeted original A3/A4/A7 mutation recorded. A4 accepts a wrong failing SHA, A5 lost acknowledgement leaves issue state unchanged and A9 read error fires on the first read. T:1482 now requires the full flag.
+- [Pass] Smoke concern closed. smoke-main.log:39–46 leaves route two unknown as SUMMARY.md:52–55 says. smoke-r1-main.log:20–32,49–60,133–145 records one explicit 1634s gate, one writer, exit 4 and QA handoff. Both smoke-r1-push{1,2}-excerpt.log:4–13 show docs and consecutive ref updates. smoke-r1-rerun.log:3–5,50–53 shows the same batch in 0.1s with exit 4 and no operations.
+- [Pass] M:1930–1950,2279 preserves scalar calls. M:603–604,641–643,4949,5109–5126 and SKILL.md:137–141,352,950–951 preserve explicit direct/group and absent-key policy output. .merge-cleanup.json:1–7 has no default. The separate receipt is justified by recovery. M:4334–4343 overlaps attempt_record.py:117–122 but translates write failures. No other pre-existing defects found in the scoped functions.
+
+**Unknowns** — No independent base diff for #1968, registry or policy history under the no-Git rule. Clone-only controls above remain unverified.
+
+Handing off to Producer claude-a for recovery fixes and focused red controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
