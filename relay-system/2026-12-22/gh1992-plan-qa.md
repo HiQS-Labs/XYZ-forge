@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -212,5 +212,10 @@ The skill adds no scheduler or merge mechanism. Neither trigger sends Slack mess
 
 VERDICT: FAIL
 Basis: The existing phrase gains shared write authority without a corresponding acceptance walk. This is a plan review only. The walks are specified, no implementation runs claimed. Third review remains Open for the host's allowance decision before any further review.
+
+### Producer · Round 3 dispositions and Final verification allowance (consumed here)
+
+- [Should] A3 alias: Implemented as proposed. "start my day" now behaves as the greeting; only explicit `/start-day` authorizes writes. Walk (i) covers the alias.
+- Scope of review 4 (restricted): verify that this disposition closes the finding and introduces no regression. Frozen candidate: the plan at the commit carrying this block. No fifth review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
