@@ -98,6 +98,8 @@ def view(st, pr):
          "mergeCommit": ({"oid": pr["mergeCommit"]} if pr.get("mergeCommit") else None),
          "url": f"https://example.invalid/pr/{pr['number']}", "title": f"PR {pr['number']}", "body": pr.get("body", ""),
          "files": pr.get("files", []), "createdAt": f"2026-09-01T0{pr['number'] % 10}:00:00Z", "statusCheckRollup": []}
+    if "reviewDecision" in pr:
+        d["reviewDecision"] = pr["reviewDecision"]
     forced = st.get("force_mergeable", {}).get(str(pr["number"]))
     if isinstance(forced, dict):  # GH-736: {"value": ..., "remaining": N} reads `value` N times, then the truth
         if forced.get("remaining", 0) > 0:
@@ -1921,6 +1923,45 @@ class TestGh1383LocalLanding(LedgerFixture):
             return (flag["on"] and info.get("number") == 2) or real(info)
         with mock.patch.object(merge_cleanup, "changes_requested", changes):
             self.veto_during_suite(lambda: flag.update(on=True), "#2 has a standing CHANGES_REQUESTED review")
+
+    def require_review(self, n):
+        self.load()
+        self.st["prs"][str(n)]["reviewDecision"] = "REVIEW_REQUIRED"
+        self.save()
+
+    def test_review_required_during_the_suite_vetoes_the_push(self):
+        self.veto_during_suite(lambda: self.require_review(2), "#2 still requires review")
+
+    def test_review_required_at_selection_stops_before_the_suite(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        self.require_review(2)
+        self.assertEqual(self.land([(1, p1), (2, p2)]), 2, self.err)
+        self.assertIn("#2 still requires review", self.err)
+        self.assertEqual(self.suite_runs(), [])
+        self.assert_nothing_pushed(base)
+
+    def test_a_competing_local_landing_is_refused_and_the_receipt_survives(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup.run_local_full_gate
+        competing = []
+        def gate(clone, cand):
+            why = real(clone, cand)
+            if not competing:
+                competing.append(None)
+                clones = self.count("clone")
+                competing[0] = (self.land(pins), self.count("clone") - clones, self.err)
+            return why
+        self.st["confirm_withheld"] = True
+        self.save()
+        with mock.patch.object(merge_cleanup, "run_local_full_gate", gate):
+            rc = self.land(pins)
+        inner_rc, inner_clones, inner_err = competing[0]
+        self.assertEqual((inner_rc, inner_clones), (2, 0), inner_err)
+        self.assertIn("another local landing", inner_err)
+        self.assertEqual(rc, 3, self.err)
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "pushed")
 
     def test_r1_failing_check_during_the_suite_vetoes_the_push(self):
         def inject():

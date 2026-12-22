@@ -4433,13 +4433,16 @@ def _local_plan_conflicts(args) -> List[str]:
 def run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
     """GH-1383 `--landing-plan local` (Forge only; the #1756 execution model). See _run_local_landing."""
     saved = {k: os.environ.pop(k) for k in _LOCAL_ENV_DROP if k in os.environ}
+    locks: List[attempt_record.RecordLock] = []
     try:
-        return _run_local_landing(primary_repo, args, policy)
+        return _run_local_landing(primary_repo, args, policy, locks)
     finally:
+        for lock in locks:
+            lock.__exit__(None, None, None)
         os.environ.update(saved)
 
 
-def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
+def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any], locks: list) -> int:
     """Fold 2+ approved pinned PRs as ordered `--no-ff` merges on a frozen base in one fresh clone, resolve
     ledger-only conflicts with B1, run the full suite once on the candidate, push it once (leased on the
     base, through the pre-push gate), confirm every PR MERGED, then reconcile all members once and push once
@@ -4475,6 +4478,15 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                 "land with --landing-plan direct instead.")
         return 2
     receipt_path = _local_receipt_path(primary_repo, integration)
+    # One owner from the first receipt read to the last write: a second run would overwrite or unlink it.
+    lock = attempt_record.RecordLock(receipt_path, timeout_s=0)
+    try:
+        lock.__enter__()
+    except (attempt_record.RecordError, OSError) as exc:
+        log_err(f"REFUSING --landing-plan local: another local landing of {integration} is running, or its lock "
+                f"cannot be taken ({exc}). Nothing was cloned or pushed; re-run when it has finished.")
+        return 2
+    locks.append(lock)
     try:
         receipt = json.loads(receipt_path.read_text())
     except FileNotFoundError:
@@ -4576,6 +4588,9 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                 out.append(f"#{n}: {live['error']}")
             elif changes_requested(live):
                 out.append(f"#{n} has a standing CHANGES_REQUESTED review")
+            elif live.get("reviewDecision") == "REVIEW_REQUIRED":
+                # This plan pushes the ref itself, so no `gh pr merge` enforces the outstanding review.
+                out.append(f"#{n} still requires review (REVIEW_REQUIRED)")
             checks, detail = checks_state(n, primary_repo, declared)
             if checks != "ok":
                 out.append(f"#{n} checks {checks}: {detail}")
