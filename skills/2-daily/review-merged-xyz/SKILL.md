@@ -308,11 +308,14 @@ The suite result and the review result are two different facts and stay in two d
   makes an older verdict partial). If a verdict covers every landing (including an automatic `findings` or
   `deferred` one), write nothing: the report still posts and the suite verdict stays script-owned. If the
   batch is uncovered (the automatic sweep opted out or was deferred), the suite step and the one verdict
-  write belong to `/merge-cleanup` step 6, outside this skill: the printed sweep (or the recorded promotion
-  deferral) has already run before you start, so read its result and do not run it again. Hand that step a
+  write belong to `/merge-cleanup` step 6, outside this skill: the printed sweep has already run before you start
+  (or the batch's Sweep inputs say it is deferred to the promotion dispatch), so read that and do not run it again. Hand that step a
   **compact** verdict file: the first line `verdict: clean|findings|deferred` per `merge-cleanup`'s rules,
   what ran (the suite result you read plus this review), and one `- [ ]` per finding linking to the report;
-  never the full report. Name the `batch-<utc>-<pr>` record id from Phase 0 in the handoff; if you cannot, or
+  never the full report. **Exception, terminal deferral:** when step 6 records with `--defer-to-promotion`, write
+  no compact file. Hand it this review's result in plain words with **no** `verdict:` line; step 6 puts that in its
+  focused-check evidence file, and the script composes the `deferred` verdict and refuses a `verdict:` header.
+  Name the `batch-<utc>-<pr>` record id from Phase 0 in the handoff; if you cannot, or
   more than one batch is QA-pending and the reviewed one is not provably named, hand off no verdict and
   report it. That step's `--record-sweep` command is the **one write**; do not run a second.
   **Standalone** (no `/merge-cleanup` caller), never execute the record's stored `command` and never run
@@ -329,7 +332,7 @@ The suite result and the review result are two different facts and stay in two d
 1. **Lead with the verdict.** First sentence: GO / NO-GO, blocker count, range reviewed.
 2. **Report-only.** Never commit, revert, push, force-push, rebase or open a revert PR; never approve,
    merge or close anything. The only writes are the review comment and, when invoked by `/merge-cleanup`,
-   the caller-owned issue section and one compact verdict file; a standalone run never executes the stored
+   the caller-owned issue section and one compact hand-off (the verdict file, or plain words for a terminal deferral); a standalone run never executes the stored
    sweep command or writes batch state.
 3. **Disposable clone for everything that runs.** The operator's clones are read-only to this skill
    (GH-564, GH-527 rails).

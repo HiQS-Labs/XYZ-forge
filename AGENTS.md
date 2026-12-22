@@ -343,10 +343,19 @@ Do not manufacture ceremony for small reversible edits.
      `gh run view <id> --log`, `git merge-base --is-ancestor <tested_commit> origin/development`, and
      every commit in `<tested_commit>..origin/development` authored by the bot
      (`wave_reconcile.BOT_AUTHOR_EMAIL`) with paths accepted by `hosted_lane_publish.declared_paths`.
-     Any failure: redispatch.
+     Also require `tested_commit` to equal the run's dispatch-time head
+     (`gh run view <id> --json headSha`): a run that waited in the queue and checked out a later commit
+     does not qualify the tip that was dispatched. Any failure: redispatch.
   4. Open the development → main PR. Immediately before merging, fetch and repeat step 3 against the
      PR head (`gh pr view <n> --json headRefOid`); anything changed → redispatch.
   5. After the merge, `boundary-macos` witnesses main (full registry, `--sequential`, unchanged).
+
+  `python3 utils/py/wave_reconcile.py --dispatch-promotion`, `--verify-promotion <id> [--promotion-pr <n>]` and
+  `--open-promotion-pr <id>` perform steps 2–4 (fetch first, one snapshot, every check above) and stop before
+  the merge, which stays the operator's call; they never merge or push, and readiness is as of the printed SHA
+  (GH-1325). Every `gh` call is bound to origin's repository on github.com (a conflicting `GH_REPO` or `GH_HOST`
+  stops it), the printed merge command carries `--match-head-commit <verified SHA>`, and `--dry-run` fetches
+  nothing. The steps above remain the contract.
 - **Commit to the QUEUE; re-anchor, don't rabbit-hole (GH-45).** A wave's committed lane list *is* the
   active commitment — after each lane attempt, re-read it before acting further. A driven lane that
   fails **parks** after `LANE_MAX_ATTEMPTS` (default 2): the driver (`marathon-drive.sh` /
