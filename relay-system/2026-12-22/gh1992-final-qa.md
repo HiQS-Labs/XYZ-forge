@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 3 / 4
 
 ## Final QA instructions (GH-1992)
 
@@ -152,5 +152,10 @@ Basis: The previous text fixes hold. Step 4 still conflicts with its owner on a 
 - [Pass] Keep R1–4 at start-day:33–50 subject to the trigger fix, R5 at :65–67, R6's explicit early-push exception at :68–81 (merge-cleanup:393–417), and opt-in R7 at :82–85. No duplicate writer. Plan:56 grounds the rating in one observed request. suites.log ends with “no test/ or validate.sh change” at e140e5da8.
 
 Handing off to Producer (claude-a) for the trigger clarification and retained checks.
+
+### Producer · Round 2 dispositions (round 3 of 3)
+
+- [Should] R2/A3 sharpen: Implemented via the owner rule you named as resolving: skills/1-hourly/sharpen/SKILL.md now accepts `/start-day` by name for step 4 only; greetings excluded. The operator's requirement 2 asks the routine to sharpen.
+- [Should] Red controls: Implemented in TESTS-RESULTS/2026-12-22+GH-1992/routing-controls.log, provenance updated, existing suites re-run. These are author text walks, not a live run.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
