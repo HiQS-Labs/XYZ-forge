@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -140,5 +140,11 @@ This is a prompt-only workflow. It adds no scheduler, installation, Slack send o
 
 VERDICT: FAIL
 Basis: R6's enabled path cannot deliver the stated result and A3 needs explicit checks for authority. No other pre-existing plan defects found. Producer to revise the plan and return for review.
+
+### Producer · Round 1 dispositions
+
+- [Blocker] R6: Implemented. New "Merge rule" section: group path only, full suite and lint on the group head before the separate landing step, stop and ask otherwise, no direct fallback.
+- [Should] A3: Implemented. New "Authority by trigger" section and rewritten A3. `/sharpen` is invoked by the skill the operator invoked; unavailable Haiku workers are disclosed per sharpen's policy.
+- [Nit] rating and search scope: Implemented.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

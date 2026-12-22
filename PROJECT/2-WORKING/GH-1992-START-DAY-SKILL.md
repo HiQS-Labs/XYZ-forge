@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan written from recon on `c8531ce5c`. | Codex plan QA, then write the skill. |
+| Plan QA r1 (Codex, FAIL) dispositioned. | Plan QA r2, then write the skill. |
 
 ## Requirements (operator prompt, 2026-12-22)
 
@@ -49,11 +49,11 @@ goal: >
 - `merge-cleanup` lands. Its only local-sequence-then-one-push path is `--build` / group landing, which needs `"group_build": true`; Forge's `.merge-cleanup.json` does not set it and declares `full_suite: promotion`. Direct mode lands PRs one at a time on the remote.
 - `sharpen` is strictly read-only and already defaults to three Haiku workers, so it returns a delta; the ledger write stays with `yesterday-today`'s guard.
 - `advance` and `8-minutes` continue and supervise a session. Neither resets one.
-- Prior art: no `start-day`, `good morning` or equivalent in open/closed PRs, issues or skill text. The bundled `morning` skill draws a personal HTML brief and is unrelated.
+- Prior art: a title search of this repo's PRs and issues and a `git grep` of `skills/` found no `start-day` or "good morning" equivalent; only `daily-planner:131` claims "start my day". The bundled `morning` skill draws a personal HTML brief and is unrelated.
 
 ## Rating rationale (2026-12-22)
 
-`rated 40/10/50/85` (pri/sev/appeal/effort). Severity 10: a missing routine costs typing and consistency, no data risk. Priority 40: operator asked directly; used each working day. Appeal 50: neutral. Effort 85: one instruction file plus two one-line edits. Recurrence: one hand-typed run observed on 2026-12-22; earlier trend unknown.
+`rated 40/10/50/85` (pri/sev/appeal/effort). Severity 10: a missing routine costs typing and consistency, no data risk. Priority 40: operator asked directly; expected to be used on working days (one hand-typed run observed). Appeal 50: neutral. Effort 85: one instruction file plus two one-line edits. Recurrence: one hand-typed run observed on 2026-12-22; earlier trend unknown.
 
 ## Preflight bet
 
@@ -70,15 +70,21 @@ goal: >
 4. Record manual checks and a smoke read under `TESTS-RESULTS/2026-12-22+GH-1992/`; run the existing docs-route checks -> expect green.
 5. Final Codex relay QA, push through the hook, open the PR against `development`.
 
-Where an existing guard conflicts with the operator's prompt, the guard wins and the skill says so:
-merges run only through `merge-cleanup`; where one-push group landing is not enabled, the skill
-reports that the local-sequence requirement cannot be met for that repository and asks.
+### Authority by trigger
+
+- **Greeting only** ("good morning"): read-only. Draft the ledger body and Slack message in chat, look up the merge plan, offer the writes and supervision.
+- **`/start-day` or "start my day"**: also authorizes the ledger body update under `yesterday-today` step 7's guard, and `merge-prepare` on an already script-maintained plan issue. No plan issue: suggest one and wait (`merge-prepare` would create it at once). Hand-written plan issue: ask first (`merge-prepare` replaces its body).
+- **Never implied by either:** claim publication, Slack send, merge, plan creation, skill install. `/advance` and `/8-minutes` run only when the operator's invocation names them or they say yes; reuse of sessions follows their owner rules.
+
+### Merge rule (requirement 6)
+
+No existing owner path pushes a locally sequenced queue straight to the integration branch after a full suite. The skill therefore never claims to. The only path it may propose as meeting the requirement is group landing where the repo enables `group_build`: (a) `merge-cleanup --build` folds the pinned PRs locally and opens one aggregate PR; its gated branch push is **not** proof of full suite plus lint; (b) the repo's full suite and lint run on that group head in a disposable full clone and are recorded; (c) only then is the aggregate PR landed as a separate `merge-cleanup` step. Anything else (`group_build` off, one PR, ineligible or conflicting PRs, a red or unrun suite): stop and ask. No automatic direct-mode fallback.
 
 ## Acceptance
 
 - [ ] A1 The skill exists with `name: start-day` and the three triggers; absent on base.
 - [ ] A2 Requirements 1-7 each map to a line in the skill (recorded). Red control: deleting one step's lines makes the check report it.
-- [ ] A3 The skill grants no authority its owners do not: no send of Slack, no merge, no claim publication or plan-issue creation without the owner skill's approval step.
+- [ ] A3 Walking the written skill for a bare "good morning" with an existing ledger and no plan issue yields no body edit, no `merge-prepare` run, no timer, no send; the same walk for `/start-day` yields no plan creation, claim, send or merge. A candidate doing any of these fails.
 - [ ] A4 Every relative skill link resolves; `test/path-integrity.sh`, `test/gh589-skill-viewer.sh` pass.
 - [ ] A5 Smoke: run the read-only preflight from the skill (ledger and merge-plan discovery) on this repo and on a date with no ledger; observed output recorded, nothing written.
 - [ ] A6 No file under `test/`, no `validate.sh` change (GH-831).
