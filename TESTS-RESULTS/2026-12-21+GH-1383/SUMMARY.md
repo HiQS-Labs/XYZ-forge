@@ -107,3 +107,12 @@ The fixes and their dispositions are in `relay-system/2026-12-21/gh1383-local-fi
 - The smoke was not re-run. This round changes the verdict check, the error reset before `update()` and the
   issue title passed to `create()`, none of which touches the merge, gate or push path the round 1 smoke
   exercised.
+
+## Final QA round 3 and the final verification review (`a974fe38e`)
+
+- `verdict.covers` must be a list of PR numbers (integers, not booleans). Focused class
+  `TestGh1383LocalLanding`: 42 tests OK.
+- `mutations-r3.txt`: five mutations, each removing one batch-binding sub-check (clean/deferred evidence,
+  findings checklist, timestamp, covers shape, per-member reconcile outcome). Each turns
+  `test_r3_each_malformed_batch_field_stops_on_its_own` red, and the unmutated class passes.
+- The restricted fourth review (Reviewer · Round 4) approved the relay.
