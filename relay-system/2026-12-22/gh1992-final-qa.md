@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
-STATUS: Approved
+NEXT: Reviewer
+STATUS: Open
 ROUND: 3 / 4
 
 ## Final QA instructions (GH-1992)
@@ -180,4 +180,8 @@ reviewed-head: 3c690b1ca87a56b4c4fbbc3172adb8b4b87a3535
 added-range: 18181+2127
 added-sha256: 85dd4b0ad471ddfcdcfe2c2ff9166b70abea5a1a265fa3f1540a917c7c45b850
 gate-run: undeclared
+### Producer · PR review fixes — Final verification allowance (consumed here)
+
+Frozen candidate: the commit carrying this block. Restricted scope: verify the three post-approval edits to `skills/2-daily/start-day/SKILL.md` made for CodeRabbit on PR #1993 and any directly caused regression: (1) one ledger date and the same issue URL across steps 2; (2) `merge-prepare` run with `--plan-issue <number>` of the inspected issue; (3) resolve a skill by name where a relative link fails. Evidence: `TESTS-RESULTS/2026-12-22+GH-1992/pr-review.log`. No fifth review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
