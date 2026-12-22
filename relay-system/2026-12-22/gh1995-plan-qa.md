@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -108,5 +108,39 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+On exit 6, compare each issue and its comments with the current run, explain the discrepancies and recommend which issues to keep and close. Consult once if needed, leave the choice to the operator and record the recommendation when unattended. Before publishing the choice, copy outstanding decisions to the survivor and restore live decisions after a hand-written takeover.
+
+**How the existing system works, per this document**
+
+The script prints its live plan before it asks the caller to resolve duplicates. The skill suggests choosing by title. Selecting an issue refreshes its generated facts and retires the others, preserving outside text on a marked issue but archiving a hand-written body in a comment.
+
+**Source-backed assessment**
+
+swept file: yes
+
+Sources below use the plan and script paths in Setup. I used direct source reads because graph tools were unavailable. I used the requirements quoted at plan lines 29–34.
+
+- [Pass] The current title heuristic (merge-prepare/SKILL.md:65–68) fails the proposed comparison and recommendation checks (plan:83–84). The plan keeps operator choice, conditional one-shot advice and unattended reporting within one skill (plan:54–72). Keep those instructions.
+- [Pass] The document prints before publication (merge_cleanup.py:3922–3933). Marked text outside the block survives splicing (merge_plan.py:296–298), and takeover archives the body before replacing it and closing peers (merge_cleanup.py:3892–3908). Keep the restoration step at plan:73–75.
+- [Should] Make the integration SHA check executable.
+  Observed input: Plan:60–63 calls for the same run's integration SHA. The command at merge-prepare/SKILL.md:53 defaults to Markdown (merge_cleanup.py:4375). For an empty queue without a forecast, merge_plan.py:225–251 prints the branch name and no tip, even when merge_cleanup.py:3720–3721,3747 obtained one.
+  Affected scope: Duplicate comparisons using default output, including candidates with different stored tips.
+  Falsifier: Show the current tip in that empty-queue Markdown output, distinct from either candidate's saved snapshot.
+  Fix: Specify JSON for the initial run and use its rows, pins and integration_sha (merge_plan.py:254–257), or explicitly mark the tip unknown when absent. Never score an unknown as a mismatch.
+- [Should] Recheck the closure set after the operator responds.
+  Observed input: Plan:58–59,68–72 saves A and B and carries B to A before rerunning. With A, B and C now open, merge_cleanup.py:3812–3835 rediscovers all three, accepts A and includes C in others. Lines 3904–3908 close C too, outside the reviewed pair and without copying C's holds (plan:33–34).
+  Affected scope: A new candidate or new hold appears during the decision wait.
+  Falsifier: With A selected from A/B and C newly eligible at rerun, show where the publisher refuses to close C without a renewed choice.
+  Fix: In step 3a refresh candidates and their bodies/comments before carry-over. If the set or decisions changed, repeat comparison and obtain a fresh pick. Stop on incomplete reads. Include this case in the manual walkthrough. This reduces the wait-window risk without promising atomicity or changing the writer.
+
+No other pre-existing defects found in the plan.
+
+VERDICT: FAIL
+Basis: The comparison needs an explicit source for the tip, and the reviewed set can differ from the set closed. Producer should address both in the plan and return it for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
