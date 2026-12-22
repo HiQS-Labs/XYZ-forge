@@ -12,7 +12,8 @@ metadata:
 
 # /start-day: open the working day
 
-This skill only sequences other skills and adds the steps none of them own. Each owner's stops and
+This skill only sequences other skills and adds the steps none of them own. Where a relative link
+does not resolve (a flat deployed collection), find the skill by name. Each owner's stops and
 approvals still apply; where this text and an owner disagree, the stricter one wins. It adds no
 script, scheduler or merge path.
 
@@ -34,8 +35,10 @@ script, scheduler or merge path.
    operator's words; otherwise settle it with [`/daily-planner`](../daily-planner/SKILL.md)
    `--mode ledger` Step 2 (overall goal), and ask if it stays unresolved. It goes first in the
    ledger body and first in the Slack message.
-2. **Ledger first pass.** Run `daily-planner` ledger discovery for today's existing issue, then
-   [`/yesterday-today`](../yesterday-today/SKILL.md) to draft and publish its body under that
+2. **Ledger first pass.** Fix today's date once, as the operator's local date (pass that timezone to
+   the planner as `--ledger-tz`). Run `daily-planner` ledger discovery for that day's issue, give its
+   URL to
+   [`/yesterday-today`](../yesterday-today/SKILL.md) so it drafts and publishes that same issue's body under that
    skill's guard and validator, with the theme line on top (a deploy-day run sheet stays directly
    below it). No issue for today: offer to create it and write nothing.
 3. **Triangulate.** Start three read-only Claude Haiku 5.5 sub-agents with the ledger URL and one
@@ -55,7 +58,9 @@ script, scheduler or merge path.
      it runs.
    - More than one: ask which is active. Damaged markers: stop and say so.
    - Hand-written (no script markers): ask first, because `merge-prepare` replaces its body.
-   - One script-maintained plan: run `merge-prepare` to recalibrate it against today's open PRs.
+   - One script-maintained plan: run `merge-prepare` to recalibrate it against today's open PRs,
+     passing `--plan-issue <number>` for the issue you inspected. If the publisher refuses because
+     that issue is no longer an open plan, stop; do not rerun without it.
 
 Then report: theme, ledger link, what the cross-check changed, the Slack draft, merge plan link,
 and what is waiting on the operator.
