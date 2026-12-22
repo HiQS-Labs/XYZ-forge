@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -103,5 +103,22 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+I read the full seeded merge-prepare/SKILL.md and supporting sources directly. Graph tools were unavailable. No separate pre-existing defect found.
+
+- [Pass] Keep the same-run comparison, conditional consult and unattended stop (SKILL.md:65–90,186–187). The driver flushes the document before publication and returns 6 before writing (merge_cleanup.py:3927–3933,3827–3833). The smoke supports keeping #1991 over #1975 on PR coverage and #1983's moved head (SUMMARY.md:15–23, smoke-live-facts.md:8–11). This was a manual walkthrough, as disclosed at SUMMARY.md:10.
+- [Pass] Keep the comment before rerun and restoration after takeover (SKILL.md:95–100,146–150). The existing writer preserves outside text or archives the old body before closing peers (merge_plan.py:296–298, merge_cleanup.py:3894–3908).
+- [Should] Require a fresh pick for changes to any candidate under comparison.
+  Observed input: GH-1995-MERGE-PLAN-COMPARE.md:93 requires a new comparison when a candidate changes. SKILL.md:91–94 requires one only for a new candidate, a changed hold or ruling, or a failed read. The checklist heads and unique ASKs scored at lines 74–81 can change independently. For example, correcting only #1975's #1983 checklist SHA from 21dde16e to 6f9485a2 (SUMMARY.md:16) changes the evidence without changing a ruling.
+  Affected scope: The same issues remain open but their bodies or comments change during the operator wait. The old pick can still reach closure at merge_cleanup.py:3904–3908.
+  Falsifier: Walk that SHA-only edit through step 3a. The old pick must become invalid before any carry-over comment or rerun, while identical rereads may proceed.
+  Fix: Compare the refreshed candidate set, bodies and comments with the saved copies. On any change, repeat the comparison and obtain a fresh pick. Require complete reads before proceeding. Record the SHA-only walkthrough alongside the third-plan case.
+
+VERDICT: FAIL
+Basis: The recheck misses changes that can affect the recommendation. Producer should tighten step 3a and return the walkthrough for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
