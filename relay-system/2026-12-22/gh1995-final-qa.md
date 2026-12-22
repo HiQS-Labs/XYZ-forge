@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -124,5 +124,18 @@ Basis: The recheck misses changes that can affect the recommendation. Producer s
 ### Producer · Round 1
 
 - [Should] recheck misses body/comment changes: Implemented. Step 3a now compares the re-read with the saved copies; any difference, set change or failed read forces a new comparison and pick. SHA-only walkthrough added to `TESTS-RESULTS/2026-12-22+GH-1995/SUMMARY.md`; plan updated to match.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+I reviewed the full seeded merge-prepare/SKILL.md against the plan, scripts and smoke by direct source reads. Graph tools were unavailable. No additional pre-existing defect found.
+
+- [Pass] Round 1 finding closed. Keep the complete reread before carry-over (SKILL.md:91–101). In the manual control at SUMMARY.md:34–37, changing only #1983’s checklist head from 21dde16e to 6f9485a2 escaped the earlier hold/ruling check. The changed body now invalidates the pick, as would a comment-only edit, a missing or added candidate, or a failed read. Identical complete copies proceed.
+- [Pass] Keep the same-run comparison, conditional consult and unattended stop (SKILL.md:65–90,187–188). The driver prints the plan before returning 6 without writing (merge_cleanup.py:3927–3933,3827–3833). The four PRs and moved #1983 head support recommending #1991 (smoke-live-facts.md:8–11, SUMMARY.md:15–23).
+- [Pass] Keep the pre-closure comment and step 10 restoration (SKILL.md:96–101,143–151). The writer preserves outside text or archives the old body before closing peers (merge_plan.py:296–298, merge_cleanup.py:3894–3908). The reread covers the operator wait. Publication still discovers candidates independently at merge_cleanup.py:3812–3835.
+
+VERDICT: PASS
+Basis: The prompt meets the acceptance items at GH-1995-MERGE-PLAN-COMPARE.md:89–94 using the existing writer. The GH-831 evidence is a manual walkthrough. Live exit 6 was not reproduced (SUMMARY.md:6–10). Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
