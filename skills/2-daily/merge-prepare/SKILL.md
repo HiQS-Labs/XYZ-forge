@@ -93,8 +93,8 @@ never a criterion: ledger and changelog edits make every PR conflict.
      hold or ruling, or a failed read: compare again and get a fresh pick. The re-run closes every other
      candidate it finds, including one nobody has read.
    - **Then carry over, before anything is closed:** post one comment on the picked issue, "Carried over
-     before closing #B", listing every unlifted hold and still-open ruling or ASK from the plans to be
-     closed, each with its source URL and the head SHA it was made on. Nothing to carry: say so in the
+     before closing #B", listing every unlifted hold and condition, open unknown and still-open ruling or
+     ASK from the plans to be closed, each with its source URL and the head SHA it was made on. Nothing to carry: say so in the
      report and post nothing. If the comment fails, do not re-run.
    - **Re-run** step 3 with `--plan-issue N`: the others are closed as superseded, so only one stays
      open. Then step 10 puts the carried items into the picked issue's sections.
@@ -145,8 +145,8 @@ never a criterion: ledger and changelog edits make every PR conflict.
     text actually changes, so an unchanged day stays quiet. Never add the `merge-batch` label.
     **After a takeover or a duplicate pick, restore what was said before.** Taking over a hand-written
     issue moves its body into a "Previous plan body" comment and leaves these sections empty. Read that
-    comment and any "Carried over" comment, and bring every still-live hold, ruling and ASK into the
-    sections. Re-rule a stale ruling on the current head; a hold stays until it is lifted, even if the
+    comment and any "Carried over" comment, and bring every still-live hold, condition, unknown, ruling
+    and ASK into the sections. Re-rule a stale ruling on the current head; a hold stays until it is lifted, even if the
     head moved.
 
 11. **Offer the actual cleanup sequence.** After successful publication and the caller sections above

@@ -74,7 +74,7 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
      changed hold or ruling, or a failed read: compare again and get a fresh pick. The script closes every
      candidate it finds, including ones nobody reviewed.
    - Then, before `--plan-issue N`: post one comment on the survivor listing every unlifted
-     hold and still-open ruling or ASK from the plans to be closed, each with source URL and head SHA. If
+     hold, condition, open unknown and still-open ruling or ASK from the plans to be closed, each with source URL and head SHA. If
      that comment fails, do not re-run.
 3. Step 10: when the script just took over a hand-written issue, restore its still-live holds and rulings
    from the archived-body comment (and the carry-over comment) into the sections below the markers. A
