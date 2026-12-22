@@ -39,3 +39,8 @@ step 10's restore instruction has a real source to read.
 ## Red control
 `development`'s step 3 says "suggest the clearest title": it compares no head, review or SHA and would
 close #1975 or #1991 with nothing carried. Verdict: PASS.
+
+## Follow-up: Greptile P2 on PR #1996 (shell text from a plan body)
+- The command now takes `$INTEGRATION` from the run and quotes it; no plan or comment text reaches the shell.
+- `INTEGRATION=development; git ls-remote origin "refs/heads/$INTEGRATION"` → `c8531ce5c4cabf6f65265323cffa4b56658186f4 refs/heads/development`.
+- Red control: the previous `<integration>` placeholder named no source, so a plan's own branch name could be pasted in unquoted.

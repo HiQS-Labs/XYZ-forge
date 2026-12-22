@@ -75,8 +75,10 @@ never a criterion: ledger and changelog edits make every PR conflict.
      - head SHAs in its checklist, rulings and pins that differ from the current heads;
      - the review each ruling cites: open it. A ruling on an old head is stale;
      - the integration branch SHA it names, against the live tip from
-       `git -C "$CLONE" ls-remote origin refs/heads/<integration>` (the printed plan does not always show
-       it). A failed or empty read is **unknown**, never a mismatch;
+       `git -C "$CLONE" ls-remote origin "refs/heads/$INTEGRATION"` (the printed plan does not always show
+       it). `$INTEGRATION` is the branch this run planned against (`--integration-branch`, otherwise
+       `development`), never a name read from a plan or comment. A failed or empty read is **unknown**,
+       never a mismatch;
      - when its latest ruling or decision was written. `updatedAt` and the title say nothing about that;
      - holds, ASKs, conditions and unknowns that only this plan carries.
    - **State which is more accurate** and name the specific mismatches behind that, then recommend

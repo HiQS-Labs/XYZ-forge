@@ -60,7 +60,7 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
    - Check each against the live facts of the same run: PRs listed that are gone and open PRs missing;
      head SHAs named in checklist, rulings and pins versus current heads; the review a ruling cites (a
      ruling on an old head is stale); the integration branch SHA against the live tip read with
-     `git -C "$CLONE" ls-remote origin refs/heads/<integration>` (the printed plan does not always show
+     `git -C "$CLONE" ls-remote origin "refs/heads/$INTEGRATION"` (the run's own branch, never a name from plan text) (the printed plan does not always show
      it; if the read fails it is unknown, never a mismatch); the date of the last judgment written
      (not `updatedAt` or the title); holds, ASKs and unknowns that only that plan has.
    - State which is more accurate, with the specific mismatches, and recommend "keep #A, close #B".
