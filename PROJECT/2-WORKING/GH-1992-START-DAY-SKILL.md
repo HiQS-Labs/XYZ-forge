@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA r3 (Codex, FAIL) dispositioned. | Final verification review (r4), then write the skill. |
+| Plan Approved (Codex r4). Skill written, manual checks and existing suites recorded. | Final Codex QA, then PR. |
 
 ## Requirements (operator prompt, 2026-12-22)
 

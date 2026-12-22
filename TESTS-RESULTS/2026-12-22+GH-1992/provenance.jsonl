@@ -1,0 +1,5 @@
+{"kind": "manual_check", "id": "A1,A2", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "python3 line-map probe with red control", "result": "pass", "log": "a1-a2-line-map.log"}
+{"kind": "manual_check", "id": "A4,A6", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "path-integrity, gh589, gh620, pdda run, diff name check", "result": "pass", "log": "suites.log"}
+{"kind": "manual_check", "id": "A5", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "gh issue list read-only lookups", "result": "pass", "log": "smoke.log"}
+{"kind": "manual_check", "id": "route", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "git diff --name-status | utils/ci-route.sh push", "result": "recorded", "log": "route.log"}
+{"kind": "manual_check", "id": "A3", "issue": 1992, "base_sha": "c8531ce5c", "tested_rev": "e140e5da8", "platform": "macOS darwin; zsh", "command": "author text walk", "result": "pass (author only)", "log": "SUMMARY.md"}
