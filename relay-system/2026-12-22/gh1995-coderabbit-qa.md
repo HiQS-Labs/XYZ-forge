@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -103,5 +103,17 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: PASS
+Basis: Both CodeRabbit concerns are resolved at prompt level. I read the entire seeded skill against the driver and the GH-1995 walkthrough. No pre-existing defect found. This was a source review, with no live issue writes or suite runs.
+
+- [Pass] `skills/2-daily/merge-prepare/SKILL.md:93-105` limits manual closes to compared losers and repeats publication without a choice. With survivor and newcomer present, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3827-3835` returns 6 before the automatic close loop at lines 3904-3908. Keep this sequence.
+- [Pass] `skills/2-daily/merge-prepare/SKILL.md:97-101,151-157` saves carry-over before closure and reads both comment types on every run, including a restart with only the survivor. This matches the archive-before-replacement order in `merge_cleanup.py:3894-3898` and the interruption case in `TESTS-RESULTS/2026-12-22+GH-1995/SUMMARY.md` (“the next run reads the "Carried over" comment in step 10”). Keep the unconditional recovery.
+- [Nit] Optional clarity edit at `SKILL.md:112-114` — cross-reference the two comment sources from step 10 when applying standing holds, so a returning reader checks them before selecting pins at step 7.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
