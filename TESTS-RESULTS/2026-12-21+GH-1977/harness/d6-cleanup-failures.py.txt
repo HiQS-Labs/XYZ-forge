@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Replay the recipe in a SKILL.md against a fake docker (no daemon). usage: d6.py <SKILL.md>; exit 1 if any case fails.
+
+The two code blocks are extracted from the file unchanged. The fake logs argv and fails as the case asks.
+"""
+import json, os, re, subprocess, sys, tempfile, textwrap
+
+text = open(sys.argv[1], encoding="utf-8").read()
+rail = text[text.index("### Container Safety Rail"):]
+blocks = {k: textwrap.dedent(re.search(r"   ```%s\n(.*?)\n   ```" % k, rail, re.S).group(1)) for k in ("bash", "python")}
+OLD, NEW = "a" * 64, "b" * 64
+FAKE = r'''#!/usr/bin/env python3
+import json, os, sys, time
+case, log = os.environ["CASE"], os.environ["LOG"]
+a = sys.argv[3:]                       # drop: -H <endpoint>
+open(log, "a").write(json.dumps(a) + "\n")
+OLD, NEW = "a" * 64, "b" * 64
+sweeping = not any('"create"' in l for l in open(log))
+def out(s, rc=0): print(s); sys.exit(rc)
+if a[0] == "ps":
+    if any(x.startswith("id=") for x in a): out("")
+    if sweeping:
+        if case.startswith("sweep-") and case not in ("sweep-ps-fail", "sweep-ps-short"): out(OLD)
+        if case == "sweep-ps-fail": out("abc123", 124)
+        if case == "sweep-ps-short": out(OLD[:12])
+        out("")
+    if case == "teardown-ps-fail": out("abc123", 124)
+    if case == "teardown-ps-short": out(NEW + "\nabc123")
+    out(NEW)
+if a[0] == "inspect":
+    if "-f" in a: out("", 1 if case == "sweep-mounts-fail" else 0)
+    out(json.dumps([{"Id": OLD, "Created": "2020-01-01T00:00:00Z", "Config": {"Labels": {"xyz.super.review": "1",
+        "xyz.super.run": "r0", "xyz.super.owner": "999999", "xyz.super.host": os.uname().nodename}}}]))
+if a[0] == "rm": sys.exit(1 if case == "sweep-rm-fail" else 0)
+if a[0] == "create":
+    if case in ("teardown-ps-fail", "teardown-ps-short", "create-lost-id"): sys.exit(1)
+    if case == "create-cut-id": sys.stdout.write("abc123"); sys.stdout.flush(); sys.exit(1)
+    out(NEW)
+sys.exit(0)
+'''
+# case -> (container IDs `rm` may be called with, may `create` run, must the output name a RESIDUAL)
+CASES = {"clean": ([NEW], True, False), "sweep-ok": ([OLD, NEW], True, False),
+         "sweep-ps-fail": ([], False, True), "sweep-ps-short": ([], False, True),
+         "sweep-rm-fail": ([OLD], False, True), "sweep-mounts-fail": ([OLD], False, True),
+         "teardown-ps-fail": ([], True, True), "teardown-ps-short": ([], True, True),
+         "create-lost-id": ([NEW], True, False), "create-cut-id": ([NEW], True, False)}
+bad = 0
+for case, (want_rm, want_create, want_res) in CASES.items():
+    with tempfile.TemporaryDirectory() as d:
+        fake, log = d + "/docker", d + "/log"
+        open(fake, "w").write(FAKE); os.chmod(fake, 0o755); open(log, "w").close()
+        pre = "hostname() { uname -n; }\nEP=unix:///fake IMG=sha256:x RUN=r1 BUDGET_S=20 DATA_DIR=/d CRED=A=b READY=(true)\nSWEEP=$(cat %s/sweep.py)\n" % d
+        open(d + "/sweep.py", "w").write(blocks["python"]); open(d + "/probe.sh", "w").write(pre + blocks["bash"] + "\n")
+        p = subprocess.run(["/bin/bash", d + "/probe.sh"], capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, PATH=d + ":" + os.environ["PATH"], CASE=case, LOG=log))
+        calls = [json.loads(l) for l in open(log)]
+    rm = [c[-1] for c in calls if c[0] == "rm"]
+    created = any(c[0] == "create" for c in calls)
+    res = "RESIDUAL" in p.stdout
+    ok = rm == want_rm and created == want_create and res == want_res and (want_create or p.returncode != 0)
+    bad += not ok
+    print("%-4s %-18s rc=%-3d rm=%s create=%s residual=%s %s" % ("ok" if ok else "FAIL", case, p.returncode,
+          [r[:6] + ("" if len(r) == 64 else " (cut-off)") for r in rm], created, res, p.stderr.strip()[-160:]))
+sys.exit(1 if bad else 0)

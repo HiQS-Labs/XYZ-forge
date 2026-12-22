@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Built (Post-Build QA Round 2 remediated: the B8 `r-b8` red arm now rejected by the structured trace; awaiting Post-Build QA Round 3 re-check and Final QA)
+status: Built (landing hold of 2026-12-21 fixed; awaiting Codex re-review of the new head)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,6 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
+| Landing hold fixed: failed container listings and removals now stop the probe (see [dispositions](#landing-hold-dispositions-2026-12-21)). | Codex re-review of the new head, then landing. |
 | Post-Build QA Round 2 (Codex) passed 6 of 7 items (identifier scrub: 0 hits) and returned one defect, the `r-b8` red arm, which is remediated (see [dispositions](#post-build-qa-dispositions-round-2)): a strict inversion re-run and a trace-driven B8 oracle. Earlier: Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Re-check of the one Round 2 item, then Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
 
 ## Quad Concepts
@@ -678,6 +679,21 @@ Receipts: `TESTS-RESULTS/2026-12-21+GH-1977/` (`SUMMARY.md` holds the tables and
 - **Behavioral:** 61 candidate assertions pass on the final text; 37 red arms (plus one derived forged-answer control) reject their own assertion with the named controls holding. 16 first-pass arms
   did not discriminate (the mutated clause was restated elsewhere, the agent refused on safety grounds, or the brief was ambiguous); they are kept, not counted, and each was replaced.
 - **Residuals stated in the receipts:** a local build tagged under an official image name is not detectable offline; `mysql` was not smoked; agent walkthroughs are model-driven single runs.
+
+## Landing Hold Dispositions (2026-12-21)
+
+Reviewer: Codex (gpt-6.3-astra) sequence review of `769f41282`, posted on the PR as a hold. All accepted. Where this
+section differs from the §4 blueprint copy of the recipe, `skills/2-daily/review-code-xyz/SKILL.md` governs.
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| 1 | Blocker | `teardown` looped over the output of a failed `ps` and could `rm -fv` a cut-off ID | `ids_of` returns complete 64-character IDs (`--no-trunc`) or nothing and a failure. |
+| 2 | Blocker | `sweep` ignored a failed `drop` and went on to `create` | `drop` returns non-zero for any unproven step; `sweep` returns it, so the script exits before `create`. |
+| 3 | Blocker (found while fixing 1) | A failed `create` that printed part of an ID left that prefix in `cid`, and teardown removed by it | `teardown` uses `cid` only when it is a complete ID; otherwise it discovers by labels. |
+| 4 | Should | No cap on probes, total Docker time, logs or the writable layer | At most 10 probe scripts and 30 minutes per review run, one at a time; container logs capped at 2 x 10 MB. The writable layer has no portable size cap, so that is stated as a known limit. |
+
+Evidence: `TESTS-RESULTS/2026-12-21+GH-1977/docker/d6-cleanup-failures.txt` (10 cases on a fake docker; the text at
+`769f41282` fails 6 of them) and `d7-main-path-after-hold-fix.txt` (one real container run, nothing left behind).
 
 ## Post-Build QA Dispositions (Round 1)
 

@@ -1,0 +1,11 @@
+--- D1 repeat on the changed recipe (cached postgres:17.11-alpine, launched by ID)
+CREATE TABLE
+CREATE TABLE
+INSERT 0 3
+INSERT 0 2
+child_rows=2
+ERROR:  update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+DETAIL:  Key (id)=(1) is still referenced from table "child".
+NetworkMode=none Memory=536870912 Pids=256 Log=local map[max-file:2 max-size:10m]
+rc=0
+containers/volumes before:       27       75, after:       27       75, labeled left:        0

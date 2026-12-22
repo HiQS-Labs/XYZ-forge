@@ -723,7 +723,9 @@ execution authority; it only narrows what is already permitted.
 4. **Isolate and bound.** Synthetic per-run credentials and fixture data only. Put `--tmpfs` on every
    volume path the image declares; tmpfs counts against `--memory`. Mount only required source paths,
    `:ro`, never `.git` or secrets. Turn off crash durability settings only when durability is not under
-   review. Create no network and no named volume.
+   review. Create no network and no named volume. Run probes one at a time, at most 10 probe scripts and
+   30 minutes of Docker time per review run; record what is left as `skipped (timeout: probe budget spent)`. Known
+   limit: container writes outside the tmpfs paths have no size cap; the probe budget and removal bound them.
    - **Default, pure SQL:** `--network none` and `docker exec`. Nothing is published. Wait for readiness
      over the container's TCP loopback, so an image's init-time server does not count as ready. Default
      bridge networking allows outbound connections, so **all reviewed or otherwise untrusted SQL**
@@ -763,43 +765,53 @@ execution authority; it only narrows what is already permitted.
    CLEAN=0   # cleanup deadline of the current phase; 0 = already spent
    window() { CLEAN=$(at 30) || CLEAN=0; }   # open ONE 30 s window per phase (sweep, teardown)
    tidy() { wd "$CLEAN" "$@"; }   # every inventory and cleanup call shares that window, never the probe budget
-   drop() {  # exact ID, its anonymous volumes, then proof
-     local vols v out left
-     vols=$(tidy "${D[@]}" inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1") || echo "RESIDUAL? mounts unreadable: $1"
-     tidy "${D[@]}" rm -fv "$1" >/dev/null || echo "RESIDUAL? rm failed: ${D[*]} rm -fv $1"
-     left=$(tidy "${D[@]}" ps -aq --filter "id=$1") && [ -z "$left" ] || echo "RESIDUAL? container $1"
+   full() { [[ $1 =~ ^[0-9a-f]{64}$ ]]; }   # a cut-off ID is a prefix that can match another container
+   ids_of() {  # complete IDs for the given filters, or nothing and a failure; never partial output
+     local out id
+     out=$(tidy "${D[@]}" ps -aq --no-trunc "$@") || return
+     for id in $out; do full "$id" || return 65; done
+     printf '%s' "$out"
+   }
+   drop() {  # exact ID, its anonymous volumes, then proof; non-zero when any step is unproven
+     local vols v out left bad=0
+     vols=$(tidy "${D[@]}" inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1") || { echo "RESIDUAL? mounts unreadable: $1"; bad=1; }
+     tidy "${D[@]}" rm -fv "$1" >/dev/null || { echo "RESIDUAL? rm failed: ${D[*]} rm -fv $1"; bad=1; }
+     left=$(tidy "${D[@]}" ps -aq --filter "id=$1") && [ -z "$left" ] || { echo "RESIDUAL? container $1"; bad=1; }
      for v in $vols; do
-       if out=$(tidy "${D[@]}" volume inspect "$v" 2>&1); then echo "RESIDUAL volume $v"
-       else case $out in *"no such volume"*) ;; *) echo "RESIDUAL? volume unverified: $v";; esac; fi
+       if out=$(tidy "${D[@]}" volume inspect "$v" 2>&1); then echo "RESIDUAL volume $v"; bad=1
+       else case $out in *"no such volume"*) ;; *) echo "RESIDUAL? volume unverified: $v"; bad=1;; esac; fi
      done
+     return $bad
    }
    cid= tried=
    teardown() {
      local ids= id nets
      window
-     if [ -n "$cid" ]; then drop "$cid"
+     if full "$cid"; then drop "$cid"   # a timed-out create can leave a cut-off ID: discover instead
      elif [ -n "$tried" ]; then
-       ids=$(tidy "${D[@]}" ps -aq --filter label=xyz.super.review=1 --filter "label=xyz.super.run=$RUN" \
+       ids=$(ids_of --filter label=xyz.super.review=1 --filter "label=xyz.super.run=$RUN" \
          --filter "label=xyz.super.owner=$$") || echo "RESIDUAL? inventory failed (rc=$?): $FIND"
        for id in $ids; do drop "$id"; done
        [ -n "$ids" ] || echo "RESIDUAL? create unresolved for xyz.super.run=$RUN (no ID): $FIND ; then ${D[*]} rm -fv <id>"
      fi
      nets=$(tidy "${D[@]}" network ls -q --filter "label=xyz.super.run=$RUN") && [ -z "$nets" ] || echo "RESIDUAL? network for run $RUN"
    }
-   sweep() {  # SWEEP = item 6 selector; any failed inventory aborts the whole sweep and says so
-     local old json picks id rc
+   sweep() {  # SWEEP = item 6 selector; any failed inventory or drop fails the sweep and says so
+     local old json picks id rc=0
      window
-     old=$(tidy "${D[@]}" ps -aq --filter label=xyz.super.review=1) || { rc=$?; echo "RESIDUAL? sweep aborted, ps failed (rc=$rc)"; return $rc; }
+     old=$(ids_of --filter label=xyz.super.review=1) || { rc=$?; echo "RESIDUAL? sweep aborted, ps failed (rc=$rc)"; return $rc; }
      [ -n "$old" ] || return 0
      json=$(tidy "${D[@]}" inspect $old) || { rc=$?; echo "RESIDUAL? sweep aborted, inspect failed (rc=$rc)"; return $rc; }
      picks=$(printf '%s' "$json" | python3 -c "$SWEEP" "$(date +%s)" "$(hostname)") || { rc=$?; echo "RESIDUAL? sweep aborted, selector failed (rc=$rc)"; return $rc; }
-     for id in $picks; do drop "$id"; done
+     for id in $picks; do drop "$id" || rc=1; done
+     return $rc
    }
    trap teardown EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
-   sweep || exit $?   # failed inventory: stop with its status before any create; the trap still tears down
+   sweep || exit $?   # failed inventory or removal: stop with its status before any create; the trap still tears down
    DEADLINE=$(at "$BUDGET_S") || exit
    tried=1
    cid=$(wd "$DEADLINE" "${D[@]}" create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 \
+     --log-driver local --log-opt max-size=10m --log-opt max-file=2 \
      --tmpfs "$DATA_DIR" --label xyz.super.review=1 --label "xyz.super.run=$RUN" \
      --label "xyz.super.owner=$$" --label "xyz.super.host=$(hostname)" -e "$CRED" "$IMG") || exit
    wd "$DEADLINE" "${D[@]}" start "$cid" >/dev/null || exit
@@ -820,8 +832,9 @@ execution authority; it only narrows what is already permitted.
    before creating, pass `docker inspect` of the containers labeled `xyz.super.review=1` to the selector
    below and `drop` only the IDs it prints: both ownership labels, over 2 hours old, same host, and the
    owning script process gone. Anything else, including a reused PID, is left in place (name stale ones in
-   the report). A failed `ps`, `inspect` or selector aborts the sweep with a `RESIDUAL?` line **and the
-   script exits with that status before any `create`**; it is never read as "no orphans". Never run
+   the report). A failed `ps`, `inspect` or selector aborts the sweep, and a failed or unproven `drop`
+   fails it; either prints a `RESIDUAL?` line **and the script exits non-zero before any `create`**. A failed
+   inventory is never read as "no orphans", and its output is never used to remove anything. Never run
    `docker system prune` or any other prune.
 
    ```python

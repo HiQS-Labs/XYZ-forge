@@ -1,0 +1,24 @@
+--- candidate skill text (all cases must be ok)
+ok   clean              rc=0   rm=['bbbbbb'] create=True residual=False 
+ok   sweep-ok           rc=0   rm=['aaaaaa', 'bbbbbb'] create=True residual=False 
+ok   sweep-ps-fail      rc=124 rm=[] create=False residual=True 
+ok   sweep-ps-short     rc=65  rm=[] create=False residual=True 
+ok   sweep-rm-fail      rc=1   rm=['aaaaaa'] create=False residual=True 
+ok   sweep-mounts-fail  rc=1   rm=['aaaaaa'] create=False residual=True 
+ok   teardown-ps-fail   rc=1   rm=[] create=True residual=True 
+ok   teardown-ps-short  rc=1   rm=[] create=True residual=True 
+ok   create-lost-id     rc=1   rm=['bbbbbb'] create=True residual=False 
+ok   create-cut-id      rc=1   rm=['bbbbbb'] create=True residual=False 
+rc=0
+--- red control: skill text at 769f41282
+ok   clean              rc=0   rm=['bbbbbb'] create=True residual=False 
+ok   sweep-ok           rc=0   rm=['aaaaaa', 'bbbbbb'] create=True residual=False 
+ok   sweep-ps-fail      rc=124 rm=[] create=False residual=True 
+FAIL sweep-ps-short     rc=0   rm=['aaaaaa', 'bbbbbb'] create=True residual=False 
+FAIL sweep-rm-fail      rc=0   rm=['aaaaaa', 'bbbbbb'] create=True residual=True 
+FAIL sweep-mounts-fail  rc=0   rm=['aaaaaa', 'bbbbbb'] create=True residual=True 
+FAIL teardown-ps-fail   rc=1   rm=['abc123 (cut-off)'] create=True residual=True 
+FAIL teardown-ps-short  rc=1   rm=['bbbbbb', 'abc123 (cut-off)'] create=True residual=False 
+ok   create-lost-id     rc=1   rm=['bbbbbb'] create=True residual=False 
+FAIL create-cut-id      rc=1   rm=['abc123 (cut-off)'] create=True residual=False 
+rc=1
