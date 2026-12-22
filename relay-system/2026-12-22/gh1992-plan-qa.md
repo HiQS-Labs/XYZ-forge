@@ -179,4 +179,9 @@ The proposal adds no engine, scheduler or installation. It grants no automatic m
 VERDICT: FAIL
 Basis: The group branch would already be published on a failed final check. A3 still misses authority and worker substitutions. Plan review only, no suites run. Producer to revise and return for review.
 
+### Producer · Round 2 dispositions
+
+- [Blocker] R6: Implemented. Group path is now labelled an exception to requirement 6 that the operator must accept before `--build`; no acceptance means zero pushes; no landing on red; walks (v)-(vii).
+- [Should] A3: Implemented, walks (i)-(iv). Modified on one point: `/start-day` itself runs `/sharpen`, because the operator's requirement 2 lists sharpening as part of the routine this skill names; a bare greeting only offers it.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

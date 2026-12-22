@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA r1 (Codex, FAIL) dispositioned. | Plan QA r2, then write the skill. |
+| Plan QA r2 (Codex, FAIL) dispositioned. | Plan QA r3, then write the skill. |
 
 ## Requirements (operator prompt, 2026-12-22)
 
@@ -72,19 +72,19 @@ goal: >
 
 ### Authority by trigger
 
-- **Greeting only** ("good morning"): read-only. Draft the ledger body and Slack message in chat, look up the merge plan, offer the writes and supervision.
+- **Greeting only** ("good morning"): read-only. Draft the ledger body and Slack message in chat, look up the merge plan, offer the writes, the `/sharpen` pass and supervision.
 - **`/start-day` or "start my day"**: also authorizes the ledger body update under `yesterday-today` step 7's guard, and `merge-prepare` on an already script-maintained plan issue. No plan issue: suggest one and wait (`merge-prepare` would create it at once). Hand-written plan issue: ask first (`merge-prepare` replaces its body).
 - **Never implied by either:** claim publication, Slack send, merge, plan creation, skill install. `/advance` and `/8-minutes` run only when the operator's invocation names them or they say yes; reuse of sessions follows their owner rules.
 
 ### Merge rule (requirement 6)
 
-No existing owner path pushes a locally sequenced queue straight to the integration branch after a full suite. The skill therefore never claims to. The only path it may propose as meeting the requirement is group landing where the repo enables `group_build`: (a) `merge-cleanup --build` folds the pinned PRs locally and opens one aggregate PR; its gated branch push is **not** proof of full suite plus lint; (b) the repo's full suite and lint run on that group head in a disposable full clone and are recorded; (c) only then is the aggregate PR landed as a separate `merge-cleanup` step. Anything else (`group_build` off, one PR, ineligible or conflicting PRs, a red or unrun suite): stop and ask. No automatic direct-mode fallback.
+No existing owner path meets requirement 6 exactly, and the skill says so. The nearest is `merge-cleanup` group landing (only where the repo enables `group_build`; Forge does not). Its build pushes a `group/<slug>` branch **before** the full suite can run on the folded head, so it is an exception, not compliance: before `--build`, the skill states this and asks the operator to accept it. On acceptance: build per the owner's rules, run the repo's full suite and lint on the group head in a disposable full clone and record them, and only on green offer the separate landing step. Without acceptance, with `group_build` off, with one PR or ineligible/conflicting PRs, or with a red or unrun suite: stop, push nothing further, and ask. No automatic direct-mode fallback.
 
 ## Acceptance
 
 - [ ] A1 The skill exists with `name: start-day` and the three triggers; absent on base.
 - [ ] A2 Requirements 1-7 each map to a line in the skill (recorded). Red control: deleting one step's lines makes the check report it.
-- [ ] A3 Walking the written skill for a bare "good morning" with an existing ledger and no plan issue yields no body edit, no `merge-prepare` run, no timer, no send; the same walk for `/start-day` yields no plan creation, claim, send or merge. A candidate doing any of these fails.
+- [ ] A3 Walking the written skill for a bare "good morning" with an existing ledger and no plan issue yields no body edit, no `merge-prepare` run, no timer, no send; the same walk for `/start-day` yields no plan creation, claim, send or merge. A candidate doing any of these fails. Further manual walks, each must pass: (i) greeting does not run `/sharpen`; (ii) Haiku workers unavailable → that step stops with an explanation, no solo or model substitute; (iii) `/start-day` without a supervision request arms no timer; (iv) a hand-written plan issue is not passed to `merge-prepare` without a yes, a script-maintained one is; (v) `group_build` off → no build, no direct fallback; (vi) group path not accepted → zero pushes; (vii) failing lint on the group head → no landing.
 - [ ] A4 Every relative skill link resolves; `test/path-integrity.sh`, `test/gh589-skill-viewer.sh` pass.
 - [ ] A5 Smoke: run the read-only preflight from the skill (ledger and merge-plan discovery) on this repo and on a date with no ledger; observed output recorded, nothing written.
 - [ ] A6 No file under `test/`, no `validate.sh` change (GH-831).
