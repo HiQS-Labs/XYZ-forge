@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -103,5 +103,32 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The CWD fix works, but the recipe still allows reviewed modules on the host import path. I swept the complete delta, Container Safety Rail and retained evidence. No other serious pre-existing defect found in scope.
+
+- [Blocker] Observed input: `skills/2-daily/review-code-xyz/SKILL.md:743-745` promises isolation. At lines 763, 765 and 811, `-I` still processes environment site-packages. With a path-only `.pth` pointing at the checkout, the following probe from the repo root exited 0. From an outside CWD it printed `0 ModuleSpec(name='releases_app', loader=<_frozen_importlib_external.SourceFileLoader ...>, origin='.../rtl-wt.UlUiDj/utils/py/releases_app.py')` then `1 None`. This demonstrates discoverability without executing reviewed code.
+
+```sh
+python3 -I -B - <<'PY'
+import pathlib, subprocess, tempfile, venv
+with tempfile.TemporaryDirectory(dir=".relay-scratch/tmp") as d:
+    v = pathlib.Path(d).resolve()
+    venv.EnvBuilder(symlinks=True, with_pip=False).create(v)
+    site, = v.glob("lib/python*/site-packages")
+    (site/"editable.pth").write_text(str(pathlib.Path.cwd()/"utils/py")+"\n")
+    for flags in (["-I"], ["-I","-S"]):
+        subprocess.run([v/"bin/python3", *flags, "-c", "import importlib.util as u, sys; print(sys.flags.no_site, u.find_spec('releases_app'))"], cwd=v, check=True)
+PY
+```
+
+  Affected scope: All three helpers when the selected Python environment references the reviewed checkout, e.g. an editable installation. Site initialization precedes the recipe imports. Use a trusted interpreter outside the checkout with `-I -S` at all three sites and update the instruction and manual witness.
+  Falsifier: Under the current recipe flags, the same path-only input would have to yield `None` from the outside CWD. It only did so with site initialization disabled. Repeat with the revised flags and retain the clean and collision results.
+- [Pass] The scoped change preserves deadline arguments, selector stdin and cleanup flow (`SKILL.md:761-773,805-831`). `sed -n '756,831p' skills/2-daily/review-code-xyz/SKILL.md | sed 's/^   //' | bash -n` exited 0. The retained stand-in reports six successful after cases with nine calls each (`TESTS-RESULTS/2026-12-22+GH-1977/host-import-before-after.txt:8-14`). No new suite in the delta. No Docker, executable fixture or suite run here.
+
+Handing off to Producer (claude) for the isolation fix and evidence refresh.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
