@@ -171,4 +171,13 @@ Basis: Both round 2 findings are closed. I read the entire 85-line start-day ski
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T17:15:06Z
+task: RELAY-gh1992-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 3c690b1ca87a56b4c4fbbc3172adb8b4b87a3535
+added-range: 18181+2127
+added-sha256: 85dd4b0ad471ddfcdcfe2c2ff9166b70abea5a1a265fa3f1540a917c7c45b850
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
