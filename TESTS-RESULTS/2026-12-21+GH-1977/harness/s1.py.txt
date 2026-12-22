@@ -44,6 +44,7 @@ CHECKS = [
  ('C12.2', 'code', 'rail', 'The reviewed change is untrusted', ['The protocol never auto-runs anything the reviewed head', 'including in Phase 1 reproductions', 'Read the engine and major version from the base revision only', 'Never `--privileged`']),
  ('C12.3', 'code', 'rail', 'Cached stock DB images only', ['Cached stock DB images only', 'No pull, no build, no registry lookup', '`RepoDigests` entry for that official repository name', 'Launch the inspected ID', '`base engine major undeclared`', 'Known limit']),
  ('C12.4', 'code', 'rail', 'Isolate and bound', ['`--tmpfs` on every', '`--network none` and `docker exec`', '**all reviewed or otherwise untrusted SQL**', '`-p 127.0.0.1::<port>`', 'Before Docker Engine 28']),
+ ('C12.4b', 'code', 'rail', 'Isolate and bound', ['--cap-drop=ALL --security-opt=no-new-privileges', "start as the image's own database user", 'never drop a flag to\n   make it start']),
  ('C12.5', 'code', 'rail', None, ['One probe is one `bash` script run, and it owns its container', '**One monotonic deadline**', '**one shared 30 s deadline per phase**', '`CLOCK_MONOTONIC`', 'sweep || exit $?', 'rm -fv', 'residual uncertainty']),
  ('C12.6', 'code', 'rail', None, ['Age alone never proves a container is orphaned', 'owning script process gone', 'Never run\n   `docker system prune`', 'os.kill(int(pid), 0)']),
  ('P1', 'pr', 'FM', None, ['argument-hint: "<PR# or PR URL> [--deep | --super] [--no-docker]"']),

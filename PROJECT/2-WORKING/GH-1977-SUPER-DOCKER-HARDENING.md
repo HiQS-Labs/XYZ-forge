@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Built (container hardening flags added after the landing hold; awaiting independent review of the new head)
+status: Built (GLM 5.3 Max review approved the skill text at `7894ff048`; its record findings fixed; awaiting landing)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,7 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| The probe recipe now drops all capabilities and blocks privilege gain (see [dispositions](#hardening-flags-disposition-2026-12-21)). The Codex re-review passed `21dde16ed`, before this change. | Independent review of the new head, then landing. |
+| The probe recipe now drops all capabilities and blocks privilege gain (see [dispositions](#hardening-flags-disposition-2026-12-21)). The Codex re-review passed `21dde16ed`, before this change. GLM 5.3 (Max) then approved `7894ff048` with 0 blockers. | Landing. |
 | Landing hold fixed: failed container listings and removals now stop the probe (see [dispositions](#landing-hold-dispositions-2026-12-21)). | Codex re-review of the new head, then landing. |
 | Post-Build QA Round 2 (Codex) passed 6 of 7 items (identifier scrub: 0 hits) and returned one defect, the `r-b8` red arm, which is remediated (see [dispositions](#post-build-qa-dispositions-round-2)): a strict inversion re-run and a trace-driven B8 oracle. Earlier: Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Re-check of the one Round 2 item, then Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
 
@@ -48,7 +48,7 @@ goal: >
 
 - **Issue:** [#1977](https://github.com/HiQS-Labs/XYZ-forge/issues/1977) and its
   [consult dispositions comment](https://github.com/HiQS-Labs/XYZ-forge/issues/1977#issuecomment-7923313981).
-- **Ledger read-back:** `rmi-01MAD1DPA70FTFVJKXTZ7VYDY4`, `rated 70/65/50/65`, no `ovr`.
+- **Ledger read-back:** `rmi-01MADMEGNC71ECFN630PCSS1N5`, `rated 70/65/50/65`, no `ovr`.
 
 | Axis | Score | Rationale |
 |---|---|---|
@@ -196,6 +196,9 @@ Proposed wording and code are binding on meaning; small phrasing changes are all
 renumber any existing heading (cross-file anchors depend on them).
 
 ### 4.1 `skills/2-daily/review-code-xyz/SKILL.md`
+
+> **Superseded recipe:** this is the approved blueprint, kept as history. The landing hold fix and the hardening flags
+> changed the rail and the recipe afterwards; the committed `SKILL.md` governs.
 
 Edits at or above `:208` extend existing lines without adding any, so the `:208` example anchor at `:445`
 stays true. Verify it after editing; if it moved, update the example.
@@ -548,7 +551,7 @@ GH-1587 pinned strings that must stay verbatim: `TOCTOU interleaving`, `sibling-
 All receipts go to `TESTS-RESULTS/2026-12-21+GH-1977/` (`SUMMARY.md`, `provenance.jsonl`), with repo-relative
 paths and no private names. Mutating runs use a disposable full clone named `<task folder>-verify`.
 
-1. After Codex plan QA approves: `roadmap update --gid rmi-01MAD1DPA70FTFVJKXTZ7VYDY4 --accepted-start`, then
+1. After Codex plan QA approves: `roadmap update --gid rmi-01MADMEGNC71ECFN630PCSS1N5 --accepted-start`, then
    `gate_receipt.py attempt-start`. → expect the row `In progress` and a nonempty attempt context.
 2. Edit `review-code-xyz` (C1–C13). → expect GH-1587 pins present and `:445` still citing the right line.
 3. Edit `review-pr-xyz` (P1–P6). → expect links to resolve to headings that exist.
@@ -709,6 +712,10 @@ Source: a held-out calibration run of the skill at `769f41282`. The PR descripti
 
 Evidence: `TESTS-RESULTS/2026-12-21+GH-1977/docker/d8-hardening-flags.txt`. MySQL and MariaDB were not cached, so
 `--user mysql` under these flags is untested.
+
+Independent review: GLM 5.3 (Max) on `7894ff048`, Approved, 0 blockers. Its four record findings are fixed: the re-runs
+after D8 now have a receipt (`static/rerun-after-hardening-flags.txt`), the ledger ID here and in the PR description is
+current, §4.1 is marked superseded, and S1 pins the flag wording (C12.4b). No skill text changed for them.
 
 ## Post-Build QA Dispositions (Round 1)
 
