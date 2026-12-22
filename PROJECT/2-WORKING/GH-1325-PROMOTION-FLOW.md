@@ -244,3 +244,7 @@ never merges, live dispatch not exercised), `phases 8` (the eight ordered implem
 ## Lessons Learned (For Future Agents)
 
 - `NO_ENTRY`. Candidate lessons (check every commit's paths, not the endpoint diff; fetch with explicit destinations) rest on one review thread and one implementation, with the change set `confounded` (several fixes landed together), so no `LESSONS-LEARNED.md` entry is admitted.
+
+## Merge evidence
+
+- PR #1968 merged 2026-12-22 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

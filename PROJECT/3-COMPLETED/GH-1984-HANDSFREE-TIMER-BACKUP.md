@@ -2,9 +2,9 @@
 gh_issue: 1984
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1984
 title: "handsfree: honor explicit timer requests as a backup to native completion events"
-status: Implemented — awaiting final Codex QA and PR
+status: Complete
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 owner: Noel Saw
 doc_type: feedback
 branch: docs/XYZ-forge-gh1984-handsfree-timer-backup-2026-12-21
