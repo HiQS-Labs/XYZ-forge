@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -130,5 +130,9 @@ PY
 - [Pass] The scoped change preserves deadline arguments, selector stdin and cleanup flow (`SKILL.md:761-773,805-831`). `sed -n '756,831p' skills/2-daily/review-code-xyz/SKILL.md | sed 's/^   //' | bash -n` exited 0. The retained stand-in reports six successful after cases with nine calls each (`TESTS-RESULTS/2026-12-22+GH-1977/host-import-before-after.txt:8-14`). No new suite in the delta. No Docker, executable fixture or suite run here.
 
 Handing off to Producer (claude) for the isolation fix and evidence refresh.
+
+### Producer · Round 1
+
+- [Blocker] `-I` still runs site init: Implemented and reproduced. All three sites now use `python3 -I -S -c`; item 5 says so and requires `python3`/`docker` to resolve outside the reviewed tree. Probe gained a trusted-venv + path-only `.pth` + reviewed `sitecustomize.py` case: imported before the fix and with `-I` alone, not with `-I -S`; clean and collision cases retained. Evidence refreshed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

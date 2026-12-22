@@ -1,3 +1,4 @@
+# probe interpreter: /usr/bin/python3 (no stock sitecustomize, so the .pth case can execute one)
 == before (6f9485a29)
 clean          exit=0 host_imported=False docker_calls=9 create=True
 subprocess.py  exit=1 host_imported=True docker_calls=0 create=False
@@ -5,10 +6,20 @@ json.py        exit=1 host_imported=True docker_calls=3 create=False
 calendar.py    exit=0 host_imported=True docker_calls=9 create=True
 time.py        exit=0 host_imported=False docker_calls=9 create=True
 os.py          exit=0 host_imported=False docker_calls=9 create=True
-== after
+sitecustomize.py exit=0 host_imported=True docker_calls=9 create=True
+== -I only
 clean          exit=0 host_imported=False docker_calls=9 create=True
 subprocess.py  exit=0 host_imported=False docker_calls=9 create=True
 json.py        exit=0 host_imported=False docker_calls=9 create=True
 calendar.py    exit=0 host_imported=False docker_calls=9 create=True
 time.py        exit=0 host_imported=False docker_calls=9 create=True
 os.py          exit=0 host_imported=False docker_calls=9 create=True
+sitecustomize.py exit=0 host_imported=True docker_calls=9 create=True
+== after (-I -S)
+clean          exit=0 host_imported=False docker_calls=9 create=True
+subprocess.py  exit=0 host_imported=False docker_calls=9 create=True
+json.py        exit=0 host_imported=False docker_calls=9 create=True
+calendar.py    exit=0 host_imported=False docker_calls=9 create=True
+time.py        exit=0 host_imported=False docker_calls=9 create=True
+os.py          exit=0 host_imported=False docker_calls=9 create=True
+sitecustomize.py exit=0 host_imported=False docker_calls=9 create=True
