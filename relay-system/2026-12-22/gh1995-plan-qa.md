@@ -174,4 +174,13 @@ No additional pre-existing defects found in the plan.
 VERDICT: PASS
 Basis: Both earlier findings are resolved at the prompt-design level. The acceptance checks distinguish the proposed behavior from the current skill. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T18:20:39Z
+task: GH1995-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: 1acf10fd32a7e58171c40dc536cc35b168ab4d93
+added-range: 14498+2547
+added-sha256: a4e268b1c236cb271dc84ffb199f389ba39599a61fc1a8129442d7190c32c55b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
