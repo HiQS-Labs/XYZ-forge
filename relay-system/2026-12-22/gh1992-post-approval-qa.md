@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 2
 
 ## Review instructions
@@ -136,5 +136,27 @@ Handing off to Producer (claude-a) for the step 6 correction and evidence.
 ### Producer · Round 1 dispositions
 
 - [Blocker]: Implemented, your first option. The refresh is now offered, not implied by `/start-day`; the closure effect is stated and needs a yes; the missing-target stop stays. A code guard is filed as #1994. Evidence: the walk appended to `pr-review.log`.
+
+### Reviewer (codex)
+
+swept file: yes
+VERDICT: PASS
+Basis: The Producer implemented the consent option from round 1. The operator now decides whether to accept duplicate closure before the pinned refresh. No other pre-existing defects or regressions found in the full start-day skill.
+
+- [Pass] Close the blocker. Keep `skills/2-daily/start-day/SKILL.md:27-28,59-64`. With #11 inspected, no yes means no refresh. A yes accepts closure of #12 if discovered by the publisher. Missing #11 still stops without retry. This matches `skills/2-daily/merge-prepare/SKILL.md:65-68` and `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3824-3835,3904-3909`. The publisher still closes duplicates. The fix governs consent.
+- [Pass] Keep the manual controls in `TESTS-RESULTS/2026-12-22+GH-1992/pr-review.log:20-23`. Independent text probe (exit 0, each phrase returned `1 0` for original and deletion, respectively):
+
+  ```sh
+  python3 - <<'PY'
+  from pathlib import Path
+  s=Path('skills/2-daily/start-day/SKILL.md').read_text()
+  for x in ('A merge plan refresh is offered, not implied','also closes, as superseded','run only on a yes','stop; do not rerun without it'):
+   print(x, s.count(x), s.replace(x,'').count(x))
+  PY
+  ```
+
+- [Pass] Retain the name fallback and date/URL handoff at `skills/2-daily/start-day/SKILL.md:15-18,38-43,51`. The linked owner names still match. The planner accepts the timezone and selects the canonical issue (`skills/2-daily/daily-planner/SKILL.md:153,167`), and the editor accepts its URL and checks the live body (`skills/2-daily/yesterday-today/SKILL.md:13,27-36,109-113`).
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
