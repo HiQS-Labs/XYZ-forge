@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -108,5 +108,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+A morning greeting starts a themed first pass on today's existing ledger. Three Haiku 5.5 workers cross-check recent activity before sharpening, and the team gets a compact Slack draft. The parent coordinates reusable sessions, reviews results and keeps merges tied to one daily plan.
+
+**How the existing system works, per this document**
+
+Daily-planner settles the goal and handles individual claims. Yesterday-today updates the shared body under a guard and checks it with Codex, while sharpen returns suggestions. Merge-prepare maintains the issue and merge-cleanup owns landing, with group builds disabled here.
+
+**What it's not**
+
+This is a prompt-only workflow. It adds no scheduler, installation, Slack send or new landing mechanism.
+
+**Source-backed assessment** (plan lines refer to `PROJECT/2-WORKING/GH-1992-START-DAY-SKILL.md`, skill names to their cited SKILL.md files)
+
+- [Blocker] R6 conflates building and landing.
+  Observed input: Plan:41,49,73–75 treats enabled group build as the one-push landing path. merge-cleanup:393–395,404–410,416–419 publishes a branch and aggregate PR only, then lands separately. A gated push does not establish full suite plus lint before push (merge-cleanup:118–122, .merge-cleanup.json:3–5).
+  Affected scope: Even an opted-in repo with two eligible PRs. Extend the stop-and-ask rule to any unsupported sequence or check order. Reference the owner's build and separate landing steps, with no automatic direct fallback.
+  Falsifier: Show an owner path on those two pins that runs the requested intermediate checks, full suite and lint before one integration push. A group PR URL alone fails.
+- [Should] A3 relies on an approval step that does not exist and misses the greeting case.
+  Observed input: Plan:48,67,81 vs merge-prepare:50–65. Zero plans causes immediate creation under --publish. One handwritten plan causes replacement. “Good morning” alone also lacks the update request required by yesterday-today:112–113 and the timer request required by 8-minutes:8 and advance:221–226.
+  Affected scope: Greeting-only runs. Make A3 require a draft pending approval, read-only plan lookup and explicit assent before publication, and an offer of supervision. Reference sharpen:12,41–42 for explicit invocation and unavailable pinned workers, and 8-minutes:18 for owner-controlled reuse.
+  Falsifier: Walk “good morning” with an existing ledger and no plan through A3. A candidate that calls merge-prepare immediately, edits the body or arms a timer must fail. Explicitly requested actions remain subject to owner rules.
+- [Pass] R1–7 are listed (plan:36–42). A1 rejects unchanged base and A2 targets missing steps (plan:79–80). Keep the line map and check R2's exact model and ordering. Daily-planner:131,169–171,185–187 supports goal and claim handling. Use yesterday-today:20–23,31–37 for A5 to avoid local engine writes, and reference :103–117 for header preservation, deploy sheet precedence, guarded publication and independent validation.
+- [Nit] Plan:52,56. The small edit estimate matches :67–69. One reported use supports a proposed daily cadence only. Label daily frequency as expected and qualify the historical search by scope or cite its evidence. Local query `cd skills/2-daily && rg -ni 'good morning|start my day|start-day' .. -g SKILL.md | head -15` exited 0 with only `../2-daily/daily-planner/SKILL.md:131`. PR and issue history remains unverified.
+
+VERDICT: FAIL
+Basis: R6's enabled path cannot deliver the stated result and A3 needs explicit checks for authority. No other pre-existing plan defects found. Producer to revise the plan and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
