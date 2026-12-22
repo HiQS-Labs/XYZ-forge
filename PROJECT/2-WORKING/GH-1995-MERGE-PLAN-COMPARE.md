@@ -84,6 +84,12 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
 Rollback: revert the one commit. Blast radius: prompt text of one skill; no new GitHub write type (the
 carry-over is a comment on a plan issue, already in the skill's write list).
 
+## Follow-up (CodeRabbit on PR #1996)
+
+- Closure race: the agent closes only the compared plans and re-runs without `--plan-issue`, so an unread
+  newcomer gives exit 6 instead of being closed. Replaces the `--plan-issue N` closing path in step 3a.
+- Interrupted run: step 10 reads the archive and carry-over comments on every run.
+
 ## Acceptance
 
 - [ ] The exit 6 path directs a per-candidate comparison against the live facts from the same run.

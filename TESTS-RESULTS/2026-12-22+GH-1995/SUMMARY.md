@@ -44,3 +44,8 @@ close #1975 or #1991 with nothing carried. Verdict: PASS.
 - The command now takes `$INTEGRATION` from the run and quotes it; no plan or comment text reaches the shell.
 - `INTEGRATION=development; git ls-remote origin "refs/heads/$INTEGRATION"` → `c8531ce5c4cabf6f65265323cffa4b56658186f4 refs/heads/development`.
 - Red control: the previous `<integration>` placeholder named no source, so a plan's own branch name could be pasted in unquoted.
+
+## Follow-up: CodeRabbit on PR #1996 (walked on the text against `publish_plan`, not executed)
+- Third plan appears after the re-read: only the compared loser is closed by hand; the re-run without
+  `--plan-issue` sees two candidates, exits 6 and writes nothing. Before this fix it was closed unread.
+- Run stops after closing, before step 10: the next run reads the "Carried over" comment in step 10.

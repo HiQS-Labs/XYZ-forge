@@ -93,14 +93,16 @@ never a criterion: ledger and changelog edits make every PR conflict.
    - **After the pick, look again:** list the open plan issues (label `merge-plan`, or titled starting
      "Merge plan" or "Merge sequence", never `merge-batch`) and re-read their bodies and all comments
      against the saved copies. A candidate added or gone, **any** change to a body or comment, or a failed
-     read: compare again and get a fresh pick. Only an identical, complete re-read proceeds. The re-run
-     closes every other candidate it finds, including one nobody has read.
+     read: compare again and get a fresh pick. Only an identical, complete re-read proceeds.
    - **Then carry over, before anything is closed:** post one comment on the picked issue, "Carried over
      before closing #B", listing every unlifted hold and condition, open unknown and still-open ruling or
      ASK from the plans to be closed, each with its source URL and the head SHA it was made on. Nothing to carry: say so in the
      report and post nothing. If the comment fails, do not re-run.
-   - **Re-run** step 3 with `--plan-issue N`: the others are closed as superseded, so only one stays
-     open. Then step 10 puts the carried items into the picked issue's sections.
+   - **Close only the plans you compared,** yourself: `gh issue close N --comment "Superseded by #M."`
+     for each one the operator did not pick. Do not pass `--plan-issue` here: it closes every other
+     candidate the script finds, including one that appeared after your re-read and nobody has read.
+   - **Re-run** step 3 as written, without `--plan-issue`. One open plan is left, so it publishes; a
+     newcomer makes it exit 6 again with nothing written, and you compare again.
 
 4. **Rule on every NEEDS RULING row.** Open the receipt or review the row names. Decide READY or
    NOT READY and write the reason beside it: who reviewed, on which model family if it claims to be
@@ -146,14 +148,16 @@ never a criterion: ledger and changelog edits make every PR conflict.
     when the plan changes. Write your rulings, ASK, top 3, group names and QA sweeps, conflicts and
     unknowns in the sections **below** the markers, using this run's output. Edit a section only when its
     text actually changes, so an unchanged day stays quiet. Never add the `merge-batch` label.
-    **After a takeover or a duplicate pick, restore what was said before.** Taking over a hand-written
-    issue moves its body into a "Previous plan body" comment and leaves these sections empty. Read that
-    comment and any "Carried over" comment, and bring every still-live hold, condition, unknown, ruling
-    and ASK into the sections. Re-rule a stale ruling on the current head; a hold stays until it is lifted, even if the
-    head moved.
+    **On every run, restore what was said before.** Taking over a hand-written issue moves its body into a
+    "Previous plan body" comment and leaves these sections empty, and a run can stop after closing
+    duplicates and before this step. Read the plan issue's "Previous plan body" and "Carried over"
+    comments, if any, and make sure every still-live hold, condition, unknown, ruling and ASK is in the
+    sections. Re-rule a stale ruling on the current head; a hold stays until it is lifted, even if the
+    head moved. When one is lifted or resolved, say so in the sections so a later run does not bring it
+    back.
 
 11. **Offer the actual cleanup sequence.** After successful publication and the caller sections above
-    (including a successful `--plan-issue N` rerun after the operator picks a duplicate survivor),
+    (including a successful re-run after the operator picks a duplicate survivor),
     name the surviving issue by **repository, number and URL**. Ask: "Run `/merge-cleanup` using
     merge-plan issue <URL> and this safe selection: `--prs <exact ordered pins>`?" This offers the
     full skill sequence, not another plan refresh. A decline, no answer or an unattended run leaves
