@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
-ROUND: 1 / 4
+NEXT: Producer
+STATUS: Approved
+ROUND: 4 / 4
 
 ## Plan QA instructions (GH-1992)
 
@@ -217,5 +217,31 @@ Basis: The existing phrase gains shared write authority without a corresponding 
 
 - [Should] A3 alias: Implemented as proposed. "start my day" now behaves as the greeting; only explicit `/start-day` authorizes writes. Walk (i) covers the alias.
 - Scope of review 4 (restricted): verify that this disposition closes the finding and introduces no regression. Frozen candidate: the plan at the commit carrying this block. No fifth review.
+
+### Reviewer · Round 4
+
+swept file: no
+
+Final verification allowance consumed. Scope limited to the Round 3 alias fix and directly caused regressions.
+
+**What this proposes**
+
+Both morning phrases produce drafts in chat and offer the next steps. The explicit command can update the ledger and refresh a maintained plan.
+
+**How the existing system works, per this document**
+
+Daily-planner currently recognizes “start my day” and handles claims. Yesterday-today guards body edits, merge-prepare publishes the plan and sharpen supplies read-only feedback.
+
+**What it's not**
+
+A bare phrase grants no publication or sharpening authority. Neither trigger alone starts supervision.
+
+**Source-backed assessment** (plan = `PROJECT/2-WORKING/GH-1992-START-DAY-SKILL.md`, skill names refer to their SKILL.md files)
+
+- [Pass] Round 3 A3 alias finding closed. Plan:67–68,75–78 keeps discovery and drafts available while reserving writes for explicit requests. `rg -n -i 'start my day' skills -g SKILL.md` exited 0 with only daily-planner:131. Its “Starting the day or confirming a goal grants no write permission” (:185) survives the proposed routing change. Keep yesterday-today:112–113 and sharpen:12–15 as the authority references.
+- [Pass] Manual A3(i) counterexample at plan:88. With an existing ledger and a changed maintained checklist, applying the old explicit-command route to “start my day” rewrites the checklist and comments (merge-prepare:63–64). That fails “no edit, no publish”. Adding only an unsolicited sharpen pass also fails “no `/sharpen` run”. The revised preview passes both conditions and the explicit refresh-and-sharpen request still proceeds under owner guards. No directly caused regression found.
+
+VERDICT: PASS
+Basis: The last open finding is resolved. Approval covers the plan only. Implementation evidence and manual checks remain due under plan:70,88–90. No suites run. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
