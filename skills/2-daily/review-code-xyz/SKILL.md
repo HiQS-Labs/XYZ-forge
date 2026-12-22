@@ -723,7 +723,11 @@ execution authority; it only narrows what is already permitted.
 4. **Isolate and bound.** Synthetic per-run credentials and fixture data only. Put `--tmpfs` on every
    volume path the image declares; tmpfs counts against `--memory`. Mount only required source paths,
    `:ro`, never `.git` or secrets. Turn off crash durability settings only when durability is not under
-   review. Create no network and no named volume. Run probes one at a time, at most 10 probe scripts and
+   review. Drop every capability and block privilege gain (`--cap-drop=ALL --security-opt=no-new-privileges`).
+   Stock entrypoints then cannot `chown` or switch user, so start as the image's own database user (`AS` in the
+   recipe): `postgres`, `redis`, or `mysql` for MySQL and MariaDB. Postgres also needs `PGDATA` in a subfolder of
+   its tmpfs path. If an image still does not start, record `unavailable` with its error; never drop a flag to
+   make it start. Create no network and no named volume. Run probes one at a time, at most 10 probe scripts and
    30 minutes of Docker time per review run; record what is left as `skipped (timeout: probe budget spent)`. Known
    limit: container writes outside the tmpfs paths have no size cap; the probe budget and removal bound them.
    - **Default, pure SQL:** `--network none` and `docker exec`. Nothing is published. Wait for readiness
@@ -750,6 +754,7 @@ execution authority; it only narrows what is already permitted.
    ```bash
    # EP = checked endpoint; IMG = inspected sha256 ID; RUN = one collision-resistant id per review run
    # BUDGET_S = whole-probe budget (default 300); READY = the image's TCP-loopback readiness command (array)
+   # AS = start as the image's database user (array): Postgres (--user postgres -e PGDATA="$DATA_DIR/pgdata"), Redis (--user redis)
    D=(env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H "$EP")
    FIND="${D[*]} ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=$RUN"
    T='import subprocess,sys,time
@@ -811,12 +816,15 @@ execution authority; it only narrows what is already permitted.
    DEADLINE=$(at "$BUDGET_S") || exit
    tried=1
    cid=$(wd "$DEADLINE" "${D[@]}" create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 \
+     --cap-drop=ALL --security-opt=no-new-privileges "${AS[@]}" \
      --log-driver local --log-opt max-size=10m --log-opt max-file=2 \
      --tmpfs "$DATA_DIR" --label xyz.super.review=1 --label "xyz.super.run=$RUN" \
      --label "xyz.super.owner=$$" --label "xyz.super.host=$(hostname)" -e "$CRED" "$IMG") || exit
    wd "$DEADLINE" "${D[@]}" start "$cid" >/dev/null || exit
    until wd "$DEADLINE" "${D[@]}" exec "$cid" "${READY[@]}" >/dev/null 2>&1; do
      [ $? -ne 124 ] || exit 124   # budget spent: never ready
+     up=$(wd "$DEADLINE" "${D[@]}" inspect -f '{{.State.Running}}' "$cid") || exit
+     [ "$up" = true ] || { wd "$DEADLINE" "${D[@]}" logs --tail 5 "$cid" >&2; exit 1; }   # died at startup: show why
      sleep 1
    done
    # fixture load and probes, same budget: wd "$DEADLINE" "${D[@]}" exec -i "$cid" ... ; 124 = timeout

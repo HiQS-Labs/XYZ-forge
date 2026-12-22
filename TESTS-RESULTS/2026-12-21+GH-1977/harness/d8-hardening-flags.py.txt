@@ -1,0 +1,35 @@
+# D8: run the recipe extracted from SKILL.md on cached stock images; usage: d8-hardening-flags.py SKILL.md
+import re,subprocess,sys,tempfile,textwrap,os
+t=open(sys.argv[1]).read()
+raw=textwrap.dedent(re.search(r'   ```bash\n(   # EP = checked.*?)\n   ```',t,re.S).group(1))
+sw=textwrap.dedent(re.search(r'   ```python\n(   # argv: <now.*?)\n   ```',t,re.S).group(1))
+EP=subprocess.check_output(['docker','context','inspect','-f','{{.Endpoints.docker.Host}}'],text=True).strip()
+def dk(*a): return subprocess.run(['docker','-H',EP,*a],text=True,capture_output=True).stdout.strip()
+def ids(k): return sorted(dk(*k).split())
+PG=("/var/lib/postgresql/data",'pg_isready -h 127.0.0.1 -U postgres','--user postgres -e PGDATA="$DATA_DIR/pgdata"')
+RD=("/data",'redis-cli -h 127.0.0.1 ping','--user redis')
+SQL="create table parent(id int primary key); create table child(pid int references parent); insert into parent values (1); insert into child values (1); select 'child_rows='||count(*) from child;"
+PGT=f'''wd "$DEADLINE" "${{D[@]}}" exec "$cid" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -Atqc "{SQL}"
+wd "$DEADLINE" "${{D[@]}}" exec "$cid" psql -h 127.0.0.1 -U postgres -c "delete from parent" 2>&1 | head -1'''
+RDT='wd "$DEADLINE" "${D[@]}" exec "$cid" redis-cli -h 127.0.0.1 set k v; wd "$DEADLINE" "${D[@]}" exec "$cid" redis-cli -h 127.0.0.1 get k'
+SHOW='''
+"${D[@]}" inspect -f 'cap_drop={{.HostConfig.CapDrop}} security={{.HostConfig.SecurityOpt}} user={{.Config.User}} net={{.HostConfig.NetworkMode}}' "$cid"
+echo "pid1 $("${D[@]}" exec "$cid" sh -c 'grep -E "^(CapEff|CapBnd|NoNewPrivs)" /proc/1/status' | tr -s '\\t\\n' ' ')"
+'''
+def run(name,img,e,tail,script=raw,AS=None,budget=60):
+    iid=dk('image','inspect','-f','{{.Id}}',img)
+    if not iid: print(f'--- {name}: {img} not cached, skipped'); return
+    d,ready,a=e; a=a if AS is None else AS
+    pre=f"EP={EP}\nIMG={iid}\nRUN=d8-$(uuidgen)\nBUDGET_S={budget}\nDATA_DIR={d}\nCRED=POSTGRES_PASSWORD=synthetic\nREADY=({ready})\nAS=({a})\nSWEEP=$(cat <<'PY'\n{sw}\nPY\n)\n"
+    f=tempfile.NamedTemporaryFile('w',suffix='.sh',delete=False); f.write(pre+script+SHOW+tail+'\n'); f.close()
+    r=subprocess.run(['/bin/bash',f.name],text=True,capture_output=True); os.unlink(f.name)
+    print(f'--- {name}: {img}\n{(r.stdout+r.stderr).rstrip()}\nrc={r.returncode}')
+C,V=('ps','-aq','--no-trunc'),('volume','ls','-q'); b=(ids(C),ids(V))
+run('candidate',"postgres:17.11-alpine",PG,PGT); run('candidate',"redis:7-alpine",RD,RDT)
+run('red: AS empty',"postgres:17.11-alpine",PG,PGT,AS='',budget=12)
+run('red: AS without PGDATA',"postgres:17.11-alpine",PG,PGT,AS='--user postgres',budget=12)
+run('red: AS empty',"redis:7-alpine",RD,RDT,AS='',budget=12)
+flags='     --cap-drop=ALL --security-opt=no-new-privileges "${AS[@]}" \\\n'.replace('     ','  ',1)
+assert flags in raw
+run('red: flag line removed',"postgres:17.11-alpine",PG,PGT,script=raw.replace(flags,''))
+a=(ids(C),ids(V)); print('container and volume ids unchanged:',a==b,'| labeled left:',len(ids(('ps','-aq','--filter','label=xyz.super.review=1'))))

@@ -53,7 +53,9 @@ taxonomy and the calibration rules, each answering a failure seen in review.
 
 | **D6 cleanup failures (landing hold fix)** | 10 cases on a fake docker: a failed or cut-off listing, a failed removal, unreadable mounts and a cut-off `create` ID never remove by a partial ID and never go on to `create`. Red: the text at `769f41282` fails 6 | `docker/d6-cleanup-failures.txt` |
 | **D7 main path after the hold fix** | `postgres:17.11-alpine`: rows loaded, FK violation raised, `NetworkMode=none`, limits and log cap present, container and volume counts unchanged | `docker/d7-main-path-after-hold-fix.txt` |
+| **D8 hardening flags** | Extracted recipe on cached `postgres:17.11-alpine` and `redis:7-alpine`: `CapDrop=[ALL]`, `no-new-privileges`, PID 1 has zero effective and bounding capabilities and `NoNewPrivs: 1`; FK violation raised, set/get ok, container and volume IDs unchanged. Reds: `AS` empty (both engines) and `AS` without `PGDATA` exit 1 with the entrypoint's error; flag line removed leaves a non-empty bounding set and `NoNewPrivs: 0`. MySQL and MariaDB not cached, not run | `docker/d8-hardening-flags.txt` |
 
+After D8's change, D6 (10/10), S1 (32/32), `gh778` (44/0) and `gh798` (21/0) were re-run and pass. D1–D5 and D7 ran without the flags.
 The hold fix changed the recipe after D1–D5 ran. D6 and D7 cover the changed parts; S1 (32/32), `gh778` (44/0) and `gh798` (21/0) were re-run on it.
 D1–D5 ran on the recipe and selector of `b74260e9a`; the `SKILL.md` commit after it (`15a402fa5`) does not touch the Container Safety Rail (it changes `review-pr-xyz` line 318 and one `review-code-xyz` sentence in Stage 3), and the extraction used for D4f is byte-identical to the one D1 ran on.
 After all runs: 0 labeled containers, volumes or networks (`docker/final-state.txt`); see Observation 6 for the one unattributed unlabeled volume from the first round.

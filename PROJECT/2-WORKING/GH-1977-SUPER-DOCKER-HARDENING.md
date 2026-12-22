@@ -1,6 +1,6 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Built (landing hold of 2026-12-21 fixed; awaiting Codex re-review of the new head)
+status: Built (container hardening flags added after the landing hold; awaiting independent review of the new head)
 created: 2026-12-21
 updated: 2026-12-21
 owner: operator (via /start-task)
@@ -33,6 +33,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
+| The probe recipe now drops all capabilities and blocks privilege gain (see [dispositions](#hardening-flags-disposition-2026-12-21)). The Codex re-review passed `21dde16ed`, before this change. | Independent review of the new head, then landing. |
 | Landing hold fixed: failed container listings and removals now stop the probe (see [dispositions](#landing-hold-dispositions-2026-12-21)). | Codex re-review of the new head, then landing. |
 | Post-Build QA Round 2 (Codex) passed 6 of 7 items (identifier scrub: 0 hits) and returned one defect, the `r-b8` red arm, which is remediated (see [dispositions](#post-build-qa-dispositions-round-2)): a strict inversion re-run and a trace-driven B8 oracle. Earlier: Post-Build QA Round 1 (Codex) returned four blockers, a D4f ruling, one should and one nit; all are remediated (see [dispositions](#post-build-qa-dispositions-round-1)): workstation identifiers scrubbed from the receipts **and** from the unpushed history, P5b closes the receipt conflict on the procedural-override route, B3/B4/B6/B7/B8/B10 re-run with structured oracles and per-assertion red arms, the D4f guard kept and proved by launch observation, the receipts compacted. Nothing is pushed. | Re-check of the one Round 2 item, then Final QA (Gemini) on the committed build. Then the hook check, push from a disposable full clone and the PR. |
 
@@ -694,6 +695,20 @@ section differs from the §4 blueprint copy of the recipe, `skills/2-daily/revie
 
 Evidence: `TESTS-RESULTS/2026-12-21+GH-1977/docker/d6-cleanup-failures.txt` (10 cases on a fake docker; the text at
 `769f41282` fails 6 of them) and `d7-main-path-after-hold-fix.txt` (one real container run, nothing left behind).
+
+## Hardening Flags Disposition (2026-12-21)
+
+Source: a held-out calibration run of the skill at `769f41282`. The PR description claimed `--cap-drop=ALL` and
+`--security-opt=no-new-privileges`; the skill text had neither.
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| 1 | Should | The recipe and rail item 4 lacked both flags | Added to both. |
+| 2 | Blocker (found while fixing 1) | With the flags alone, stock Postgres and Redis exit at startup: their entrypoints `chown` and switch user as root | The recipe starts as the image's own database user (`AS`); Postgres also gets `PGDATA` in a subfolder of its tmpfs path. |
+| 3 | Should (found while fixing 1) | An image that dies at startup used up the whole budget, and its error was lost with the container | The readiness loop stops when the container is no longer running and prints its last log lines. |
+
+Evidence: `TESTS-RESULTS/2026-12-21+GH-1977/docker/d8-hardening-flags.txt`. MySQL and MariaDB were not cached, so
+`--user mysql` under these flags is untested.
 
 ## Post-Build QA Dispositions (Round 1)
 
