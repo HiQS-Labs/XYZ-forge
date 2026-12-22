@@ -24,7 +24,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved (round 2); skill edited. | Smoke, final QA, PR. |
+| Final QA approved (round 2); smoke recorded. | PR ready; awaiting merge. |
 
 ## Operator request (verbatim)
 
