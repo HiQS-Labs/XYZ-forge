@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -183,5 +183,34 @@ Basis: The group branch would already be published on a failed final check. A3 s
 
 - [Blocker] R6: Implemented. Group path is now labelled an exception to requirement 6 that the operator must accept before `--build`; no acceptance means zero pushes; no landing on red; walks (v)-(vii).
 - [Should] A3: Implemented, walks (i)-(iv). Modified on one point: `/start-day` itself runs `/sharpen`, because the operator's requirement 2 lists sharpening as part of the routine this skill names; a bare greeting only offers it.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+A greeting produces a themed work ledger and a Slack draft in chat. An explicit start request also updates the existing ledger and refreshes a maintained merge plan. The parent coordinates reusable sessions and checks their work, with three Haiku 5.5 workers comparing recent activity before sharpening.
+
+**How the existing system works, per this document**
+
+Daily-planner settles the goal and owns claims. Yesterday-today guards and validates body edits, while sharpen supplies read-only suggestions. Merge-prepare maintains the issue and merge-cleanup publishes a group branch before a separate landing decision.
+
+**What it's not**
+
+The skill adds no scheduler or merge mechanism. Neither trigger sends Slack messages or authorizes landing.
+
+**Source-backed assessment** (plan = `PROJECT/2-WORKING/GH-1992-START-DAY-SKILL.md`, skill names refer to their SKILL.md files)
+
+- [Pass] R6 closed. Plan:41,81,87(v–vii) now distinguishes an accepted early push from compliance. An unaccepted push fails (vi) and landing after failed lint fails (vii). Keep explicit build approval and separate landing under merge-cleanup:393–410,416–419. Forge takes (v) per .merge-cleanup.json:1–7.
+- [Should] A3 remains open for the natural-language alias.
+  Observed input: “start my day” currently selects daily-planner:131,185–187 with no write permission. Plan:68,76 transfers that exact phrase to shared body edits and maintained-plan publication. Yesterday-today:112–113 requires an update request, and merge-prepare:63–64 can rewrite a checklist and post a comment. Plan:87 walks only the other two triggers. The Producer's rationale for a deliberately invoked routine does not address this existing phrase.
+  Affected scope: Bare “start my day” without an update or sharpening request. Route it through the greeting preview and offer the full routine. Keep R2 in the explicit command as a clearly advertised read-only sharpening step isolated from writes (sharpen:3,12–15,41–43). Reference the owners once.
+  Falsifier: Walk the alias with an existing ledger and a changed maintained checklist. A3 must reject an immediate edit, publish or unrequested sharpen pass. An explicit request to refresh both and sharpen should proceed under the owner guards. An operator designation of this exact phrase as assent to those actions would resolve the ambiguity.
+- [Pass] Remaining A3 changes cover greeting, unavailable workers, timer and plan type (plan:75–77,87 i–iv). Solo substitution fails (ii), an unsolicited timer fails (iii), and replacing a handwritten plan fails (iv). Keep advance:221–226 and 8-minutes:8,18 for supervision and reuse. Preserve yesterday-today:20–23,31–37,103–118 for discovery, header order and validation.
+- [Pass] Plan:36–42,56,67–70,85–90 covers all seven requirements and grounds effort and expected frequency. A1 rejects unchanged base and A2 checks omissions. `rg -n 'good morning|start my day|start-day' skills -g SKILL.md` exited 0 with only daily-planner:131. Historical GitHub search not independently repeated. No other pre-existing plan defects found.
+
+VERDICT: FAIL
+Basis: The existing phrase gains shared write authority without a corresponding acceptance walk. This is a plan review only. The walks are specified, no implementation runs claimed. Third review remains Open for the host's allowance decision before any further review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
