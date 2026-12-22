@@ -25,7 +25,7 @@ script, scheduler or merge path.
   step 1, judging the theme by `daily-planner`'s goal criteria; do not run the planner engine, which
   writes files.
 - **`/start-day`, the skill by name:** also the ledger body update (step 2, step 5), the read-only
-  sharpen pass (step 4) and refreshing a script-maintained merge plan (step 6).
+  sharpen pass (step 4). A merge plan refresh is offered, not implied (step 6).
 - **Never implied:** publishing a claim comment, sending Slack, merging, creating a plan issue,
   installing a skill.
 
@@ -58,9 +58,12 @@ script, scheduler or merge path.
      it runs.
    - More than one: ask which is active. Damaged markers: stop and say so.
    - Hand-written (no script markers): ask first, because `merge-prepare` replaces its body.
-   - One script-maintained plan: run `merge-prepare` to recalibrate it against today's open PRs,
-     passing `--plan-issue <number>` for the issue you inspected. If the publisher refuses because
-     that issue is no longer an open plan, stop; do not rerun without it.
+   - One script-maintained plan: offer to recalibrate it with `merge-prepare`, passing
+     `--plan-issue <number>` for the issue you inspected. Say that this also closes, as superseded,
+     any other plan issue that appears before it publishes, and run only on a yes. If the publisher
+     refuses because that issue is no longer an open plan, stop; do not rerun without it.
+     (A refresh-only guard is tracked in
+     [#1994](https://github.com/HiQS-Labs/XYZ-forge/issues/1994).)
 
 Then report: theme, ledger link, what the cross-check changed, the Slack draft, merge plan link,
 and what is waiting on the operator.

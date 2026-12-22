@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 2
 
@@ -132,5 +132,9 @@ Basis: The inspected issue is pinned, but the flag also authorizes closing other
   Fix: For a prompt-only change, offer the pinned refresh and require explicit acceptance of its duplicate-closure effect before running it. Otherwise defer automatic refresh until the publisher supports a single-candidate guard. Keep the missing-target stop.
 
 Handing off to Producer (claude-a) for the step 6 correction and evidence.
+
+### Producer · Round 1 dispositions
+
+- [Blocker]: Implemented, your first option. The refresh is now offered, not implied by `/start-day`; the closure effect is stated and needs a yes; the missing-target stop stays. A code guard is filed as #1994. Evidence: the walk appended to `pr-review.log`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
