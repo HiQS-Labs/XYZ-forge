@@ -25,9 +25,11 @@ if not origin.exists():
     head = sh("git", "-C", str(task), "rev-parse", "HEAD")
     sh("git", "clone", "-q", "--bare", "--no-local", str(task), str(origin))
     sh("git", "-C", str(origin), "update-ref", "refs/heads/development", head)
-    sh("git", "-C", str(origin), "symbolic-ref", "HEAD", "refs/heads/development")
+    # Final QA r1: the default branch is not development, so the landing must ask for it by name.
+    sh("git", "-C", str(origin), "update-ref", "refs/heads/main", sh("git", "-C", str(task), "rev-parse", "origin/development~5"))
+    sh("git", "-C", str(origin), "symbolic-ref", "HEAD", "refs/heads/main")
     for c in (primary, probe):
-        sh("git", "clone", "-q", str(origin), str(c))
+        sh("git", "clone", "-q", "-b", "development", str(origin), str(c))
         sh("git", "-C", str(c), "config", "user.email", "smoke@example.invalid")
         sh("git", "-C", str(c), "config", "user.name", "smoke")
     rows = json.loads(sh(sys.executable, str(primary / "utils/py/releases_app.py"), "--root", str(primary),
@@ -37,7 +39,7 @@ if not origin.exists():
     prs = {}
     for n, (branch, row) in enumerate(zip(("smoke/a", "smoke/b"), picks), start=1):
         w = root / f"w{n}"
-        sh("git", "clone", "-q", str(origin), str(w))
+        sh("git", "clone", "-q", "-b", "development", str(origin), str(w))
         sh("git", "-C", str(w), "config", "user.email", "smoke@example.invalid")
         sh("git", "-C", str(w), "config", "user.name", "smoke")
         sh("git", "-C", str(w), "checkout", "-q", "-b", branch)
@@ -103,7 +105,11 @@ def net(cwd, args, timeout=merge_cleanup.NET_TIMEOUT_S, env=None):
         r = real_net(cwd, args, timeout=timeout, env=env)
     if args[:1] in (["push"], ["clone"]):
         events.append({"op": args[0], "args": args[1:], "rc": r.returncode, "secs": round(time.time() - t0, 1),
-                       "hook": [ln for ln in (r.stderr or "").splitlines() if "pre-push" in ln or "gate" in ln.lower()][-12:]})
+                       "hook": [ln for ln in ((r.stdout or "") + "\n" + (r.stderr or "")).splitlines()
+                                if "pre-push" in ln or "gate" in ln.lower()][-12:]})
+        if args[:1] == ["push"]:  # both streams, whole, so the hook's route on each push is on record
+            n = sum(1 for e in events if e["op"] == "push")
+            (root / f"{label}-push{n}.log").write_text(f"rc={r.returncode}\n--- stdout ---\n{r.stdout}\n--- stderr ---\n{r.stderr}")
     return r
 
 
@@ -141,3 +147,4 @@ print(json.dumps({k: summary[k] for k in ("label", "rc", "secs")}))
 print(summary["origin_log"])
 for e in events:
     print(json.dumps({k: v for k, v in e.items() if k != "hook"}), "| hook:", " / ".join(e.get("hook") or [])[:400])
+sys.exit(rc)  # the driver's process exit is main()'s return code

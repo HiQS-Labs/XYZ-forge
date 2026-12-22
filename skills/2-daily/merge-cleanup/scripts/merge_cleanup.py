@@ -4361,9 +4361,11 @@ def run_local_full_gate(clone: Path, cand: str) -> str:
     head = run_git(clone, ["rev-parse", "HEAD"]).stdout.strip()
     if head != cand:
         return f"HEAD moved during the suite ({head[:10]}, expected {cand[:10]})"
-    dirty = run_git(clone, ["status", "--porcelain"]).stdout.strip()
-    if dirty:
-        return f"the suite left the tree dirty: {dirty[:300]}"
+    st = run_git(clone, ["status", "--porcelain"])
+    if st.returncode:
+        return f"git status failed after the suite (exit {st.returncode}): {(st.stderr or '').strip()[:200]}"
+    if st.stdout.strip():
+        return f"the suite left the tree dirty: {st.stdout.strip()[:300]}"
     chk = subprocess.run([sys.executable, str(clone / "utils" / "py" / "gate_receipt.py"), "check", "--repo", str(clone),
                           "--sha", cand, "--require-full-gate"], cwd=str(clone), capture_output=True, text=True, env=env)
     if chk.returncode:
@@ -4372,8 +4374,28 @@ def run_local_full_gate(clone: Path, cand: str) -> str:
     return ""
 
 
+def _local_batch_mismatch(batch: Dict[str, Any], receipt: Dict[str, Any]) -> str:
+    """'' when the batch record holds this landing: its issue, every receipt member merged at its recorded merge
+    commit and nothing else, reconciled, with sweep inputs; else what is missing (plan QA final r1)."""
+    merges = {str(n): str(s) for n, s in (receipt.get("merges") or {}).items()}
+    outcomes = batch.get("outcomes") or {}
+    landed = sorted(int(n) for n in batch_record.landed(batch))
+    if landed != sorted(int(n) for n in merges):
+        return f"it records landed PRs {landed}, not {sorted(int(n) for n in merges)}"
+    wrong = [f"#{n}" for n, oid in merges.items()
+             if (outcomes.get(n) or {}).get("merge_oid") != oid or (outcomes.get(n) or {}).get("reconcile") != "ok"]
+    if wrong:
+        return f"{', '.join(wrong)} lack the recorded merge commit or reconcile outcome"
+    if not batch.get("issue"):
+        return "it names no batch issue"
+    if not (batch.get("sweep_inputs") or {}).get("computed_at"):  # a repo without a sweep has an empty command
+        return "it has no sweep inputs"
+    return ""
+
+
 def _local_qa_exit(batch: Dict[str, Any], base: str, reconciled: str) -> int:
-    """Exit 4 with the record/sweep/review lines while QA is pending; 0 when a verdict covers the batch."""
+    """Exit 4 with the record/sweep/review lines while QA is pending; 0 when a verdict covers the batch.
+    Callers check _local_batch_mismatch first."""
     where = batch.get("issue_url") or batch["path"]
     if not batch_record.qa_pending(batch):
         log(f"--landing-plan local complete (batch: {where})")
@@ -4384,6 +4406,19 @@ def _local_qa_exit(batch: Dict[str, Any], base: str, reconciled: str) -> int:
     log(f"  review: the separate post-merge regression review (SKILL.md drive loop step 7) over "
         f"{base[:10]}..{reconciled[:10]}")
     return 4
+
+
+def _local_plan_conflicts(args) -> List[str]:
+    """The options a local landing cannot take (GH-1383), explicit or from the project's default."""
+    return [name for name, on in (
+        ("--build", args.build), ("--resume", args.resume), ("--batch", args.batch),
+        ("--reconcile-pr", args.reconcile_pr), ("--record-sweep", args.record_sweep), ("--scan-only", args.scan_only),
+        ("--prs-only", args.prs_only), ("--teardown-only", args.teardown_only),
+        ("--retire-published-pr", args.retire_published_pr is not None), ("--checkout", args.checkout),
+        ("--check-closers", args.check_closers is not None), ("--show-merge-policy", args.show_merge_policy),
+        ("--standalone", args.standalone), ("--allow-unready-primary", args.allow_unready_primary),
+        ("--marker", args.marker), ("--group-name", args.group_name),
+        ("--slow-path-receipt", args.slow_path_receipt)) if on]
 
 
 def run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
@@ -4460,6 +4495,11 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                     log_err(f"--landing-plan local: already landed, but its batch record {receipt.get('batch')} is "
                             f"unreadable ({exc}); inspect it")
                     return 3
+                bad = _local_batch_mismatch(batch, receipt) if isinstance(batch, dict) else "it is not a record"
+                if bad:
+                    log_err(f"--landing-plan local: already landed, but the batch record {receipt.get('batch')} does "
+                            f"not match the landing receipt {receipt_path}: {bad}; inspect it")
+                    return 3
                 log(f"--landing-plan local: {', '.join('#%d' % n for n in sorted(rpins))} already landed and "
                     "reconciled; nothing cloned or pushed")
                 return _local_qa_exit(batch, str(receipt.get("base") or ""), str(receipt.get("reconcile") or ""))
@@ -4486,7 +4526,7 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return subprocess.run(["git", *a], cwd=str(clone), capture_output=True, text=True)
 
     def ensure_clone() -> str:
-        r = _retry_call(lambda: _net_git(workdir, ["clone", "--quiet", url, str(clone)]), "local landing clone")
+        r = _retry_call(lambda: _net_git(workdir, ["clone", "--quiet", "-b", integration, url, str(clone)]), "local landing clone")
         if r.returncode:
             return f"git clone failed: {r.stderr.strip()[:300]}"
         state["cloned"] = True
@@ -4499,7 +4539,9 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         if unwired:
             return f"gate wiring failed: {unwired}"
         f = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin", integration]), "local base fetch")
-        return "" if f.returncode == 0 else f"could not fetch origin/{integration}: {f.stderr.strip()[:200]}"
+        if f.returncode:
+            return f"could not fetch origin/{integration}: {f.stderr.strip()[:200]}"
+        return checkout_tip()
 
     def jog_hits(order: List[int], by_num: Dict[int, Dict[str, Any]]) -> str:
         """'' when no member maps to an open Jog row in the clone's ledger; else the refusal."""
@@ -4514,6 +4556,32 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return ("Jog rows are written only from the pinned primary (GH-1108): " + ", ".join(
             f"#{n} (GH-{', GH-'.join(map(str, rows))})" for n, rows in sorted(hits.items()))
             + " map to open Jog rows; land them with --landing-plan direct")
+
+    def member_vetoes(order: List[int]) -> List[str]:
+        """Per-member approval and check vetoes, read live; used at selection and again just before the push."""
+        out = []
+        declared = (policy.get("qualification") or {}).get("wait_for_checks")
+        for n in order:
+            live = refresh_pr_with_retry(n, primary_repo)
+            if live.get("error"):
+                out.append(f"#{n}: {live['error']}")
+            elif changes_requested(live):
+                out.append(f"#{n} has a standing CHANGES_REQUESTED review")
+            checks, detail = checks_state(n, primary_repo, declared)
+            if checks != "ok":
+                out.append(f"#{n} checks {checks}: {detail}")
+        return out
+
+    def intent_stop(detail: str) -> int:
+        return stop(f"{detail}. The batch record {batch['path']} names no issue. Find the `{batch_record.LABEL}` "
+                    f"issue titled for {', '.join('#%d' % n for n in order)}; record its number and URL as "
+                    f"`issue`/`issue_url` in that file, or, if none exists, set `issue_intent` to false in "
+                    f"{receipt_path}; then re-run", 3)
+
+    def checkout_tip() -> str:
+        """Put local `integration` at origin's tip, so every branch-dependent read sees the integration branch."""
+        r = git("checkout", "--quiet", "-B", integration, f"origin/{integration}")
+        return "" if r.returncode == 0 else f"could not put local {integration} at origin/{integration}: {r.stderr.strip()[:200]}"
 
     if receipt is not None:
         state["command"] = receipt.get("command")
@@ -4543,17 +4611,8 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         if pins is None:
             return stop("the --prs selection no longer matches its pins (see above)")
         order, _hard, problems = _group_members_problems(open_prs, pins, integration)
-        declared = (policy.get("qualification") or {}).get("wait_for_checks")
         by_num = {int(p["number"]): p for p in open_prs}
-        for n in order:
-            live = refresh_pr_with_retry(n, primary_repo)
-            if live.get("error"):
-                problems.append(f"#{n}: {live['error']}")
-            elif changes_requested(live):
-                problems.append(f"#{n} has a standing CHANGES_REQUESTED review")
-            checks, detail = checks_state(n, primary_repo, declared)
-            if checks != "ok":
-                problems.append(f"#{n} checks {checks}: {detail}")
+        problems += member_vetoes(order)
         if problems or len(order) < 2:
             return stop("; ".join(problems) or "a local landing needs 2+ eligible members")
         state["command"] = shlex.join([
@@ -4658,6 +4717,14 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         live_seq, _live_hard, problems = _group_members_problems(live_prs, pins, integration)
         if not problems and live_seq != order:
             problems.append(f"live sequence {live_seq} differs from the folded {order}")
+        if not problems:  # approval, checks and closure consent may change while the suite runs
+            problems += member_vetoes(order)
+            live_by_num = {int(p["number"]): p for p in live_prs}
+            for n in order:
+                refusal = closing_keyword_refusal(clone, base, pins[n], live_by_num[n], confirmed=args.closes,
+                                                  members=order)
+                if refusal:
+                    problems.append(f"#{n}: {refusal}")
         if problems:
             return stop("live veto: " + "; ".join(problems) + "; re-run to start again")
         receipt = {"integration": integration, "base": base, "candidate": cand, "order": order, "reason": reason,
@@ -4744,15 +4811,14 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
     if not batch.get("issue"):
         if receipt.get("issue_intent"):
             # The issue may exist with the record not saving it; never guess by title (plan QA r4).
-            return stop(f"the batch issue was being opened when the last run stopped, and the batch record "
-                        f"{batch['path']} names none. Find the `{batch_record.LABEL}` issue titled for "
-                        f"{', '.join('#%d' % n for n in order)}; record its number and URL as `issue`/`issue_url` in "
-                        f"that file, or, if none exists, set `issue_intent` to false in {receipt_path}; then re-run", 3)
+            return intent_stop("the batch issue was being opened when the last run stopped")
         receipt["issue_intent"] = True
         err = _write_local_receipt(receipt_path, receipt)
         if err:
             return stop(f"could not record the issue intent in the landing receipt ({err})", 3)
         batch_record.create(batch, _gh, primary_repo, attempt_record.repo_slug(url))
+        if not batch.get("issue"):
+            return intent_stop(f"the batch issue was not opened ({batch.get('issue_error') or 'no issue recorded'})")
     for n in order:
         batch_record.set_outcome(batch, n, status="merged", merge_oid=merges[n], rung=LOCAL_LANDING_RUNG,
                                  rung_oid=receipt["candidate"])
@@ -4761,32 +4827,39 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
     f = _net_git(clone, ["fetch", "--quiet", "origin", integration])
     if f.returncode:
         return stop(f"could not fetch origin/{integration} for reconciliation: {f.stderr.strip()[:200]}", 3)
+    why = checkout_tip()  # the sweep and its policy read the integration branch on every path
+    if why:
+        return stop(why, 3)
     recorded = str(receipt.get("reconcile") or "")
     if recorded and git("merge-base", "--is-ancestor", recorded, f"origin/{integration}").returncode == 0:
         log(f"--landing-plan local: the reconcile commit {recorded[:10]} is already on origin/{integration}; "
             "the writer is not run again")
         reconciled = recorded
     else:
-        if git("checkout", "--quiet", "-B", integration, f"origin/{integration}").returncode:
-            return stop(f"could not put local {integration} at origin/{integration} for reconciliation", 3)
-        if not tool_path(clone, "wave_reconcile.py").is_file():
-            return stop("the clone has no wave_reconcile.py; nothing was reconciled", 3)
+        # Local mode runs the clone's own writer and sync, never a fallback copy from the primary.
+        absent = [rel for rel in ("utils/py/wave_reconcile.py", "utils/pdda/pdda.sh") if not (clone / rel).is_file()]
+        if absent:
+            return stop(f"the landing clone has no {', '.join(absent)}; nothing was reconciled", 3)
         if not run_local_wave_reconcile(order, clone, integration):
             return stop(f"reconcile of {', '.join('#%d' % n for n in order)} failed (see above)", 3)
         chk = subprocess.run([sys.executable, str(tool_path(clone, "releases_app.py")), "--root", str(clone), "check"],
                              cwd=str(clone), capture_output=True, text=True, check=False)
         if chk.returncode:
             return stop(f"releases check red after reconcile: {(chk.stderr or chk.stdout).strip()[-300:]}", 3)
-        pdda_sh = clone / "utils" / "pdda" / "pdda.sh"
-        if pdda_sh.is_file():
-            p = subprocess.run(["bash", str(pdda_sh), "issue-doc-sync"], cwd=str(clone), capture_output=True, text=True)
-            if p.returncode:
-                return stop(f"pdda issue-doc-sync failed: {(p.stdout or p.stderr).strip()[-300:]}", 3)
+        p = subprocess.run(["bash", str(clone / "utils" / "pdda" / "pdda.sh"), "issue-doc-sync"], cwd=str(clone),
+                           capture_output=True, text=True)
+        if p.returncode:
+            return stop(f"pdda issue-doc-sync failed: {(p.stdout or p.stderr).strip()[-300:]}", 3)
         msg = "chore: reconcile after PRs " + ", ".join(f"#{n}" for n in order)
-        if git("status", "--porcelain", "--untracked-files=all").stdout.strip():
-            if git("add", "-A").returncode or git("commit", "-q", "-m", msg).returncode:
-                return stop("could not commit the reconcile writes", 3)
+        st = git("status", "--porcelain", "--untracked-files=all")
+        if st.returncode:
+            return stop(f"git status failed after the writer (exit {st.returncode}); nothing pushed", 3)
+        if st.stdout.strip() and (git("add", "-A").returncode or git("commit", "-q", "-m", msg).returncode):
+            return stop("could not commit the reconcile writes", 3)
+        after = git("status", "--porcelain", "--untracked-files=all")
         reconciled = git("rev-parse", "HEAD").stdout.strip()
+        if after.returncode or after.stdout.strip() or not reconciled:
+            return stop("the reconcile commit did not leave a clean tree at a readable HEAD; nothing pushed", 3)
         receipt["state"], receipt["reconcile"] = "reconciling", reconciled
         err = _write_local_receipt(receipt_path, receipt)
         if err:
@@ -4796,8 +4869,6 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
             return stop("the reconcile commit was not published (see above)", 3)
     for n in order:
         batch_record.set_outcome(batch, n, reconcile="ok")
-    receipt["state"], receipt["reconcile"] = "reconciled", reconciled
-    _write_local_receipt(receipt_path, receipt)
     # Step 10: sweep inputs from the landing clone, which holds the landed range (the primary is not advanced).
     try:
         qualification = resolve_merge_policy(clone)["qualification"]
@@ -4806,6 +4877,16 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         qualification = None
     batch_record.finalize_sweep_inputs(batch, clone, url, qualification)
     batch_record.update(batch, _gh, primary_repo)
+    if batch.get("issue_error"):
+        return stop(f"the batch issue was not updated ({batch['issue_error']}); re-run to retry", 3)
+    bad = _local_batch_mismatch(batch, receipt)
+    if bad:
+        return stop(f"the batch record {batch['path']} does not hold this landing: {bad}", 3)
+    # The terminal state is written last, so every earlier stop resumes through the steps above.
+    receipt["state"], receipt["reconcile"] = "reconciled", reconciled
+    err = _write_local_receipt(receipt_path, receipt)
+    if err:
+        return stop(f"could not record the finished landing in {receipt_path} ({err}); re-run to retry", 3)
     if str(clone) in ((batch.get("sweep_inputs") or {}).get("command") or ""):
         log(f"Landing clone kept for the sweep command: {clone}")
     else:
@@ -4934,16 +5015,9 @@ def main():
                 or sum(len(g) for g in args.prs) < 2):
             parser.error("--build needs --landing-plan group, a non-empty --landing-reason, --execute, --closes and "
                          "--prs with 2+ entries")
-    if args.landing_plan == "local" and (
-            args.build or args.resume or args.batch or args.reconcile_pr or args.record_sweep or args.scan_only
-            or args.prs_only or args.teardown_only or args.retire_published_pr is not None or args.checkout
-            or args.check_closers is not None or args.show_merge_policy or args.standalone
-            or args.allow_unready_primary or args.marker or args.group_name or args.slow_path_receipt):
-        parser.error("--landing-plan local is its own mode (GH-1383); it cannot be combined with --build, --resume, "
-                     "--batch, --reconcile-pr, --record-sweep, --scan-only, --prs-only, --teardown-only, "
-                     "--retire-published-pr, --check-closers, --show-merge-policy, --standalone, "
-                     "--allow-unready-primary, --marker, --group-name or --slow-path-receipt; re-running the same "
-                     "command resumes it")
+    if args.landing_plan == "local" and _local_plan_conflicts(args):
+        parser.error("--landing-plan local is its own mode (GH-1383); it cannot be combined with "
+                     + ", ".join(_local_plan_conflicts(args)) + "; re-running the same command resumes it")
 
     global _REPAIR_HISTORY_ROOT
     off_pin, _REPAIR_HISTORY_ROOT = False, None
@@ -5041,6 +5115,11 @@ def main():
         return run_group_build(primary_repo, args, policy)
     if (args.landing_plan is None and policy.get("default_landing_plan") == "local" and merging
             and len(args.prs) >= 2 and not (args.resume or args.batch or args._slow_path)):
+        clash = _local_plan_conflicts(args)  # the same exclusions as an explicit --landing-plan local
+        if clash:
+            log_err(f"REFUSING: the project's default_landing_plan is local, which cannot be combined with "
+                    f"{', '.join(clash)}; pass --landing-plan direct to land these PRs directly. Nothing was cloned or pushed.")
+            return 2
         log("Landing plan: local (the project's default_landing_plan; pass --landing-plan direct to override)")
         args.landing_plan = "local"
     if args.landing_plan == "local":  # GH-1383: its own exclusive path, like --build
