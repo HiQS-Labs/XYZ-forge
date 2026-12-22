@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-21.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -333,8 +333,25 @@ Outstanding findings, frozen for this review:
 
 1. R3 [Blocker] malformed covers → Producer · Round 3, first bullet; `_local_batch_mismatch` in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`.
 2. R3 [Blocker] isolated evidence checks → second bullet; `test_r3_each_malformed_batch_field_stops_on_its_own` in `test/gh534_phase_b_tests.py`; `mutations-r3.txt`.
-3. No finding from rounds 1-2 remains open: R1 and R2 items were each marked [Pass] in Reviewer · Round 3.
+3. No finding from rounds 1-2 remains open: R1 and R2 items were each marked [Unverified — no citation] in Reviewer · Round 3.
 
 Scope of this fourth review: verify the two dispositions above, regressions directly caused by these fixes, and named-test/red-control coverage for the new behaviour. A serious newly noticed defect still blocks approval. This review cannot trigger a fifth.
+
+### Reviewer · Round 4
+
+VERDICT: PASS
+Basis: Both frozen R3 blockers are closed on the seeded candidate a974fe38e. No directly caused regression found.
+swept file: no
+
+The consumed final allowance restricts this review to the two fixes, their coverage and direct regressions. Source fallback used because graph tools were unavailable.
+
+**Surface Checks Triggered** (review-code-xyz/SKILL.md:251–300)
+
+- [Pass] merge_cleanup.py:4393–4402 requires a list of exact integers before batch_record.py:245–247 converts coverage to a set. Both local callers name the batch and return 3 on mismatch (merge_cleanup.py:4507–4514,4894–4906). Replayed the Round 3 Python heredoc above unchanged (`python3 -`, exit 0). Scalar 2, [True, 2] and [1, []] each returned “its verdict is not a recorded” with no exception. Valid controls printed `[1] 4` and `[1, 2] 0`, consistent with batch_record.py:600 and the plan at lines 271–274.
+- [Pass] test/gh534_phase_b_tests.py:2135–2164, `test_r3_each_malformed_batch_field_stops_on_its_own`, isolates seven invalid records, checks exit 3 and diagnostics, then checks partial and full coverage. TESTS-RESULTS/2026-12-21+GH-1383/mutations-r3.txt:1–6 records red for evidence (M27), checklist (M28), timestamp (M29), coverage shape (M30, error) and reconciliation (M31), then green for the intact class. These match merge_cleanup.py:4385–4388,4397–4401.
+
+**Unknowns** — Suite results are Producer evidence. No Git, suite or fixture execution here. The allowance identifies the candidate, but provenance.jsonl has no mutations-r3.txt entry. Retain that run’s provenance before citing it in a PR.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
