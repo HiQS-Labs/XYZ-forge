@@ -741,7 +741,8 @@ execution authority; it only narrows what is already permitted.
      Before Docker Engine 28 a localhost publication can be reachable from the local network segment:
      use `docker exec` instead, or record `skipped (unsafe/remote: loopback isolation not guaranteed)`.
 5. **One probe is one `bash` script run, and it owns its container.** The reviewer writes the script
-   outside the reviewed tree. Cleanup is registered before creation. Normal exit, error, interruption and
+   outside the reviewed tree and runs it from a working directory outside it too; every host `python3`
+   runs isolated (`-I`), so reviewed files are never imported on the host. Cleanup is registered before creation. Normal exit, error, interruption and
    timeout all end in the same teardown: it drops the recorded ID, or, with no ID, discovers by **both**
    ownership labels. A create that returned no ID and lists nothing is **residual uncertainty**, never
    clean: the daemon may still finish it. **One monotonic deadline** covers create, start, readiness,
@@ -759,9 +760,9 @@ execution authority; it only narrows what is already permitted.
    FIND="${D[*]} ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=$RUN"
    T='import subprocess,sys,time
    now = time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.monotonic()'
-   at() { python3 -c "$T
+   at() { python3 -I -c "$T
    print(now + float(sys.argv[1]))" "$1"; }   # absolute deadline, N seconds from now
-   wd() { python3 -c "$T
+   wd() { python3 -I -c "$T
    end = float(sys.argv[1])
    rem = end - now
    if rem <= 0: sys.exit(124)   # spent: do not launch the child
@@ -807,7 +808,7 @@ execution authority; it only narrows what is already permitted.
      old=$(ids_of --filter label=xyz.super.review=1) || { rc=$?; echo "RESIDUAL? sweep aborted, ps failed (rc=$rc)"; return $rc; }
      [ -n "$old" ] || return 0
      json=$(tidy "${D[@]}" inspect $old) || { rc=$?; echo "RESIDUAL? sweep aborted, inspect failed (rc=$rc)"; return $rc; }
-     picks=$(printf '%s' "$json" | python3 -c "$SWEEP" "$(date +%s)" "$(hostname)") || { rc=$?; echo "RESIDUAL? sweep aborted, selector failed (rc=$rc)"; return $rc; }
+     picks=$(printf '%s' "$json" | python3 -I -c "$SWEEP" "$(date +%s)" "$(hostname)") || { rc=$?; echo "RESIDUAL? sweep aborted, selector failed (rc=$rc)"; return $rc; }
      for id in $picks; do drop "$id" || rc=1; done
      return $rc
    }

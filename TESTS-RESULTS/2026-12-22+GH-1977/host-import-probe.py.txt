@@ -1,0 +1,32 @@
+# Manual witness (GH-1977 blocker): run the skill's recipe from a "reviewed tree" holding colliding
+# modules, against a Docker stand-in. argv: <SKILL.md> ; prints one line per case.
+import os, re, subprocess, sys, tempfile, textwrap
+md = open(sys.argv[1]).read()
+rail = md[md.index("### Container Safety Rail"):]
+def block(lang):
+    return textwrap.dedent(re.search(r"^ *```%s\n(.*?)^ *```" % lang, rail, re.S | re.M).group(1))
+recipe, sweep = block("bash"), block("python")
+for name in (None, "subprocess.py", "json.py", "calendar.py", "time.py", "os.py"):
+    with tempfile.TemporaryDirectory() as d:
+        tree, bin_, out = (os.path.join(d, x) for x in ("tree", "bin", "out"))
+        for x in (tree, bin_, out): os.mkdir(x)
+        log, mark = os.path.join(out, "docker.log"), os.path.join(out, "imported")
+        cid = "a" * 64
+        with open(os.path.join(bin_, "docker"), "w") as fh:
+            fh.write('#!/bin/bash\nshift 2\necho "$*" >> %s\ncase "$1" in\n' % log
+                     + 'create) echo %s;;\n' % cid
+                     + 'ps) case "$*" in *"ps -aq --no-trunc --filter label=xyz.super.review=1") echo %s;; esac;;\n' % ("b" * 64)
+                     + 'inspect) case "$*" in *Mounts*) ;; *) echo "[]";; esac;;\nesac\nexit 0\n')
+        os.chmod(os.path.join(bin_, "docker"), 0o755)
+        if name:  # reviewed-tree module: leaves a marker if the host ever imports it
+            with open(os.path.join(tree, name), "w") as fh:
+                fh.write("open(%r, 'a').write('x')\n" % mark)
+        head = ('SWEEP=$(cat "$1")\nEP=unix:///nowhere RUN=probe BUDGET_S=60 DATA_DIR=/d CRED=A=b IMG=sha256:x\n'
+                'AS=(--user postgres) READY=(true)\n')
+        for fn, body in (("sweep.py", sweep), ("probe.sh", head + recipe)):
+            with open(os.path.join(out, fn), "w") as fh: fh.write(body)
+        r = subprocess.run(["bash", os.path.join(out, "probe.sh"), os.path.join(out, "sweep.py")], cwd=tree,
+                           env={"PATH": bin_ + ":" + os.environ["PATH"], "HOME": out}, capture_output=True, text=True)
+        calls = open(log).read().splitlines() if os.path.exists(log) else []
+        print("%-14s exit=%d host_imported=%s docker_calls=%d create=%s" % (name or "clean", r.returncode,
+              os.path.exists(mark), len(calls), any(c.startswith("create") for c in calls)))
