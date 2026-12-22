@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -102,5 +102,15 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+- [Pass] `skills/2-daily/merge-prepare/SKILL.md:56,77-81` takes the branch from the run or the driver default (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:4345`), excludes plan and comment names, and quotes the entire ref. Shell probe `bash -c 'INTEGRATION="release/one"; set -- "refs/heads/$INTEGRATION"; printf "%s %s\n" "$#" "$1"'` exited 0 with `1 refs/heads/release/one`.
+- [Pass] `SKILL.md:65-72,87-103,145-153` uses listed issue numbers and the operator's pick for commands. The driver lists numeric candidates and checks membership (`merge_cleanup.py:3821-3833,4372`). The skill treats body and comment text as evidence and section content. Neither step specifies inserting that text into a shell command.
+
+VERDICT: PASS
+Basis: The seeded skill closes the P2 at the prompt level. No pre-existing defect found in lines 1–194. The reviewed artifact is documentation only. The no-Git restriction precluded independent enumeration of the branch diff. No suite or later gate assumed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
