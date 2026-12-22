@@ -1714,9 +1714,13 @@ class TestGh1383LocalLanding(LedgerFixture):
         self.st["confirm_withheld"] = False
         self.save()
         self.net_calls.clear()
-        self.assertEqual(self.land(pins), 4, self.err)
+        with mock.patch.dict(os.environ, {"XYZ_SKIP_PREPUSH": "1"}):
+            self.assertEqual(self.land(pins), 4, self.err)
+            self.assertEqual(os.environ.get("XYZ_SKIP_PREPUSH"), "1", "the bypass variable was not restored")
         self.assertIn("no merge is repeated", self.out + self.err)
         self.assertEqual(self.count("push"), 1, "the resume pushes only the reconcile commit")
+        self.assertEqual([c["skip"] for c in self.net_calls if c["args"][:1] == ["push"]], [None],
+                         "the resumed reconcile push ran with the bypass set")
         self.assertEqual(self.at_origin("rev-parse", "origin/development^1"), merged_tip)
         self.assertEqual(len(self.writer_calls), 1)
         self.assertEqual(len(self.suite_runs()), 1, "the resume must not rerun the suite")
@@ -1778,9 +1782,9 @@ class TestGh1383LocalLanding(LedgerFixture):
         p1, p2 = self.ledger_prs()
         pins = [(1, p1), (2, p2)]
         real_create = merge_cleanup.batch_record.create
-        def create(rec, gh, cwd, slug):
+        def create(rec, gh, cwd, slug, **kw):
             snapshot = dict(rec)
-            real_create(rec, gh, cwd, slug)
+            real_create(rec, gh, cwd, slug, **kw)
             rec.clear()
             rec.update(snapshot)
             merge_cleanup.batch_record.attempt_record.save(Path(rec["path"]), rec)  # the issue never reached the record
@@ -1791,6 +1795,8 @@ class TestGh1383LocalLanding(LedgerFixture):
         creates = len(self.gh_calls("issue", "create"))
         self.assertEqual(self.land(pins), 3, self.err)
         self.assertIn("the batch issue was being opened", self.err)
+        opened = self.gh_calls("issue", "create")[0]
+        self.assertIn(f"titled `{opened[opened.index('--title') + 1]}`", self.err, "the stop must name the exact title")
         self.assertEqual(len(self.gh_calls("issue", "create")), creates, "the resume opened a second issue")
         self.assertEqual(self.gh_calls("issue", "edit"), [])
 
@@ -1954,7 +1960,7 @@ class TestGh1383LocalLanding(LedgerFixture):
     def test_r1_failed_issue_creation_stops_before_the_writer(self):
         p1, p2 = self.ledger_prs()
         pins = [(1, p1), (2, p2)]
-        def create(rec, gh, cwd, slug):
+        def create(rec, gh, cwd, slug, **kw):
             rec["issue_error"] = "issue create failed: stub"
             merge_cleanup.batch_record.save(rec)
         with mock.patch.object(merge_cleanup.batch_record, "create", create):
@@ -2038,6 +2044,91 @@ class TestGh1383LocalLanding(LedgerFixture):
 
     def test_r1_clone_without_its_sync_stops_before_push_two(self):
         self.clone_lacks("utils/pdda/pdda.sh")
+
+    # --- final QA r2 -------------------------------------------------------------------------------
+
+    def test_r2_malformed_verdict_is_not_success(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        rec = json.loads(path.read_text())
+        rec["verdict"] = {"covers": [1, 2]}
+        path.write_text(json.dumps(rec))
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("its verdict is not a recorded", self.err)
+
+    def test_r2_batch_with_another_merge_commit_is_not_this_landing(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        rec = json.loads(path.read_text())
+        rec["outcomes"]["2"]["merge_oid"] = "0" * 40
+        path.write_text(json.dumps(rec))
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("#2 lack the recorded merge commit", self.err)
+
+    def test_r2_issue_already_updated_after_a_lost_edit_acknowledgement(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup.batch_record.update
+        def update(rec, gh, cwd):
+            real(rec, gh, cwd)
+            rec["issue_error"] = "issue #900 edit failed: lost acknowledgement"
+            merge_cleanup.batch_record.save(rec)
+        with mock.patch.object(merge_cleanup.batch_record, "update", update):
+            self.assertEqual(self.land(pins), 3, self.err)
+        edits = len(self.gh_calls("issue", "edit"))
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual(len(self.gh_calls("issue", "edit")), edits, "the issue already showed this block")
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 0))
+
+    def test_r2_failed_terminal_save_is_resumed_without_replaying_the_writer(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup._write_local_receipt
+        def write(path, receipt):
+            return "disk full" if receipt.get("state") == "reconciled" else real(path, receipt)
+        with mock.patch.object(merge_cleanup, "_write_local_receipt", write):
+            self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("could not record the finished landing", self.err)
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciling")
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 0))
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciled")
+
+    def reconcile_read_fails(self, argv, nth, result, needle):
+        """After the writer ran, the `nth` call of `git <argv>` returns `result`; nothing more is pushed."""
+        real, seen = subprocess.run, {"n": 0}
+        def run(cmd, *a, **k):
+            if self.writer_calls and list(cmd) == ["git", *argv]:
+                seen["n"] += 1
+                if seen["n"] == nth:
+                    return subprocess.CompletedProcess(cmd, *result)
+            return real(cmd, *a, **k)
+        p1, p2 = self.ledger_prs()
+        with mock.patch.object(merge_cleanup.subprocess, "run", run):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 3, self.err)
+        self.assertIn(needle, self.err)
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 1))
+        rec = json.loads(self.receipt_path().read_text())
+        self.assertEqual((rec["state"], rec["reconcile"]), ("pushed", None), "no reconcile SHA may be saved")
+
+    def test_r2_failed_status_after_the_writer_stops_before_push_two(self):
+        self.reconcile_read_fails(["status", "--porcelain", "--untracked-files=all"], 1, (128, "", "fatal"),
+                                  "git status failed after the writer")
+
+    def test_r2_dirty_tree_after_the_reconcile_commit_stops_before_push_two(self):
+        self.reconcile_read_fails(["status", "--porcelain", "--untracked-files=all"], 2, (0, " M stray.txt\n", ""),
+                                  "did not leave a clean tree at a readable HEAD")
+
+    def test_r2_unreadable_head_after_the_reconcile_commit_stops_before_push_two(self):
+        self.reconcile_read_fails(["rev-parse", "HEAD"], 1, (128, "", "fatal"),
+                                  "did not leave a clean tree at a readable HEAD")
 
 if __name__ == "__main__":
     unittest.main()

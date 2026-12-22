@@ -4390,6 +4390,13 @@ def _local_batch_mismatch(batch: Dict[str, Any], receipt: Dict[str, Any]) -> str
         return "it names no batch issue"
     if not (batch.get("sweep_inputs") or {}).get("computed_at"):  # a repo without a sweep has an empty command
         return "it has no sweep inputs"
+    v = batch.get("verdict")
+    if v is not None:  # qa_pending reads `covers` alone; a covering verdict must also be one record_verdict writes
+        value, body = (v.get("value"), v.get("body") or "") if isinstance(v, dict) else (None, "")
+        if (value not in batch_record.VERDICTS or not isinstance(body, str) or not v.get("at")
+                or (value in ("clean", "deferred") and not body.strip())
+                or (value == "findings" and "- [ ]" not in body)):
+            return "its verdict is not a recorded `verdict: clean|findings|deferred` with its evidence"
     return ""
 
 
@@ -4573,8 +4580,9 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return out
 
     def intent_stop(detail: str) -> int:
+        title = receipt.get("issue_title") or f"Merge batch <date> — <slug> — {', '.join('#%d' % n for n in order)}"
         return stop(f"{detail}. The batch record {batch['path']} names no issue. Find the `{batch_record.LABEL}` "
-                    f"issue titled for {', '.join('#%d' % n for n in order)}; record its number and URL as "
+                    f"issue titled `{title}`; record its number and URL as "
                     f"`issue`/`issue_url` in that file, or, if none exists, set `issue_intent` to false in "
                     f"{receipt_path}; then re-run", 3)
 
@@ -4813,10 +4821,11 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
             # The issue may exist with the record not saving it; never guess by title (plan QA r4).
             return intent_stop("the batch issue was being opened when the last run stopped")
         receipt["issue_intent"] = True
+        receipt["issue_title"] = batch_record.issue_title(batch, attempt_record.repo_slug(url))
         err = _write_local_receipt(receipt_path, receipt)
         if err:
             return stop(f"could not record the issue intent in the landing receipt ({err})", 3)
-        batch_record.create(batch, _gh, primary_repo, attempt_record.repo_slug(url))
+        batch_record.create(batch, _gh, primary_repo, attempt_record.repo_slug(url), title=receipt["issue_title"])
         if not batch.get("issue"):
             return intent_stop(f"the batch issue was not opened ({batch.get('issue_error') or 'no issue recorded'})")
     for n in order:
@@ -4876,6 +4885,7 @@ def _run_local_landing(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         log_warn(f"merge-batch sweep: {exc}; no sweep command recorded")
         qualification = None
     batch_record.finalize_sweep_inputs(batch, clone, url, qualification)
+    batch["issue_error"] = ""  # update() keeps an earlier error when the issue already shows this block
     batch_record.update(batch, _gh, primary_repo)
     if batch.get("issue_error"):
         return stop(f"the batch issue was not updated ({batch['issue_error']}); re-run to retry", 3)
