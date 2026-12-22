@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -107,5 +107,25 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: All seven requirements have instructions, but the refresh path can create an unapproved issue. The read-only walkthrough and smoke receipt also need correction. I read the complete new skill, plan, receipts and relevant owner sections. No separate pre-existing defect found in the reviewed text. Git was prohibited and no patch supplied, so base comparisons and A6 rely on the producer's receipts. No suite rerun.
+
+- [Blocker] R6 / A3. Use merge-prepare Step 3's candidate and marker rules by reference and bind the working origin to the requested repository before invoking it. Stop on uncertain identity or damaged markers, ask on duplicates.
+  Observed input: start-day:49–54 counts a sole “Merge plan” issue labelled merge-batch with intact markers as maintained. `PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3 -c 'import merge_plan as m; print(m.is_candidate(dict(title="Merge plan",labels=["merge-batch"])),m.marker_layout(m.PUB_START+m.PUB_END))'` exited 0 with `False ok`. merge-prepare:58–60 excludes that record. merge-cleanup/scripts/merge_cleanup.py:3820–23,3834,3853–58 then creates an issue despite start-day:26. Also start-day:10 accepts a repo while merge-prepare:47 uses only the current origin.
+  Affected scope: Automatic refresh of an apparently maintained plan. A mistaken target can authorize creation in an empty repo.
+  Falsifier: Walk that sole record and a requested repo A from origin B. Expect suggestion only for the former and no publication in B. A unique valid maintained plan in the intended repo should still refresh.
+- [Should] R1 / A3. Specify plain read-only discovery using yesterday-today's convention and daily-planner's goal criteria for previews.
+  Observed input: “good morning” without a theme at start-day:21–23,31–36 directs daily-planner discovery. daily-planner:146–150,160 runs the engine and reads generated reports. yesterday-today:20–23 explicitly warns the engine writes temp/planner. The A5 list calls avoid that engine.
+  Affected scope: Greeting and bare alias previews, especially with no prior planner report.
+  Falsifier: Walk both phrases from an empty temp/planner with today's and yesterday's ledgers present. Expect a draft without generating reports, saving a goal or publishing.
+- [Should] A5 evidence. smoke.log:9–11 requests only number and title yet reports script_maintained=true. Neither field establishes marker layout (merge-cleanup/scripts/merge_plan.py:284–289). Retain the actual read and classification with redacted output or withdraw the classification in SUMMARY.md:9 and smoke.log. Include the title fallback in discovery. Update provenance for amended evidence.
+- [Nit] Plan:68 expects zero phrase matches but daily-planner:131 intentionally quotes the alias in the pointer. Change the expectation to one pointer and no local trigger. SUMMARY.md:14 should cite start-day:21 for “read-only”.
+- [Pass] Keep R1–4 at start-day:31–48, R5 at :61–63, R6's explicit early-push exception at :64–77 (merge-cleanup:393–417), and opt-in R7 at :78–81. No second writer in the 81-line skill. Plan:56 grounds the rating in one observed request and scopes the effort. a1-a2-line-map.log records “R4 theme: MISSING” and exit 1. suites.log reports “no test/ or validate.sh change”. ARCHITECTURE.md:110 links the skill.
+
+Handing off to Producer (claude-a) for corrections and a fresh review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
