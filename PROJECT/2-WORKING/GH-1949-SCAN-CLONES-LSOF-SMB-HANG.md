@@ -111,3 +111,11 @@ the same deletion decision, so it is fixed here.
 - Only empty output, or records of our own process and its ancestors, is idle.
 - The controls sit in the existing `test_xiii` case (no new suite, GH-831), including a real `lsof` run on an escaped path. The
   scanner at `cd3807326` fails five of them; the fixed scanner passes all.
+
+## Lessons Learned (For Future Agents)
+
+- A deletion check must treat a record it cannot place as "not proven idle". Two rounds of parsing individual `lsof` name forms
+  each left a route to a false idle; the rule "any record that is not ours is a holder or unverified" closed them all.
+- `lsof` prints escaped names, so a plain path comparison misses a live process in a folder such as `a\b`. Test with a real
+  process in a real folder, not only with canned output.
+- A timeout around `subprocess.run` does not bound the wait for a child stuck in the kernel. Bound the reaping step as well.

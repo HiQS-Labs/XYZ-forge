@@ -129,3 +129,8 @@ skills until each is aligned (handsfree names the rule when it refuses):
 
 Final diff: `skills/1-hourly/handsfree/SKILL.md` (step 3 reworded; one clause added to the default wake prompt), this doc,
 the plan and final QA relay threads, the smoke receipt, and the ledger row. No test, suite or tool added.
+
+## Lessons Learned (For Future Agents)
+
+- Changing the scheduling owner does not change the skills that carry their own stricter rule. `advance`, `8-minutes`,
+  `flywheel` and `anti-stall` still block a backup timer; see "Proposed follow-ups" above.
