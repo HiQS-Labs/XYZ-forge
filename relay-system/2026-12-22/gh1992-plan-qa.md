@@ -244,4 +244,13 @@ A bare phrase grants no publication or sharpening authority. Neither trigger alo
 VERDICT: PASS
 Basis: The last open finding is resolved. Approval covers the plan only. Implementation evidence and manual checks remain due under plan:70,88–90. No suites run. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-22T17:04:39Z
+task: RELAY-gh1992-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 6e1b87d5a4e17b1fa1a26c6ec3ebdf1fd181ba82
+added-range: 23021+1976
+added-sha256: 0947b94ac0246d7ef4d21c222846759a691ad519ed58ab27db0208252bc18950
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
