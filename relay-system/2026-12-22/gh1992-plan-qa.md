@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -146,5 +146,37 @@ Basis: R6's enabled path cannot deliver the stated result and A3 needs explicit 
 - [Blocker] R6: Implemented. New "Merge rule" section: group path only, full suite and lint on the group head before the separate landing step, stop and ask otherwise, no direct fallback.
 - [Should] A3: Implemented. New "Authority by trigger" section and rewritten A3. `/sharpen` is invoked by the skill the operator invoked; unavailable Haiku workers are disclosed per sharpen's policy.
 - [Nit] rating and search scope: Implemented.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+A greeting produces a themed ledger draft and team update in chat. The explicit start command also refreshes the existing ledger and a script-maintained plan. Three Haiku 5.5 reviewers compare recent activity before sharpening, while the parent coordinates work and checks results.
+
+**How the existing system works, per this document**
+
+Daily-planner handles the goal and individual claims, while yesterday-today guards shared edits and validates them. Merge-prepare maintains the plan issue. Merge-cleanup can build an aggregate PR in opted-in repos and land it separately.
+
+**What it's not**
+
+The proposal adds no engine, scheduler or installation. It grants no automatic merge or Slack send.
+
+**Source-backed assessment** (plan = GH-1992-START-DAY-SKILL.md, skill references = respective SKILL.md)
+
+- [Blocker] R6 remains open. The revised plan separates build and landing correctly, but still calls a different order compliant.
+  Observed input: Plan:41 requires “full suite and lint at the end, then push”. Plan:49,81 step (a) pushes the group branch before (b) runs those checks, exactly as merge-cleanup:393–410,416–419 describes.
+  Affected scope: Two eligible pins with group_build enabled. Stop before publication and offer that sequence only as an explicit exception requiring operator acceptance and owner approval. Keep the no-fallback rule. Reference the owner instead of duplicating its build recipe.
+  Falsifier: Walk two clean pins with lint failing. A compliant path must make zero pushes. Record this manual red control alongside the disabled-group and direct-fallback cases in plan:70,86. Forge itself lacks opt-in (.merge-cleanup.json:1–7).
+- [Should] A3 partially fixed. Greeting writes and timers are covered, but explicit worker constraints and new authority branches escape the checks.
+  Observed input: Plan:75–77,87 allows a walkthrough of “good morning” that invokes sharpen unasked or silently substitutes workers. The disposition treats skill invocation as user consent, contrary to sharpen:12,41–43 and plan:37. A3 only exercises zero plans and omits the timer on the second walk.
+  Affected scope: Both triggers. Offer sharpen pending an explicit request, stop and explain if the pinned trio is unavailable. Add brief manual A3 cases for those failures, an unrequested timer on /start-day, and a handwritten versus maintained plan (merge-prepare:60–65). Preserve the existing supervision and reuse references (advance:221–226, 8-minutes:8,18).
+  Falsifier: A candidate retaining every R1–7 line but substituting solo work, starting an unrequested timer or replacing a handwritten plan without asking must fail the corresponding walk. A2's deletion control alone cannot distinguish these.
+- [Pass] Prior rating/search nit closed. Plan:52,56,67–69 scopes the search, distinguishes observed from expected use and sizes the edit. Command `rg -n 'good morning|start my day|start-day' skills -g SKILL.md` exited 0 with only daily-planner:131 (“start my day”). Historical GitHub search not independently repeated.
+- [Pass] All seven requirements appear at plan:36–42. A1 rejects unchanged base (plan:85). Keep the owner references for goal and claims (daily-planner:169–171,185–187), read-only discovery, header preservation and independent validation (yesterday-today:20–23,31–37,103–118). No additional pre-existing defects found.
+
+VERDICT: FAIL
+Basis: The group branch would already be published on a failed final check. A3 still misses authority and worker substitutions. Plan review only, no suites run. Producer to revise and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
