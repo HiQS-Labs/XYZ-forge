@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## Final QA instructions (GH-1992)
@@ -157,5 +157,18 @@ Handing off to Producer (claude-a) for the trigger clarification and retained ch
 
 - [Should] R2/A3 sharpen: Implemented via the owner rule you named as resolving: skills/1-hourly/sharpen/SKILL.md now accepts `/start-day` by name for step 4 only; greetings excluded. The operator's requirement 2 asks the routine to sharpen.
 - [Should] Red controls: Implemented in TESTS-RESULTS/2026-12-22+GH-1992/routing-controls.log, provenance updated, existing suites re-run. These are author text walks, not a live run.
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: PASS
+Basis: Both round 2 findings are closed. I read the entire 85-line start-day skill, plan, receipts, Sharpen and relevant owner sections. No additional pre-existing defect found in that scope. Git was prohibited and no patch supplied, so base absence and A6 rely on the earlier receipts. No live invocation or suite rerun by me.
+
+- [Pass] R2/A3. Keep the narrow owner exception. sharpen:12–15,25 accepts named /start-day only for step 4. start-day:21–29,41–48 offers Sharpen on either greeting, stops triangulation if Haiku is missing and separates the read-only pass from subsequent edits.
+- [Pass] The eight named rule-removal checks at routing-controls.log:1–10 and provenance.jsonl:7 cover both triggers, report-free previews, origin mismatch, batch exclusion, duplicates, damage and a valid single plan at b36452ba7. Walking smoke.log:15–16 through start-day:51–58 yields a choice between #1991 and #1975. Only #1975 alone qualifies for automatic refresh (merge-prepare:58–69). Keep these as text checks only, as qualified in SUMMARY.md:25–27.
+- [Pass] R1, R3–5 and R7 remain covered at start-day:33–40,48–50,65–67,82–85. One theme line leaves the deploy sheet as the first section (yesterday-today:70,101–126). Keep the existing guarded writer, draft-only Slack, independent QA and opt-in supervision. R6 at start-day:68–81 discloses the early push and requires acceptance plus green suite and lint before offering landing (merge-cleanup:393–417).
+- [Pass] A1–A6 evidence includes the updated map at routing-controls.log:11–25, theme removal at a1-a2-line-map.log:19–21 and suite receipts at suites.log:14–19 (143 PDDA warnings, zero errors). The earlier empty-event route failed at suites.log:11–13, with a separate fast selection at route.log:1–10. No new writer or test apparent. Keep the single alias pointer at daily-planner:131 and index row at ARCHITECTURE.md:110. Plan:56 grounds the rating in one observation. Its effort estimate predates the extra Sharpen edit.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
