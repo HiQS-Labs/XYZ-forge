@@ -490,6 +490,48 @@ class TestA4OpenHandles(_Fixture):
         self.assertIn("signal", h["details"])
         self.assertEqual(info["disposition"], "PRESERVE_UNVERIFIED_SESSION")
 
+        # GH-1980: `+D` lists only files in the checkout, so a foreign record we cannot place there is
+        # incomplete, not idle. Empty output and our own ancestors stay idle; a named holder stays active.
+        other, mine, inside = 99999999, os.getpid(), self.clone.resolve() / "README.md"  # lsof prints resolved paths
+        for out, verified, active in (
+                (f"p{other}\ncbash\n", False, False),
+                (f"p{other}\ncbash\nfcwd\nn\n", False, False),
+                (f"p{other}\ncbash\nfcwd\nn/elsewhere\n", False, False),
+                ("pjunk\ncbash\nfcwd\n", False, False),
+                ("cbash\n", False, False),
+                (f"p{mine}", False, False),
+                ("", True, False),
+                (f"p{mine}\ncpython\nfcwd\nn{inside}\n", True, False),
+                (f"p{other}\ncbash\nfcwd\nn{inside}\np{other - 1}\ncsh\n", True, True)):
+            (self.tmp / "lsof-out").write_text(out)
+            stub.write_text(f"#!/bin/sh\ncat '{self.tmp / 'lsof-out'}'\nexit 1\n")
+            with self.subTest(out=out), stub_env(**{LSOF_BIN_ENV: str(stub)}):
+                h = inspect_open_handles(self.clone)
+                self.assertEqual((h["verified"], h["active"]), (verified, active), h)
+                want = "ACTIVE_PROCESS" if active else "SAFE_REMOVE_CLONE" if verified else "PRESERVE_UNVERIFIED_SESSION"
+                self.assertEqual(self.inspect()["disposition"], want)
+
+        # Real lsof escapes a backslash, so the holder's path never compares equal; it must still preserve.
+        odd = self.tmp / "a\\b"
+        odd.mkdir()
+        self.assertTrue(inspect_open_handles(odd)["verified"])
+        holder = subprocess.Popen(["sleep", "60"], cwd=odd)
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        self.assertFalse(inspect_open_handles(odd)["verified"] and not inspect_open_handles(odd)["active"])
+
+        # A timeout is also incomplete. Do not pay for another hung probe per checkout.
+        calls = Path(str(stub) + ".calls")
+        stub.write_text('#!/bin/sh\necho probe >> "$0.calls"\nexec sleep 30\n')
+        with stub_env(**{LSOF_BIN_ENV: str(stub)}), mock.patch.object(scan_clones, "LSOF_TIMEOUT_S", 0.5):
+            h = inspect_open_handles(self.clone)
+            self.assertFalse(h["verified"], h)
+            self.assertIn("timed out", h["details"])
+            info = self.inspect()
+            self.assertEqual(info["disposition"], "PRESERVE_UNVERIFIED_SESSION")
+            self.assertIn("timed out earlier", info["disposition_reason"])
+            self.assertEqual(calls.read_text().splitlines(), ["probe"])
+
     def test_own_process_is_not_a_holder(self):
         # The scanner's own CWD is outside the checkout, but a caller may hold a handle inside
         # via an ancestor; those are excluded, everything else stays.

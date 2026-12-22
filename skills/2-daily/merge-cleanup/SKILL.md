@@ -601,10 +601,25 @@ never attempted:
 6. **On exit 4** (landed, QA pending): first check coverage. If a recorded verdict (even an automatic
    `findings` one) already covers every landing in the batch, there is nothing to sweep or record: go to
    step 7. Otherwise, for a Small gate, run the printed sweep command in a
-   throwaway clone; for the full gate, the printed command is the pre-promotion dispatch —
-   record `verdict: deferred` naming it until its receipt exists. Then run the `/review-merged-xyz` (step 7) cross-PR
-   review over the recorded inputs, write the verdict file, and
-   record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`, where `<id>` is
+   throwaway clone; for the full gate, the printed command is the pre-promotion dispatch, which is not run per
+   batch (#1131). Then run the `/review-merged-xyz` (step 7) cross-PR review over the recorded inputs and record
+   the batch's one verdict as follows:
+   - **Terminal deferral (GH-1325)**, only for a deferred full gate: the batch's Sweep inputs print
+     **Full sweep deferred to the promotion dispatch** (promotion policy), and no covering hosted `clean` is
+     planned and the review found nothing to
+     fix: write only the focused checks you ran, plus the review's result in plain words, to the file with **no
+     `verdict:` first line** (the composer refuses that header), and record it with
+     `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id> --defer-to-promotion`.
+     The composer refuses every other batch (a Small gate is not deferred), so never use it there.
+   - **Otherwise** (the review has findings, you hold a clean full-suite result, or a Small gate's sweep passed
+     and the review found nothing to fix): write the `/review-merged-xyz` compact file, which
+     starts with `verdict: clean|findings|deferred` (for a passed Small sweep, `verdict: clean` naming the sweep
+     that ran), and record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`
+     (no `--defer-to-promotion`).
+   - A batch that will receive a covering hosted `clean` stays pending: record nothing now, and take that verdict
+     later with the second form.
+
+   For either record command, `<id>` is
    this run's batch record name (the exit-4 `STATUS:` line prints it for this run's batch; a line saying the batch was not adopted is separate QA debt, recorded only with a verdict that covers that batch's own landings; keep the run's `--integration-branch` if it was not `development`).
    Only a batch still QA pending can be recorded: when the automatic sweep already stored a `findings` verdict that covers the
    landings, `--record-sweep` refuses it (exit 2, "not QA pending"); replacing that verdict is #1776. If it reports that
@@ -624,7 +639,9 @@ never attempted:
    `--teardown-only` run, or missing or mismatched merge evidence. A batch that was only surfaced as QA
    debt (GH-1757) keeps its existing sweep-and-record handling above and is never reviewed, posted to or
    recorded by this step. When step 6 applies, its one `--record-sweep` command is the only verdict write:
-   the review supplies the compact file for it and does not record a second time. A `[Blocker]` is a written no-go in its report and in your chat summary; it does not change the
+   the review supplies its result for that command and does not record a second time. For the plain form that is
+   the compact `verdict:` file. For terminal deferral (`--defer-to-promotion`) it is plain words with no `verdict:`
+   line, which you put in step 6's focused-check evidence file; never pass the compact file there. A `[Blocker]` is a written no-go in its report and in your chat summary; it does not change the
    exit code or hold the batch.
 
 ### Continuation contract — do not hand back reversible steps
@@ -755,6 +772,17 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   - `findings` needs at least one `- [ ]` item with its evidence;
   - `deferred` needs a reason.
   It covers the batch's current landings. Malformed or empty input exits 2 and stores nothing.
+- **Composed `deferred` verdict (GH-1325).** With `--defer-to-promotion`, the file holds only the focused checks
+  that ran, and the script builds the terminal `deferred` verdict around it from the batch's own sweep inputs
+  (policy reason, the pre-promotion dispatch command, merged range, gate, shared files, repaired conflict sites).
+  It runs after the same `--batch` and QA-pending refusals as above and records through the same writer, so a later
+  landing still makes it partial and `--record-sweep` without the option is unchanged. It exits 2 and stores nothing
+  unless the batch's policy is `full_suite: promotion` with the full gate deferred, its sweep inputs describe its
+  current landings (a resumed batch that landed more since is refreshed first), and the file has content that is
+  not itself a verdict. The evidence is the caller's attestation; the script does not verify that a suite ran.
+  Like any `deferred` verdict it ends the batch's QA-pending state, so use it only as the terminal closeout: a batch
+  that will receive a covering hosted `clean` stays pending. It dispatches nothing; the hosted run stays a
+  pre-promotion step (#1131, `wave_reconcile.py --dispatch-promotion`).
 - **Issue ownership.** The script only ever replaces the text between
   `<!-- merge-batch:script:start -->` and `<!-- merge-batch:script:end -->`. If the body cannot be
   read, or the markers are gone, it does not edit and records why. Everything outside the markers is
@@ -846,12 +874,13 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
+| batch-defer-to-promotion | 5 | script | manual check, `TESTS-RESULTS/2026-12-19+GH-1325/` |
 | batch-regression-sweep | 5 | caller | — |
 | post-deploy-carryover-dual-sink | 5 | caller | — |
 | slow-path-ai-recipe | 4-5 | caller | — |
 | slow-path-receipt-landing | 5 | script | documentation only (not a parity-guard pin): `test/gh436-merge-cleanup.py` `test_slow_path_*`, `test_changes_requested_is_never_merged` |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--publish`, `--plan-issue`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--defer-to-promotion`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--publish`, `--plan-issue`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 

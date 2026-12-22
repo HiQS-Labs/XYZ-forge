@@ -92,6 +92,22 @@ stage, and report the count. Resume only with further authorization.
    checking dependencies, authority and evidence that would change the choice.
    Use the existing plan or checklist; choose routine details yourself and resolve
    uncertainty with a bounded read or reversible probe. Do not create another queue.
+   For each prerequisite across the next action and its two successors, classify
+   whether it is **Agent-soluble** (execute now), **Partially gated** (prepare the
+   draft, config, or artifact now and bundle only the residual human action), or
+   **Human-gated** (requires an operator or team member). Separate evidence of a
+   *requirement* from live evidence that it is *unmet*, and assign one of four
+   grounding states:
+   - **Confirmed:** on the critical path, live-verified unmet, and requires human
+     action → include in the consolidated ask (with prepared draft/artifact for
+     `Partially gated` items).
+   - **Conditional:** depends on an unresolved upcoming branch/trigger → resolve
+     now if agent-soluble; otherwise record `Conditional` naming its concrete
+     trigger and hold teammate outreach.
+   - **Unknown:** requirement, owner, or current satisfaction cannot be verified
+     (e.g., `CODEOWNERS` without proven mandatory review) → run a bounded read or
+     record `Unknown` naming the missing proof; never speculate into an ask.
+   - **Satisfied:** live-verified met → omit.
 3. **Act and verify.** Use the owning workflow's review, testing and delivery rules.
    A meaningful step is a coherent outcome: a question resolved with evidence,
    a change made and checked, required feedback addressed, or an authorized
@@ -101,10 +117,15 @@ stage, and report the count. Resume only with further authorization.
    whole campaign inside one step.
 4. **Continue immediately.** Check for eligible follow-through before
    declaring a criterion complete. After each result, refresh the next
-   two actions and execute the next eligible one. A subordinate skill's receipt
-   returns control here, subject to its owner's stop conditions. If about to write
-   `Next: do X`, execute X when it is authorized, feasible and within the chosen
-   mode. Continue useful independent work when one branch waits.
+   two actions and execute the next eligible one. When `Confirmed` upcoming
+   human or team needs sit 1–2 successors ahead while eligible work can proceed,
+   surface one concise non-blocking lead-time heads-up grouped by owner with
+   evidence (and optional copy-paste draft for `Partially gated` items) and keep
+   executing; omit when empty. Informational upcoming forecasts never mark a
+   campaign terminal, cancel a timer, or consume a meaningful step. A subordinate
+   skill's receipt returns control here, subject to its owner's stop conditions.
+   If about to write `Next: do X`, execute X when it is authorized, feasible and
+   within the chosen mode. Continue useful independent work when one branch waits.
 5. **Classify handback.** Report one of these states with evidence:
    - **Complete:** every Done-when criterion is verified and read back.
    - **Step limit reached:** counted mode has completed its chosen bound.
@@ -115,6 +136,15 @@ stage, and report the count. Resume only with further authorization.
    - **Repair budget exhausted:** the owner's repair/review allowance is consumed.
    - **Continuation exhausted:** the runtime must suspend and no permitted wake
      remains. This is incomplete, not evidence the campaign is finished.
+   Before handing back on **Ready for operator** or **Blocked external** (without
+   delaying a mandatory safety or data-loss stop), run one bounded read-only
+   lookahead over the next two successors (consuming 0 meaningful steps) and emit
+   one consolidated **Human & Team Asks** block grouped by owner (`Operator` vs
+   `Team member`) and urgency (`Blocking now` vs `Needed in 1–2 successors`),
+   listing only `Confirmed` unmet needs (plus any `Conditional` trigger or
+   `Unknown` missing-proof note where relevant, never speculative asks, and
+   omitting `Satisfied` items). Include any prepared copy-paste draft for
+   `Partially gated` items.
    Honor a user pause immediately. In counted mode report completed/remaining
    steps; in completion mode report evidence per criterion and what remains.
    Never manufacture work to fill a count.
@@ -135,7 +165,11 @@ issues”. Research alone never implies implementation intent.
   adding material evidence to matching open issues in the verified campaign
   repository. Respect host permissions and repository policy. Verify ownership,
   audience and suitability for publication first. Closing an issue cannot undo
-  disclosure or notifications. Omit sensitive material and mentions. If the
+  disclosure or notifications. Omit sensitive material and mentions. **Outreach
+  carve-out:** predicted human/team asks from Step 2/4/5 lookahead are
+  operator-facing text/drafts only — never file an issue, post a PR or issue
+  comment (even on an otherwise intake-eligible open issue), request reviewers,
+  assign users, or `@mention` teammates under `Reversible follow-through`. If the
   target or safe disclosure is uncertain, hold that item locally and ask only
   for the missing decision. Continue independent safe work.
 - Group related evidence by actionable outcome. Search existing issues (including
@@ -156,7 +190,13 @@ issues”. Research alone never implies implementation intent.
 ## Authority and budgets
 
 Reuse current authorization; ask only for a genuinely missing consequential
-decision or required permission. The qualified Start-task handoff and the
+decision or required permission. Every bundled or lead-time human/team ask must
+map to an operator-authorized Done-when criterion, never requests secret values
+in chat or stores credentials in resume notes, and remains strictly
+operator-facing text/drafts (never remote outreach, reviewer requests,
+assignments, or `@mention`s). Informational upcoming forecasts are non-terminal
+and consume zero meaningful steps; actual blocking conditions retain their
+existing stop contract. The qualified Start-task handoff and the
 narrow intake permission above allow only their specified remote writes.
 Advance does not grant merge, deployment, other remote writes, destructive
 cleanup, spending, message or control-bypass authority.

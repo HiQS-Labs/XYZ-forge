@@ -652,15 +652,17 @@ def qualification_receipt_matches(repo_root, entry, meta):
     return True
 
 
-def committed_qualifications(repo_root):
-    """Only bot-committed completion receipts can suppress a replay or recover a lost event."""
-    paths = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "HEAD", "--",
+def committed_qualifications(repo_root, ref="HEAD"):
+    """Only bot-committed completion receipts can suppress a replay or recover a lost event.
+
+    `ref` (GH-1325) lets the promotion check read one fetched snapshot; every other caller keeps HEAD."""
+    paths = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", ref, "--",
                                      "TESTS-RESULTS/"], cwd=repo_root, text=True).splitlines()
     found = []
     for path in paths:
         if not re.fullmatch(QUALIFICATION_PATH.replace("validation", "provenance"), path):
             continue
-        raw = subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=repo_root, text=True)
+        raw = subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=repo_root, text=True)
         for line in raw.splitlines():
             try:
                 entry = json.loads(line)
@@ -2688,6 +2690,279 @@ def reconcile_delivered_issue(repo_root, issue_num, pr_number, base="development
     finally:
         journal.cleanup()
 
+# --- GH-1325: the development -> main promotion checks (AGENTS.md "Promotion", decision #1131) ----------------
+# `--verify-promotion` only reads. `--dispatch-promotion` starts one hosted run and `--open-promotion-pr` opens one
+# PR; neither merges or pushes, and nothing calls them automatically. They live here, beside the receipt writer and
+# its reader, because the GH-777 inventory ratchet forbids a new script for a new verb. Every live mode fetches first and a
+# failed fetch stops it: a cached ref is not evidence. `--dry-run` fetches nothing (a fetch writes refs). Every gh call and
+# printed command names the repository origin names on github.com; a conflicting GH_REPO or GH_HOST stops the mode before it
+# acts. Exit: 0 ok; 1 a check failed (named); 2 usage, fetch or GitHub error.
+
+PROMOTION_WORKFLOW = "wave-reconcile.yml"
+PROMOTION_DEFERRED_LINE = re.compile(r"wave-reconcile: deferred (?:PR #|commit )")
+
+
+def _promo_sh(argv, root, timeout=300):
+    r = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout)
+    return r.returncode, r.stdout, r.stderr.strip()
+
+
+_PROMO_REPO = None  # OWNER/NAME resolved from origin by promotion_main; every gh call below is bound to it, on github.com
+_PROMO_ORIGIN = re.compile(r"^(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)"
+                           r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+
+
+def promotion_repo(root):
+    """One repository identity for git and gh: origin's. GH_REPO would otherwise silently redirect gh (dispatch,
+    run, PR) to another repository than the one whose receipts git reads, and GH_HOST a hostless repository name to
+    another server, so either conflict stops everything first."""
+    rc, out, _ = _promo_sh(["git", "config", "--get", "remote.origin.url"], root)
+    match = _PROMO_ORIGIN.match(out.strip()) if rc == 0 else None
+    if not match:
+        raise ReconcileError(f"origin is not a github.com repository URL ({out.strip() or 'unset'}); the promotion "
+                             "modes bind gh to origin's repository", code=2)
+    repo, env = match.group(1), os.environ.get("GH_REPO", "").strip()
+    if env and env.lower() != repo.lower():
+        raise ReconcileError(f"GH_REPO={env} conflicts with origin {repo}; unset GH_REPO or point origin at that "
+                             "repository before promoting", code=2)
+    host = os.environ.get("GH_HOST", "").strip()
+    if host and host.lower().rstrip("/") != "github.com":  # gh's default host for a hostless repository name
+        raise ReconcileError(f"GH_HOST={host} is not github.com, the host of origin {repo}; unset GH_HOST before "
+                             "promoting", code=2)
+    return repo
+
+
+def _promo_target():
+    """What every gh argv and printed command names: origin's repository on github.com. A hostless OWNER/NAME follows
+    GH_HOST, so an inherited enterprise host would take a dispatch to a same-named repository there first."""
+    return f"github.com/{_PROMO_REPO}"
+
+
+def _promo_gh(args):
+    if not _PROMO_REPO:
+        raise ReconcileError("promotion repository not resolved", code=2)
+    return ["gh", *args, "--repo", _promo_target()]
+
+
+def _promo_gh_json(root, args, what):
+    rc, out, err = _promo_sh(_promo_gh(args), root)
+    if rc != 0:
+        raise ReconcileError(f"{what} failed: {err or out.strip()}", code=2)
+    return json.loads(out)
+
+
+def promotion_fetch(root):
+    # Explicit destinations (as pull_upstream does): a clone whose fetch mapping excludes a branch would otherwise
+    # report a successful fetch and leave that branch's tracking ref stale, and the snapshot reads the tracking ref.
+    rc, _, err = _promo_sh(["git", "fetch", "origin", "+refs/heads/development:refs/remotes/origin/development",
+                            "+refs/heads/main:refs/remotes/origin/main"], root)
+    if rc != 0:
+        raise ReconcileError(f"git fetch origin development main failed: {err}", code=2)
+
+
+def promotion_snapshot(root, pr):
+    """One SHA for the reader and every check: the fetched development tip, or the PR's live head."""
+    if pr is None:
+        # The full ref, never the short name: a tag called origin/development would win the short-name lookup.
+        rc, out, err = _promo_sh(["git", "rev-parse", "--verify", "--quiet",
+                                  "refs/remotes/origin/development^{commit}"], root)
+        if rc != 0 or not out.strip():
+            raise ReconcileError(f"cannot resolve refs/remotes/origin/development to a commit: {err}", code=2)
+        return out.strip()
+    meta = _promo_gh_json(root, ["pr", "view", str(pr), "--json", "headRefOid,headRefName,isCrossRepository,baseRefName,state"],
+                          f"gh pr view {pr}")
+    if meta["baseRefName"] != "main" or meta["state"] != "OPEN":
+        raise ReconcileError(f"PR #{pr} is {meta['state']} against {meta['baseRefName']}, not an open PR into main", code=1)
+    if meta["headRefName"] != "development" or meta["isCrossRepository"]:
+        raise ReconcileError(f"PR #{pr} is from {'a fork:' if meta['isCrossRepository'] else ''}{meta['headRefName']}, "
+                             "not the development branch of this repository", code=1)
+    if _promo_sh(["git", "cat-file", "-e", meta["headRefOid"] + "^{commit}"], root)[0] != 0:
+        raise ReconcileError(f"PR #{pr} head {meta['headRefOid'][:10]} is not in the fetched development history", code=1)
+    return meta["headRefOid"]
+
+
+def promotion_verify(root, run_id, snap):
+    """AGENTS.md Promotion step 3, plus the dispatch boundary. Returns (failures, tested_commit)."""
+    import hosted_lane_publish
+    fails = []
+    run = _promo_gh_json(root, ["run", "view", str(run_id), "--json", "conclusion,headSha"], f"gh run view {run_id}")
+    if run.get("conclusion") != "success":
+        fails.append(f"run {run_id} conclusion is {run.get('conclusion')!r}, not success")
+    entries = [e for e in committed_qualifications(root, snap) if str(e.get("run_url", "")).endswith(f"/{run_id}")]
+    if not entries:
+        return fails + [f"no committed receipt for run {run_id} at {snap[:10]}"], None
+    for e in entries:
+        if e.get("gate") != QUALIFICATION_GATE or "tier" in e:
+            fails.append(f"receipt gate is {e.get('gate')!r}{' (tier)' if 'tier' in e else ''}, not the full "
+                         f"{QUALIFICATION_GATE!r}")
+        if e.get("result") != "pass" or type(e.get("rc")) is not int or e["rc"] != 0:
+            fails.append(f"receipt result is {e.get('result')!r} rc {e.get('rc')!r}, not pass/0")
+    tested = {e.get("tested_commit") for e in entries}
+    if len(tested) != 1:
+        return fails + [f"receipt entries for run {run_id} name several tested commits"], None
+    tested = tested.pop()
+    if tested != run.get("headSha"):
+        fails.append(f"tested commit {str(tested)[:10]} is not the run's dispatch head "
+                     f"{str(run.get('headSha'))[:10]}: development moved between dispatch and checkout")
+    if _promo_sh(["git", "merge-base", "--is-ancestor", str(tested), snap], root)[0] != 0:
+        return fails + [f"tested commit {str(tested)[:10]} is not an ancestor of {snap[:10]}"], tested
+    rc, out, err = _promo_sh(["git", "log", "--format=%H %ae", f"{tested}..{snap}"], root)
+    if rc != 0:
+        raise ReconcileError(f"git log failed: {err}", code=2)
+    others = [ln.split()[0][:10] for ln in out.splitlines() if ln.split()[1:] != [BOT_AUTHOR_EMAIL]]
+    if others:
+        fails.append(f"non-bot commits after the tested commit: {', '.join(others[:5])}")
+    # Every commit's touched paths (merges against each parent), not the endpoint diff: a bot change that a later
+    # bot commit reverts must still be refused (AGENTS.md: every commit after the tested one has declared paths).
+    rc, out, err = _promo_sh(["git", "log", "--no-renames", "--name-only", "--format=", "-m", "-z", f"{tested}..{snap}"], root)
+    if rc != 0:
+        raise ReconcileError(f"git log failed: {err}", code=2)
+    try:
+        hosted_lane_publish.declared_paths(sorted({p for p in out.split("\0") if p}))
+    except SystemExit as exc:
+        why = str(exc)  # names every offending path; after a long gap that is hundreds
+        fails.append(why if len(why) <= 240 else why[:240] + f" ... ({len(why)} chars)")
+    rc, log_text, err = _promo_sh(_promo_gh(["run", "view", str(run_id), "--log"]), root, timeout=600)
+    if rc != 0:
+        fails.append(f"cannot read the run log to check for deferred landings: {err}")
+    elif any(PROMOTION_DEFERRED_LINE.search(line) for line in log_text.splitlines()):
+        fails.append("the run log has a deferred landing line")
+    return fails, tested
+
+
+def _promo_report(run_id, snap, fails, tested):
+    if fails:
+        for f in fails:
+            print(f"  FAIL {f}")
+        print(f"promotion: run {run_id} does NOT qualify {snap[:10]}; redispatch with --dispatch-promotion")
+        return 1
+    print(f"  ok   run {run_id} qualifies {snap[:10]} (tested {tested[:10]}; bot-only commits after it)")
+    return 0
+
+
+PROMOTION_RUN_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/actions/runs/(\d+)")
+
+
+def promotion_dispatch(root, args):
+    dispatch = _promo_gh(["workflow", "run", PROMOTION_WORKFLOW, "--ref", "development"])
+    if args.dry_run:  # no fetch: a fetch writes refs, and a cached ref reported as fresh would be a false preview
+        print("would run:", " ".join(dispatch))
+        print("would take the run id from the URL that command prints (refusing if it prints none), then run: "
+              f"{' '.join(_promo_gh(['run', 'watch', '<id>']))}")
+        print("would fetch, then verify that run (see --verify-promotion)")
+        return 0
+    promotion_fetch(root)
+    rc, out, err = _promo_sh(dispatch, root)
+    if rc != 0:
+        raise ReconcileError(f"dispatch failed: {err}", code=2)
+    # The run is identified by what the dispatch returned, never by "the first new run listed": a second dispatch
+    # in the same minute would otherwise be watched and verified in place of ours.
+    match = PROMOTION_RUN_URL.search(f"{out}\n{err}")
+    if not match:
+        raise ReconcileError(f"{PROMOTION_WORKFLOW} was dispatched but gh did not print the run URL; find the run with "
+                             f"`gh run list --workflow {PROMOTION_WORKFLOW} --repo {_promo_target()}` and continue with "
+                             "--verify-promotion <run id>", code=2)
+    if match.group(1).lower() != _PROMO_REPO.lower():
+        raise ReconcileError(f"the dispatch returned a run in {match.group(1)}, not {_PROMO_REPO}; check run "
+                             f"{match.group(2)} by hand", code=2)
+    run_id = int(match.group(2))
+    print(f"promotion: dispatched run {run_id}; watching (a full-registry run takes about an hour). "
+          "Hold the quiet window: no merges to development until the promotion PR is merged.")
+    # No --exit-status: a watch failure is a GitHub or network error (exit 2, run id kept so nothing is redispatched);
+    # whether the run succeeded is the verifier's question (exit 1).
+    if subprocess.run(_promo_gh(["run", "watch", str(run_id)]), cwd=root).returncode != 0:
+        raise ReconcileError(f"gh run watch failed for run {run_id}; once it finishes, continue with "
+                             f"--verify-promotion {run_id}", code=2)
+    promotion_fetch(root)
+    snap = promotion_snapshot(root, None)
+    fails, tested = promotion_verify(root, run_id, snap)
+    return _promo_report(run_id, snap, fails, tested)
+
+
+def promotion_pr_body(run_id, snap, tested, merges):
+    shown = "\n".join(merges[:50]) + (f"\n- ... and {len(merges) - 50} more" if len(merges) > 50 else "")
+    return (f"Promote `development` to `main` (AGENTS.md **Promotion**, GH-1127).\n\n"
+            f"## Evidence (step 3, checked by `wave_reconcile.py --open-promotion-pr` before opening)\n\n"
+            f"- Hosted `{PROMOTION_WORKFLOW}` run {run_id}: success.\n"
+            f"- Its committed receipt entries: `gate == \"{QUALIFICATION_GATE}\"`, `result == \"pass\"`, `rc == 0`, "
+            f"`tested_commit` `{tested}`, `run_url` ends in `/{run_id}`, equal to the run's dispatch head. No `deferred` "
+            f"line in the run log.\n"
+            f"- `{tested[:9]}` is an ancestor of `origin/development`; every commit after it is authored by the bot "
+            f"(`wave_reconcile.BOT_AUTHOR_EMAIL`) with paths accepted by `hosted_lane_publish.declared_paths`.\n"
+            f"- Verified at `{snap}`. Readiness is as of that SHA; the quiet window holds until the merge.\n\n"
+            f"## Merges since `main`\n\n{shown or '- none found'}\n\nMerging is the operator's call.\n")
+
+
+def promotion_open_pr(root, args):
+    run_id = args.open_promotion_pr
+    prs = [p for p in _promo_gh_json(root, ["pr", "list", "--base", "main", "--head", "development", "--state", "open",
+                                            "--json", "number,url,isCrossRepository"], "gh pr list")
+           if not p.get("isCrossRepository")]  # --head matches the branch NAME across forks
+    title = f"Promote development to main ({datetime.now(timezone.utc).date().isoformat()})"
+    if args.dry_run:  # no fetch and no verification: both would move refs or report cached evidence as fresh
+        print(f"would fetch, then verify run {run_id} at the fetched development tip (see --verify-promotion)")
+        print(f"would reuse open PR #{prs[0]['number']}" if prs else
+              f"would run: {' '.join(_promo_gh(['pr', 'create', '--base', 'main', '--head', 'development', '--title', repr(title), '--body-file', '<body>']))}")
+        print("would then re-fetch and verify at the PR head")
+        return 0
+    promotion_fetch(root)
+    snap = promotion_snapshot(root, None)
+    fails, tested = promotion_verify(root, run_id, snap)
+    if _promo_report(run_id, snap, fails, tested):
+        return 1
+    if prs:
+        number = prs[0]["number"]
+    else:
+        rc, out, _ = _promo_sh(["git", "log", "--merges", "--format=- %s",
+                                "refs/remotes/origin/main..refs/remotes/origin/development"], root)
+        body = promotion_pr_body(run_id, snap, tested, out.splitlines() if rc == 0 else [])
+        with tempfile.TemporaryDirectory(prefix="promotion-pr-") as tmp:  # removed even when gh times out
+            body_file = os.path.join(tmp, "body.md")
+            with open(body_file, "w") as fh:
+                fh.write(body)
+            rc, out, err = _promo_sh(_promo_gh(["pr", "create", "--base", "main", "--head", "development",
+                                                "--title", title, "--body-file", body_file]), root)
+        if rc != 0:
+            raise ReconcileError(f"gh pr create failed: {err}", code=2)
+        number = int(out.strip().rsplit("/", 1)[-1])
+        print(f"promotion: opened {out.strip()}")
+    promotion_fetch(root)
+    snap = promotion_snapshot(root, number)
+    fails, tested = promotion_verify(root, run_id, snap)
+    if _promo_report(run_id, snap, fails, tested):
+        return 1
+    print(f"promotion: READY TO MERGE PR #{number} at {snap}: verified as of now, not merged. The merge is yours, "
+          f"and the quiet window holds until it. The command refuses if the PR head moved after this check: "
+          f"gh pr merge {number} --repo {_promo_target()} --merge --match-head-commit {snap}")
+    return 0
+
+
+def promotion_main(args, root):
+    """Dispatch one of the three promotion modes; returns the process exit code."""
+    global _PROMO_REPO
+    try:
+        _PROMO_REPO = promotion_repo(root)
+        if args.verify_promotion is not None:
+            if args.dry_run:  # fetching writes refs; a dry run only says what it would do
+                print(f"would fetch, then verify run {args.verify_promotion} read-only"
+                      + (f" at open PR #{args.promotion_pr}'s live head" if args.promotion_pr is not None else
+                         " at the fetched development tip"))
+                return 0
+            promotion_fetch(root)
+            snap = promotion_snapshot(root, args.promotion_pr)
+            fails, tested = promotion_verify(root, args.verify_promotion, snap)
+            return _promo_report(args.verify_promotion, snap, fails, tested)
+        if args.dispatch_promotion:
+            return promotion_dispatch(root, args)
+        return promotion_open_pr(root, args)
+    except ReconcileError as exc:
+        print(f"promotion: {exc}", file=sys.stderr)
+        return exc.code
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+        print(f"promotion: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="wave_reconcile.py — Canonical Post-Merge Wave & Marathon Lifecycle Reconciler"
@@ -2786,7 +3061,34 @@ def main():
     parser.add_argument("--issue-doc-sweep", action="store_true", help="Preview completion filing and cached pointer repair")
     parser.add_argument("--fix", action="store_true", help="Apply issue-doc sweep moves and existing-row repoints")
     parser.add_argument("--census", nargs="?", const=True, help="Recorded harness census whose delivered map is reported, never closed")
+    parser.add_argument("--verify-promotion", type=int, metavar="RUN_ID",
+                        help="GH-1325 read-only: check that hosted run RUN_ID qualifies origin/development for the "
+                             "development -> main promotion (AGENTS.md Promotion step 3); fetches first")
+    parser.add_argument("--promotion-pr", type=int, metavar="N",
+                        help="with --verify-promotion: check against open PR N's live head instead (the step 4 recheck)")
+    parser.add_argument("--dispatch-promotion", action="store_true",
+                        help="GH-1325: dispatch the hosted full-registry run, watch it, then verify it (steps 2-3); "
+                             "--dry-run prints the gh commands only")
+    parser.add_argument("--open-promotion-pr", type=int, metavar="RUN_ID",
+                        help="GH-1325: verify RUN_ID, open the development -> main PR if none is open, re-verify at "
+                             "its head, and stop before the merge; --dry-run prints the gh commands only")
     args = parser.parse_args()
+    promotion_modes = [args.verify_promotion is not None, args.dispatch_promotion, args.open_promotion_pr is not None]
+    if sum(promotion_modes) > 1 or (args.promotion_pr is not None and args.verify_promotion is None):
+        parser.error("use exactly one of --verify-promotion RUN_ID [--promotion-pr N], --dispatch-promotion, "
+                     "--open-promotion-pr RUN_ID")
+    for flag, value in (("--verify-promotion", args.verify_promotion), ("--promotion-pr", args.promotion_pr),
+                        ("--open-promotion-pr", args.open_promotion_pr)):
+        if value is not None and value < 1:
+            parser.error(f"{flag} needs a positive number, got {value}")
+    if any(promotion_modes) and args.offline is not None:
+        parser.error("the promotion modes need the network and git; they do not combine with --offline")
+    if any(promotion_modes) and (args.pr or args.commit or args.marathon or args.manifest or args.qualify
+                                 or args.catch_up or args.promotion or args.pre_merge or args.only_receipted
+                                 or args.delivered_issue or args.issue_doc_sweep or args.fix or args.census):
+        parser.error("the promotion checks do not combine with the reconcile, qualification or sweep modes")
+    if any(promotion_modes):  # GH-1325: no reconcile preflight (clean tree, branch, lock); these modes only read or dispatch
+        sys.exit(promotion_main(args, os.path.abspath(args.root) if args.root else resolve_repo_root()))
     if args.delivered_issue and (not args.pr or len(args.pr) != 1 or args.marathon or args.manifest
                                  or args.catch_up or args.commit or args.pre_merge
                                  or args.issue_doc_sweep or args.force_promote or args.offline):

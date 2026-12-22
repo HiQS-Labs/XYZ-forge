@@ -419,9 +419,10 @@ def script_block(rec: Dict[str, Any]) -> str:
         elif not s.get("command"):
             lines.append(f"- {NO_SWEEP_COMMAND}")
         elif s.get("deferred"):
-            lines.append(f"- Full sweep deferred to the promotion dispatch (#1131): `{s['command']}` — record "
-                         "`verdict: deferred` with that reason until the dispatch's receipt exists, or `clean` "
-                         "naming the hosted run")
+            lines.append(f"- Full sweep deferred to the promotion dispatch (#1131): `{s['command']}` — if no covering "
+                         "hosted `clean` is planned, close the batch with the terminal `deferred` verdict "
+                         "(`--record-sweep FILE --batch ID --defer-to-promotion`); a batch awaiting a covering hosted "
+                         "`clean` stays pending and takes it, naming the hosted run, with `--record-sweep` alone")
         else:
             lines.append(f"- Run it in a throwaway clone: `{s['command']}`")
     v = rec.get("verdict")
@@ -577,8 +578,48 @@ def finalize_sweep_inputs(rec: Dict[str, Any], primary: Path, origin: str,
         "shared_files": {f: sorted(prs) for f, prs in sorted(owners.items()) if len(prs) > 1},
         "conflict_sites": conflicts, "gate": gate, "gate_reason": reason, "deferred": deferred,
         "full_suite": mode, "computed_at": _now(), "command": command,
+        "landed": sorted(order),  # GH-1325: the landing set these inputs describe; the deferred composer compares it
     }
     save(rec)
+
+
+def deferred_verdict_text(rec: Dict[str, Any], evidence: str) -> Tuple[bool, str]:
+    """GH-1325: the terminal `deferred` verdict for a promotion-policy batch, composed from its own sweep_inputs.
+    The caller's focused-check evidence is required: the policy reason alone attests nothing ran, and the text
+    is a caller attestation, not proof. Returns (ok, verdict text or the refusal)."""
+    si = rec.get("sweep_inputs") or {}
+    if si.get("full_suite") != "promotion" or not si.get("deferred"):
+        return False, ("the full gate is not deferred to promotion for this batch (policy full_suite="
+                       f"{si.get('full_suite') or 'undeclared'}, deferred={bool(si.get('deferred'))}); run its sweep "
+                       "command and record the verdict by hand")
+    if sorted(si.get("landed") or []) != sorted(landed(rec)):
+        return False, ("the batch's sweep inputs describe landings "
+                       f"{', '.join('#%d' % n for n in sorted(si.get('landed') or [])) or '(none recorded)'} but it now has "
+                       f"{', '.join('#%d' % n for n in sorted(landed(rec)))}; the range and gate printed in a deferred "
+                       "verdict would not match what it covers. Refresh the batch (re-run merge-cleanup for it), then retry")
+    text = (evidence or "").strip()
+    if not text:
+        return False, "the evidence file must name the focused checks that ran; it has no content"
+    if text.lower().startswith("verdict:"):
+        return False, "the evidence file is a verdict, not focused-check results; record it with --record-sweep alone"
+
+    def shared(mapping: Dict[str, Any]) -> str:  # path -> the PRs that touched it
+        return "; ".join(f"`{k}` ({', '.join('#%s' % n for n in v)})" for k, v in sorted(mapping.items())) or "none"
+
+    def conflicts(mapping: Dict[str, Any]) -> str:  # PR -> the paths whose conflicts were repaired (as script_block prints)
+        return "; ".join(f"#{k}: {', '.join('`%s`' % f for f in v)}" for k, v in sorted(mapping.items())) or "none"
+
+    lines = ["verdict: deferred", "",
+             "Reason: qualification.full_suite is `promotion` (#1131, GH-1127): the full registry runs hosted once "
+             "before promotion, not per batch, so no full-registry run covers this batch yet."]
+    if si.get("command"):
+        lines.append(f"Before promotion: `{si['command']}`")
+    lines += ["", f"- Merged range: `{si.get('range') or 'unknown'}`",
+              f"- Gate: `{si.get('gate') or 'unknown'}` ({si.get('gate_reason') or 'no reason recorded'})",
+              f"- Files touched by 2+ landed PRs: {shared(si.get('shared_files') or {})}",
+              f"- Repaired conflict sites: {conflicts(si.get('conflict_sites') or {})}",
+              "", "Focused checks that ran (caller-supplied; not verified by this tool):", text]
+    return True, "\n".join(lines)
 
 
 def record_verdict(rec: Dict[str, Any], text: str) -> Tuple[bool, str]:
