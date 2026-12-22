@@ -23,8 +23,8 @@ script, scheduler or merge path.
   supervision. Preview with plain `gh` reads as in [`/yesterday-today`](../yesterday-today/SKILL.md)
   step 1, judging the theme by `daily-planner`'s goal criteria; do not run the planner engine, which
   writes files.
-- **`/start-day`, the skill by name:** also the ledger body update (step 2, step 5) and refreshing a
-  script-maintained merge plan (step 6).
+- **`/start-day`, the skill by name:** also the ledger body update (step 2, step 5), the read-only
+  sharpen pass (step 4) and refreshing a script-maintained merge plan (step 6).
 - **Never implied:** publishing a claim comment, sending Slack, merging, creating a plan issue,
   installing a skill.
 

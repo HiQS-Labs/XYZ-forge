@@ -9,7 +9,8 @@ Run a strictly read-only two-pass loop to pressure-test a fresh question (includ
 
 ## Explicit Triggers and Non-Triggers
 
-Activate only when the user explicitly requests this workflow with phrases such as `/sharpen`, "sharpen this plan", "sharpen my plan", "sharpen this question", "research and sharpen this", or "run a two-pass research check".
+Activate only when the user explicitly requests this workflow with phrases such as `/sharpen`, "sharpen this plan", "sharpen my plan", "sharpen this question", "research and sharpen this", or "run a two-pass research check". Invoking [`/start-day`](../../2-daily/start-day/SKILL.md)
+by name is also an explicit request, for its step 4 only; its greeting phrases are not.
 
 Skip routine edits, implementation, GitHub triage and any task requiring writes. Mapping code
 (`/recon`), convening a panel (`/consult`), comparing options or choosing effort alone do not trigger Sharpen.
