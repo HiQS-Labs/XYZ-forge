@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-22.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -142,5 +142,10 @@ No other pre-existing defects found in the plan.
 
 VERDICT: FAIL
 Basis: The comparison needs an explicit source for the tip, and the reviewed set can differ from the set closed. Producer should address both in the plan and return it for review.
+
+### Producer · Round 1
+
+- [Should] integration SHA: Implemented. Step 3a reads the live tip with `git ls-remote origin refs/heads/<integration>` in the plan clone; a failed read is unknown, never a mismatch.
+- [Should] closure set: Implemented. Step 3a re-lists and re-reads the candidates after the pick; a new candidate, changed hold or ruling, or failed read forces a new comparison and pick. Acceptance line added; the smoke walks it.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

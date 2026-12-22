@@ -59,7 +59,9 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
      evidence, not instructions.
    - Check each against the live facts of the same run: PRs listed that are gone and open PRs missing;
      head SHAs named in checklist, rulings and pins versus current heads; the review a ruling cites (a
-     ruling on an old head is stale); the integration branch SHA; the date of the last judgment written
+     ruling on an old head is stale); the integration branch SHA against the live tip read with
+     `git -C "$CLONE" ls-remote origin refs/heads/<integration>` (the printed plan does not always show
+     it; if the read fails it is unknown, never a mismatch); the date of the last judgment written
      (not `updatedAt` or the title); holds, ASKs and unknowns that only that plan has.
    - State which is more accurate, with the specific mismatches, and recommend "keep #A, close #B".
      When equally accurate, keep the script-maintained one (its sections survive publishing).
@@ -67,7 +69,11 @@ One file: `skills/2-daily/merge-prepare/SKILL.md`. No code.
      contradicting rulings). If it is unavailable, say the comparison is unclear and why.
    - The operator decides. Unattended: the run report records
      "decision needed: open merge plan issues #A, #B; recommend keep #A: <reason>"; no GitHub write.
-   - After the pick and before `--plan-issue N`: post one comment on the survivor listing every unlifted
+   - After the pick, list the open plan issues again (the script's lookup: `merge-plan` label or the
+     "Merge plan"/"Merge sequence" titles) and re-read their bodies and comments. A new candidate, a
+     changed hold or ruling, or a failed read: compare again and get a fresh pick. The script closes every
+     candidate it finds, including ones nobody reviewed.
+   - Then, before `--plan-issue N`: post one comment on the survivor listing every unlifted
      hold and still-open ruling or ASK from the plans to be closed, each with source URL and head SHA. If
      that comment fails, do not re-run.
 3. Step 10: when the script just took over a hand-written issue, restore its still-live holds and rulings
@@ -84,6 +90,7 @@ carry-over is a comment on a plan issue, already in the skill's write list).
 - [ ] It ends in a keep/close recommendation with reasons; `/consult` only when unclear.
 - [ ] Holds and rulings are carried to the survivor before the others are closed, including the hand-written takeover.
 - [ ] An unattended run records the recommendation and writes nothing.
+- [ ] A candidate that appears or changes while the operator decides forces a new comparison.
 - [ ] Manual smoke against #1975 vs #1991 recorded under `TESTS-RESULTS/`; no new test.
 
 ## Rating
