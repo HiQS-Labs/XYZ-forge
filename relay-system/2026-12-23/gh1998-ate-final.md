@@ -64,3 +64,12 @@ PROJECT/2-WORKING/GH-1998-ATE-CLI-EXAMPLE.md:8 now supplies the nonempty goal re
 The retained walkthrough records four passing matrix cases covering 12 pairs, a reproduced failure, duplicate labels written by the broken preview, and original bytes for the clean control. The apply oracle rejects unchanged content; the preview oracle rejects a successful unexpected write. Replay signatures alone are explicitly insufficient. Read-only probe: `python3` with json/hashlib/pathlib, asserting five provenance records, each nonempty artifact's byte count and SHA-256, the exact goal line, preserved round-1 quoted path and current requirements-file existence; exit 0; decisive output: `goal present; round-1 missing-path quote preserved; current requirements present; all 5 nonempty evidence hashes/sizes match`.
 
 Existing ATE/fuzzer reuse, Small rating and Easy reversal by removing the walkthrough/link remain proportionate to this local offline documentation example. Limits remain synthetic data, a fixed environment/source and semantic checks supplementing signature replay. Whole #1998: covered. This is source-review approval using recorded smoke for candidate 701b94a2d; no fixture or phase gate ran here, no later gate is assumed, and the comparison against c8531ce5c remains independently unverified under the no-git constraint. Publication and qualification remain separate.
+
+### Attestation · relay-drive — 2026-12-24T01:48:48Z
+task: RELAY-gh1998-ate-final-r3
+reviewer: codex
+status: Approved
+reviewed-head: 343918f5d4cf48f470b930142216ef9092dede8a
+added-range: 8431+2144
+added-sha256: 24387f53b9f659256324e72a03a7ead04cdc76c1104b38e5321b122ef8722d6f
+gate-run: undeclared
