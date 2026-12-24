@@ -1,0 +1,98 @@
+---
+gh_issue: 2000
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/2000
+title: "Radar: test growth without a registry, CI failure causes, a cheap DRY sign"
+status: In progress
+created: 2026-12-23
+updated: 2026-12-23
+owner: operator
+doc_type: feature
+effort: 1
+complexity: 2
+risk: 2
+phases: 1
+ratings_provisional: false
+goal: Let Radar's Step 2c say how fast tests grow, what red CI caught, and whether new tests repeat setup.
+non_goals: [new triggers, gates or pauses, duplicate detector, new tests or scripts, per-PR checks, deployment]
+related: [skills/3-weekly/radar/SKILL.md]
+---
+
+# Radar test growth, effectiveness and DRY
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Recon at c8531ce5 and read-only probes on a consumer pytest repo. | Plan QA, then the skill edit. |
+
+## Why
+
+`skills/3-weekly/radar/SKILL.md` Step 2c (line 459) defines E1–E8. E4 (line 492) reads a "registry
+count at two SHAs". Lines 499–501 make a missing registry `unavailable, never a proxy`, a deliberate
+rule from GH-1090. In a consumer pytest repo that hid real growth: 328 to 369 test files in 14 days,
+2.93/day against a trigger of 1/day. A runner that discovers its own tests needs no list, so there the
+discovered files are the registry, not a proxy for one. Nothing in Radar says why CI was red (E1, E6
+and signal 9 only count or list failures) or mentions DRY.
+
+Outcome: an operator reads three plain lines and knows how fast tests grow, what red CI caught, and
+whether to run a deeper audit.
+
+Rating 45/30/50/80 (pri/sev/appeal/effort): advisory reporting gap, no data or work lost, neutral
+appeal, one prose file. Recurrence: one observed repo; trend unknown. No operator override.
+
+## Evidence that shaped the design
+
+Read-only probes, consumer pytest repo, 14 days ending 2026-12-23 00:00 local:
+
+| Belief | Probe result | Effect on the plan |
+|---|---|---|
+| File counting needs only a name pattern | 328→369 repo-wide, but 297→334 inside pytest's `testpaths` | Print the scope with the count; use the configured roots |
+| Failed runs show all failures | 21 of 414 runs ended `failure`; 3 more ended `success` after a failed attempt, 2 of them on trunk | Also read runs with `attempt` > 1 |
+| A new test importing an already-tested module suggests overlap | True for 31 of 37 new files | Rejected: it is true of almost everything |
+| A new test re-defining a setup helper that several test files already define suggests repetition | True for 15 of 37 new files | Use it, labelled as a lead |
+
+Triangulate: reversible (one revert) but crossing (other repos consume the skill). Recon and the
+probes above meet the floor; ponytail removed a script, a new trigger ID and a new section.
+
+## Implementation and acceptance
+
+One file, `skills/3-weekly/radar/SKILL.md`, body only.
+
+1. **E4 row and the missing-input rule.** Source reads "registry count at two SHAs; no registry → the
+   test-file count below, report only". The `unavailable` rule names E4 only when there is neither a
+   registry nor a runner that discovers tests. Check: base text yields `unavailable` for the consumer
+   repo (red control); the new text yields a count.
+2. **New block "Test-suite health (report only)"** in Step 2c, after the E5 evidence and before the
+   declaration rule. It opens by saying no line is a trigger or target, counts toward the declaration
+   rule, or makes a run persist.
+   - *Growth.* At the effective end and 14 days earlier (trunk SHAs resolved as in Step 0), count files
+     matching the runner's configured names and roots with `git ls-tree`. Print both SHAs, both counts,
+     net per day and the scope. E4 shows this value, marked `report only`: E4's 1/day default was set
+     for registered suites, so a file count never helps meet the declaration rule. Test cases and CI
+     minutes only from an existing artifact, otherwise `not collected`.
+   - *Effectiveness.* List the window's test runs on PRs and trunk; take `failure` plus any run with
+     `attempt` > 1; count `cancelled` separately. Give each run one cause by what turned it green: real
+     problem, brittle or wrong test, flake, dependency, infrastructure, or unknown. Newest 25 by
+     default, with inspected/total shown. Print runs and distinct causes, because one broken fixture
+     can fail many runs. A low share is not a reason to delete a test.
+   - *DRY.* For Python, count new test files that define a top-level helper whose name three or more
+     test files already defined at the start. It is a lead until two copies are opened and compared.
+     Otherwise `not measured`. Always point to `ci-suite-audit` and `ci-coverage-audit`; never run them.
+3. **Two consumers.** Step 4 §3's CI churn bullet and the degradation table's `gh` row name the new
+   lines. The brief report and Sink A already carry all of Step 2c. Sink B does not change.
+
+Acceptance is a manual run of the new steps on the consumer pytest repo (main path) and on XYZ Forge
+(adjacent path: a repo with a registry, where E4 must still use the registry), with a redacted receipt
+under `TESTS-RESULTS/2026-12-23+GH-2000/`. The receipt must show E4 above its threshold producing no
+pause proposal. Existing `test/gh779-radar-ci-health.sh` runs once by hand. No new suite (GH-831).
+
+## Alternatives rejected
+
+- Let the file count drive E4 normally: seven days of ordinary growth would propose pausing features.
+- Add E9–E11: new trigger IDs would diverge from the churn SOP's E1–E8.
+- Collect tests with `pytest --collect-only`: needs an install of the target repo.
+
+## QA gate and rollback
+
+Plan and final Codex relay approval, RELEASES check, PDDA and the classified push gate. Revert the
+skill edit to withdraw the guidance. Installed copies are refreshed separately through Skills Army HQ.
