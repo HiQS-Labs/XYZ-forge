@@ -1,0 +1,44 @@
+{
+  "run_id": "d4c2bdc5-691e-458f-951c-132f2772129f",
+  "seed": 0,
+  "iterations": 3,
+  "executed": 3,
+  "counts": {
+    "pass": 2,
+    "fail": 1,
+    "anomaly": 0
+  },
+  "novel_vectors": 2,
+  "corpus_size": 2,
+  "corpus_cap": 500,
+  "corpus_actions": {
+    "added": 2,
+    "dropped": 1
+  },
+  "parity_divergences": 0,
+  "counterexamples": [
+    {
+      "index": 2,
+      "argv": [
+        "python3",
+        "check.py",
+        "--mode",
+        "preview",
+        "--format",
+        "v1",
+        "--",
+        "sample",
+        "sample"
+      ],
+      "mutant": [
+        "sample",
+        "sample"
+      ],
+      "verdict": "fail",
+      "reason": "rc=1 class=generic_error",
+      "stderr_digest": "e05e45928fc26021",
+      "corpus_id": "cf92a3b5adf9"
+    }
+  ],
+  "telemetry_out": "fuzz.jsonl"
+}

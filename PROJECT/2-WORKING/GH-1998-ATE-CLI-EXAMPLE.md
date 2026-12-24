@@ -22,7 +22,7 @@ Show pairwise coverage of preview/apply, two formats and optional settings in a 
 
 | What was just completed | What's next |
 |---|---|
-| Recorded scope and rating for #1998 | Review the plan, then verify the example |
+| Plan QA approved at 47c7df6fd. Executed the walkthrough at 701b94a2d with 12 pairs covered and a confirmed preview-write control (TESTS-RESULTS/2026-12-23+GH-1998) | Final review, qualification and PR |
 
 ## Decision
 
