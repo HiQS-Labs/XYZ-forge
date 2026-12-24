@@ -3,10 +3,10 @@ title: "GH-1998: Run ATE with a separate CLI"
 gh_issue: 1998
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1998
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 doc_type: feedback
 goal: Show how a separate settings CLI can detect and replay an unexpected preview write with ATE.
-status: In progress
+status: Complete
 effort: 1
 complexity: 1
 risk: 1

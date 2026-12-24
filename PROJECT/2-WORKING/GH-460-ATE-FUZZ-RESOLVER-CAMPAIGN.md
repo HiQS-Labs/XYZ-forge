@@ -195,3 +195,7 @@ evidence only.
 ## Merge evidence
 
 - PR #476 merged 2026-09-07 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1999 merged 2026-12-24 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

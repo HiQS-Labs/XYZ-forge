@@ -83,3 +83,7 @@ Reproduction note (recon, 2026-09-06): the incident's exact invocation does **no
 ## Rating rationale
 
 `rated 80/80/50/65` — sev 80: silently work-blocking (the incident blocked the gen4 chain for ~3 days at one pinned core; no data loss, so not the top band); pri 80: severity-led, operator-directed now; appeal 50: neutral (operator did not supply a preference); effort 65: contained guard + suite + sweep across a handful of files, no schema or gate-machinery changes. Recurrence: first recorded incident of this class (no prior runaway reports in the 14-day window), but the failure mode is generic to every future engine loop bug — which is the argument for the machine-wide sweep, not a score multiplier.
+
+## Merge evidence
+
+- PR #1999 merged 2026-12-24 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
