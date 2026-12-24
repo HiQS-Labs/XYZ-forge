@@ -31,6 +31,8 @@ Legacy/offline tools are separate: `utils/fuzzing/fuzz-loop.sh` enumerates fixed
 interfaces. `calibrate_tier1.py` is an offline labelled-benchmark tool, not a runtime supervisor.
 `checkin.py` summarizes logs and can request abort; `compile_issue.py` renders/files a rollup.
 
+For a CLI in another repository, [run the settings example](../../../docs/ATE-CLI-EXAMPLE.md). It combines a pairwise grid with seeded argument changes and checks preview writes by comparing file bytes.
+
 ## Full-checkout variation example
 
 Do not use the standalone installation recipe: `utils/ate/install.sh` copies `utils/ate/`,
