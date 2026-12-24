@@ -3567,11 +3567,7 @@ def parse_roadmap_ledger(path):
             else:
                 title = raw[2:].strip()[:80]
             gh_number = _roadmap_gh_number(title)
-            marker = None
-            for cand in _ROADMAP_STATUS_MARKERS:
-                if cand in raw:
-                    marker = cand
-                    break
+            marker = _roadmap_marker_of(raw)
             cre = re.search(r"cx/risk/eff (\d+)/(\d+)/(\d+)", raw)
             link_target = m_link.group(2) if m_link else None
             doc = (re.search(r"\]\((PROJECT/[^)#]+\.md)(?:#[^)]*)?\)", raw)
@@ -3610,6 +3606,100 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 
 # GH-1762: a title may hold a lone `*` (e.g. `rtl-wt.*`) but never `**`, which would end the bold early.
 _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
+def _balanced_end(text, i, open_ch, close_ch):
+    """Index of the bracket closing the one at `i`, on the same line; None if unbalanced."""
+    depth, j = 0, i
+    if open_ch == "(":  # `(<target>)`: brackets inside the angle target are literal
+        angle = re.compile(r"\([ \t]*<(?:\\[^\r\n]|[^<>\\\r\n])*>").match(text, i)
+        if angle:
+            depth, j = 1, angle.end()
+    while j < len(text):
+        ch = text[j]
+        if ch in "\r\n":
+            return None
+        if ch == "\\":  # an escaped delimiter (`\]`, `\)`) is literal text, not a bracket
+            if text[j + 1:j + 2] in ("\r", "\n"):
+                return None  # a link never spans lines, escaped or not
+            j += 2
+            continue
+        depth += (ch == open_ch) - (ch == close_ch)
+        if depth == 0:
+            return j
+        j += 1
+    return None
+
+
+def _roadmap_link_spans(text):
+    """GH-1897: (start, end) of each Markdown link `[label]` plus optional `(target)`, nesting allowed."""
+    spans, i = [], 0
+    while i < len(text):
+        close = _balanced_end(text, i, "[", "]") if text[i] == "[" else None
+        if close is None:
+            i += 1
+            continue
+        end = close + 1
+        if text[end:end + 1] == "(":
+            target = _balanced_end(text, end, "(", ")")
+            end = target + 1 if target is not None else end
+        spans.append((i, end))
+        i = end
+    return spans
+
+
+def _roadmap_markers_in(raw):
+    """Status markers present anywhere in an entry, in `_ROADMAP_STATUS_MARKERS` order (GH-1897)."""
+    return [m for m in _ROADMAP_STATUS_MARKERS if m in raw]
+
+
+def _roadmap_marker_of(raw):
+    """The status marker `roadmap sync` reads: the first in list order found anywhere in the entry."""
+    return next(iter(_roadmap_markers_in(raw)), None)
+
+
+def _roadmap_with_marker(raw, marker):
+    """GH-1897: an entry that shows `marker` as its only status marker, for render.
+
+    Unchanged when the stored marker is already the only one present. Otherwise markers outside the
+    title and link spans are removed and `marker` goes right after the title. Titles and link
+    labels/targets are identity and never edited, so a marker inside one still wins in sync.
+    A continuation line that would open a new entry or section once its marker is gone
+    (`- 🆕 **GH-2** x`, `🆕## x`) shows `marker` in its place instead, so entries never split or end.
+    """
+    if _roadmap_markers_in(raw) == [marker]:
+        return raw
+    body = raw.lstrip()
+    lead = raw[:len(raw) - len(body)]
+    bold = _RAW_BOLD_BULLET_RE.match(body)
+    if bold:
+        title_end = bold.end()
+    else:
+        first = _roadmap_link_spans(body[2:]) if body.startswith("- [") else []
+        if not first or first[0][0] != 0:
+            return raw
+        title_end = 2 + first[0][1]
+    rest = body[title_end:]
+    spans = _roadmap_link_spans(rest)
+    # A run of adjacent markers (`🆕🚧`) is removed as one unit, so it leaves one separator.
+    pattern = "(?:%s)+" % "|".join(re.escape(m) for m in sorted(_ROADMAP_STATUS_MARKERS, key=len, reverse=True))
+
+    def edit(shown):
+        out, last = [], 0
+        for hit in re.finditer(pattern, rest):
+            a, b = hit.span()
+            if any(s <= a < e for s, e in spans):
+                continue  # inside a link label or target: identity, never edited
+            # Drop the marker's leading space only where a space or line end really follows, so
+            # `a 🆕 b` -> `a b`, while `use 🆕flag`, `see 🆕[x](y)` and indentation keep their spacing.
+            if not shown and a - 1 >= last and rest[a - 1] == " " and rest[b:b + 1] in (" ", "\r", "\n", ""):
+                a -= 1
+            out += [rest[last:a], shown]
+            last = b
+        return ("".join(out) + rest[last:]).splitlines(keepends=True)
+
+    # Edits never touch line breaks, so both versions have the same lines. Line 0 follows the title.
+    lines = [kept if n and (_is_ledger_bullet(gone) or re.match(r"##{1,2}\s", gone)) else gone
+             for n, (gone, kept) in enumerate(zip(edit(""), edit(marker)))]
+    return lead + body[:title_end] + " " + marker + "".join(lines)
 
 
 def validate_raw_text(raw_text, issue_num=None):
@@ -4590,6 +4680,8 @@ def roadmap_render(conn):
             else:
                 unparseable.append(gh_label)
                 continue
+            if row["status_marker"]:
+                raw = _roadmap_with_marker(raw, row["status_marker"])  # GH-1897
         else:
             title = row["title"]
             if not title or not title.strip():
