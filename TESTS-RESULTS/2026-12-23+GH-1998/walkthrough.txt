@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "--mode": "preview",
+      "--format": "v2",
+      "--extra": false
+    },
+    {
+      "--mode": "preview",
+      "--format": "v1",
+      "--extra": true
+    },
+    {
+      "--mode": "apply",
+      "--format": "v1",
+      "--extra": false
+    },
+    {
+      "--mode": "apply",
+      "--format": "v2",
+      "--extra": true
+    }
+  ],
+  "coverage": {
+    "cases": 4,
+    "cartesian": 8,
+    "reduction_pct": 50.0,
+    "pairs_required": 12,
+    "pairs_covered": 12,
+    "pairs_missing": [],
+    "invalid_cases": 0,
+    "coverage_pct": 100.0,
+    "complete": true
+  }
+}
+ran 4 cases: {'pass': 4, 'fail': 0, 'anomaly': 0} anomaly_rate=0.0% escalated=0
+{
+  "id": "cf92a3b5adf9",
+  "argv": [
+    "sample",
+    "sample"
+  ],
+  "recorded": [
+    1,
+    0,
+    "e05e45928fc26021",
+    "fast_<100ms"
+  ],
+  "observed": [
+    1,
+    0,
+    "e05e45928fc26021",
+    "fast_<100ms"
+  ],
+  "reproduced": true
+}
+error: preview changed settings.json
+{"enabled": true, "version": "v1", "extra": false, "labels": ["sample", "sample"]}
+
+{"enabled":true}
