@@ -1,0 +1,55 @@
+{
+ "label": "rerun",
+ "rc": 4,
+ "secs": 0.1,
+ "events": [],
+ "origin_log": "49d0b0356 5d4b6211b chore: reconcile after PRs #1, #2\n5d4b6211b 49718f929 f052e897c Merge pull request #2 from smoke/b\n49718f929 118363278 499e3aa72 Merge pull request #1 from smoke/a\nf052e897c 118363278 smoke: ledger-only edit on smoke/b\n499e3aa72 118363278 smoke: ledger-only edit on smoke/a\n118363278 7dbeeab21 fix(GH-1383): final QA r1 \u2014 re-veto after the suite, bind the batch, finish the handoff last",
+ "pr_states": {
+  "1": [
+   "MERGED",
+   "49718f9297eeab26bbd2f708cba33266ca3c01f6"
+  ],
+  "2": [
+   "MERGED",
+   "5d4b6211b8047021e0d58b60bdcc28d7dfd62399"
+  ]
+ },
+ "writer_calls": [
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,state,isDraft,title,body,mergeable,headRefOid,headRefName,baseRefName,labels,mergeCommit,url,reviewDecision"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "files"
+  ],
+  [
+   "pr",
+   "view",
+   "1",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ],
+  [
+   "pr",
+   "view",
+   "2",
+   "--json",
+   "number,title,state,mergedAt,mergeCommit,baseRefName,headRefName,body,url,headRefOid,commits"
+  ]
+ ]
+}
+
+--- stdout ---
+merge-cleanup: --landing-plan local: #1, #2 already landed and reconciled; nothing cloned or pushed
+merge-cleanup: STATUS: landed, QA pending — record a verdict with --record-sweep <file> --batch batch-20261222T004259Z-1 (batch: https://example.invalid/issues/900)
+merge-cleanup:   sweep: T=$(mktemp -d) && git clone --no-local <tmp>/merge-cleanup-local-u93bkfxl/repo "$T" && cd "$T" && bash validate.sh --sequential --subsystem small
+merge-cleanup:   review: the separate post-merge regression review (SKILL.md drive loop step 7) over 1183632787..49d0b0356a
+
+--- stderr ---

@@ -1,0 +1,13 @@
+# excerpt: first 4 and last 7 lines of the full push 2 output (stdout and stderr, 1127 lines); the omitted middle is the documentation gate's own check output
+rc=0
+--- stdout ---
+pre-push: docs-only update — running the documentation gate, not validate.sh.
+PDDA run starting — mode: full (on rails; errors block with a non-zero exit)
+[...]
+SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
+SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
+pre-push: documentation gate GREEN in 252s — pushing.
+
+--- stderr ---
+To <smoke-root>/origin.git
+   5d4b6211b..49d0b0356  HEAD -> development

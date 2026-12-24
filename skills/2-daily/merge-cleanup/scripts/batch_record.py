@@ -450,11 +450,17 @@ def _body_file(text: str) -> str:
     return path
 
 
-def create(rec: Dict[str, Any], gh: Callable, cwd: Path, slug: str) -> None:
-    """Open the batch issue. Never raises: a failure is recorded in `issue_error`."""
-    gh(["label", "create", LABEL, "--force", "--description", "merge-cleanup landing batch record"], cwd)
+def issue_title(rec: Dict[str, Any], slug: str) -> str:
+    """The batch issue's title, as create() opens it today."""
     prs = ", ".join(f"#{row['pr']}" for row in rec["planned"])
-    title = f"Merge batch {time.strftime('%Y-%m-%d')} — {slug} — {prs}"
+    return f"Merge batch {time.strftime('%Y-%m-%d')} — {slug} — {prs}"
+
+
+def create(rec: Dict[str, Any], gh: Callable, cwd: Path, slug: str, title: Optional[str] = None) -> None:
+    """Open the batch issue. Never raises: a failure is recorded in `issue_error`. `title` defaults to
+    issue_title(); a caller that recorded the title beforehand (GH-1383) passes it."""
+    gh(["label", "create", LABEL, "--force", "--description", "merge-cleanup landing batch record"], cwd)
+    title = title or issue_title(rec, slug)
     body = f"Integration branch: `{rec['integration']}`\n\n{script_block(rec)}\n" + "".join(CALLER_SECTIONS)
     path = _body_file(body)
     try:

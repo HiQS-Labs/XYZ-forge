@@ -134,6 +134,12 @@ absent or `false` makes `--build` exit 2 naming the key before any clone or push
 older than this key refuses a file that carries it, so keep the key absent until every consumer that
 reads the file has been re-vendored. `--show-merge-policy` prints the key only when the file sets it.
 
+GH-1383 adds `"default_landing_plan": "direct"|"local"`, a strict string (any other value fails
+closed). With `"local"`, a merging `--execute` run of 2+ PRs that names no `--landing-plan` (and no
+`--resume`, `--batch`, `--build` or `--slow-path-receipt`) runs `--landing-plan local`; an explicit
+`--landing-plan direct|group` wins. The same re-vendoring caution applies, so Forge's file does not
+set it until one real local batch has landed. `--show-merge-policy` prints it only when set.
+
 ## 7-Phase Ladder Logic
 
 ```
@@ -343,6 +349,7 @@ For queues of 3 or more PRs, `--execute` strictly requires an explicit landing d
 - `--resume`: Reuses a previously recorded landing decision without prompting if the batch record holds a plan for the identical PR set. If the queue membership changes or no plan was recorded, the checkpoint is re-enforced.
 - **Small queues (<3 PRs):** Unaffected; proceed without requiring `--landing-plan`.
 - `--landing-plan group --build` (GH-1894, opt-in): a separate mode for 2+ pinned PRs that builds the group candidate itself instead of printing the checklist; see "Group proposals and the opt-in group build" below. Without `--build`, the group plan above is unchanged.
+- `--landing-plan local` (GH-1383, Forge only, the #1756 execution model): its own mode for 2+ pinned, approved PRs. It needs `--execute`, `--closes`, a `--landing-reason` without a closing keyword, a project policy of `preserve_commit_history: true`, `development` as the integration branch, a `HiQS-Labs/XYZ-forge` origin carrying `validate.sh`, `githooks/install.sh` and `utils/py/gate_receipt.py`, and `MERGE_CLEANUP_USE_HOSTED` unset; anything else exits 2 before a clone. In one fresh clone it merges each pin in order as a `--no-ff` merge commit on a frozen base, resolves ledger-only conflicts with B1 (a code or `CHANGELOG.md` conflict stops), runs `releases_app.py check` after each merge, runs `./validate.sh --parallel 4` once on the candidate, pushes once (leased on the base, through the pre-push hook, which reuses the exact-commit full receipt), confirms every PR MERGED at its pin with its own merge commit, then runs `wave_reconcile.py --pr <all members>` once and pushes the reconcile commit. `XYZ_SKIP_PREPUSH`, `XYZ_ATTEMPT_CONTEXT` and `MERGE_CLEANUP_RECORD` are removed for the run. A landing receipt under `.tick/merge-cleanup/` lets the same command resume after an interruption without merging or reconciling twice. Exit 0 done, 4 landed with QA pending (record the sweep verdict with `--record-sweep`; the post-merge regression review covers the printed range), 2 refused with nothing pushed, 3 needs attention after the push (re-run the same command). A member GitHub reads `REVIEW_REQUIRED` or `CHANGES_REQUESTED`, at selection or again before the push, stops the run; where GitHub returns no review decision, the approval is the operator's own `--prs N@sha` pins. One local landing per integration branch runs at a time: a second run exits 2 before it reads the receipt. A Jog-mapped member is refused: Jog rows are written only from the primary (GH-1108).
 
 #### Planning-time landing forecast
 
@@ -968,6 +975,9 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$TMPDIR
 
 # 12. Build an approved group into one gated branch and one aggregate PR (needs "group_build": true)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prs 783@<sha>,811@<sha> --landing-plan group --landing-reason "Both change the relay turn contract" --build --closes none --execute
+
+# 12b. Land 2+ approved PRs as merge commits from one clone: one suite run, one push, one reconcile (Forge, GH-1383)
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prs 783@<sha>,811@<sha> --landing-plan local --landing-reason "Ledger-only overlap; approved and green" --closes none --execute
 
 # 13. Land a held Slow Path PR under its SHA-bound receipt (dry run first, then add --execute)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prs 1234@<full-head-sha> --slow-path-receipt 1234@<full-head-sha> --closes <confirmed-set|none>
