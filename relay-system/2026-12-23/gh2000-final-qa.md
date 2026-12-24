@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,24 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: PASS
+Basis: The advisory prose and redacted manual acceptance receipt satisfy the five numbered requirements within the stated operator-decides envelope. This covers the whole of #2000's planned feature scope, not delivery/push readiness. No blocking defect or pre-existing defect found in the full skill sweep.
+swept file: yes
+
+- [Pass] (1) `skills/3-weekly/radar/SKILL.md:492–502,533–545` requires labelled file counts at both boundary SHAs, scope and daily rate, with a discovering-runner route rather than missing-registry unavailability. `SUMMARY.md:21–24` records scoped 297 → 334, 2.64/day, plus the separate CI root. Consumer identifiers/SHAs are intentionally redacted (`SUMMARY.md:3–6`); no request to disclose them.
+- [Pass] (2) `SKILL.md:529–545` explicitly excludes these lines from triggers, targets, declaration and persistence. The count remains `report only` alone, beside another trigger and during a freeze. Adopted SOP precedence, including an SOP explicitly choosing file counts, follows the approved plan; `SUMMARY.md:62–69` walks all four cases. Registry E4 retains its threshold (`SKILL.md:492`), with a positive control at `SUMMARY.md:59–60`.
+- [Pass] (3) `SKILL.md:546–568` includes failed runs and rescued attempts, annotations before unknown, a newest-25 inspection bound, cause definitions, and inspected/uninspected/real/unknown reporting. `SUMMARY.md:26–45` records 24 inspected including three rescued successes, 5 real and 1 unknown. The receipt is a manual observation, not independently replayed private-service evidence.
+- [Pass] (4) `SKILL.md:569–576` compares new Python files with helper names present in at least three start-state files, labels matches leads, and supplies both audit pointers; other languages read `not measured`. `SUMMARY.md:47–51,57` exercises both routes without claiming shared names prove duplicate coverage.
+- [Pass] (5) `SUMMARY.md:3–6,19–60` identifies a real, redacted consumer run and Forge adjacent-path run, explicitly limited to Step 2c. Receipt arithmetic is consistent: 24 = 5+12+6+0+0+1 and 414 = 280+113+21. Both retained artifact hashes and byte counts match `provenance.jsonl`.
+- [Pass] Whole-file consistency: the current E1–E3/E5–E8 definitions (`SKILL.md:489–496`), SOP selection (`465–483,583–608`), report consumer (`701`), degradation row (`999`) and confirmation/sink rules (`Step 5`, `Guardrails`) remain coherent with report-only health. No contradictory instruction found. The ledger row in `releases.sql:1203` stores 45/30/50/80, matching the plan's Rating paragraph.
+- [Unverified — history comparison prohibited] The live instruction forbids all git use, so I did not independently compare the base diff or certify that no test/script/registry entry was added, nor byte-for-byte unchanged historical sections. `SUMMARY.md:74` records the producer's no-additions assertion. This is a review limitation, not an observed defect in the prose.
+- [Unverified — needs clone run] No suite was run in this worktree. `gh779.log` records 20 pass/0 fail with a negative control and its provenance records exit 0; that is retained producer evidence, not a reviewer rerun. No later gate is assumed.
+
+Reviewer probe: `python3` read the literal default-name regex from the skill and ran `subprocess.run(['grep','-cE', pattern], input='tests/test_example.py\ntests/example_test.py\n', text=True, capture_output=True)`; grep exit 0, output `2`. The same read-only Python probe checked each provenance file's byte length and SHA-256 and summed the two tables; outer exit 0, decisive output `SUMMARY.md bytes/hash match: True`, `gh779.log bytes/hash match: True`, `sums: 24 414`. No source, artifact or fixture was executed or modified.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
