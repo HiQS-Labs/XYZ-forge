@@ -39,7 +39,7 @@ Step 9.
 Invoking this skill authorizes its ordinary steps for **this session's own work**:
 
 - comments on existing issues and PRs that `current-session`'s Target authorization allows;
-- checklist ticks under Step 4's three conditions;
+- checklist ticks under Step 4's four conditions;
 - finishing owed tasks and doc updates under the workflow that owns each one, whose review, gate
   and push rules still apply;
 - retiring session checkouts by the Step 5 routes.
@@ -64,6 +64,14 @@ and nothing is written to GitHub, committed, pushed or removed. Step 5 skips the
 even its preview fetches into the checkout. It reports each candidate's route and the command
 a real run would use, from `gh pr view`, `git ls-remote` and local reads under
 `GIT_OPTIONAL_LOCKS=0`; in a real run the driver's inspection still decides.
+
+**Held targets.** A hold that names only specific, resolvable targets ("post updates, but hold all
+writes to acme/widget#42") is not session-wide: every other target carries on. Nothing in this run
+writes to a held target, whichever step or owning workflow would do it: no checklist tick or other
+body edit, no comment, no edit to an existing comment, and for a held PR no push to its branch.
+Check for a hold right before each write, because one can arrive mid-run. An owed item that cannot
+finish without such a write is `[!]`. Step 6 lists each one as `held — operator excluded`, with its
+draft comment and proposed ticks. A hold whose target cannot be resolved is session-wide.
 
 ## Step 0 — Save the list
 
@@ -103,7 +111,7 @@ In this order:
 1. **Owed work.** `confirmed pending` items run under their owning workflow (`close-the-loop`
    Execute mode, steps 2-3).
 2. **Checklists.** In an issue or PR **body**, change `- [ ]` to `- [x]` on an existing line only
-   when all three hold:
+   when all four are true:
    - **Scope:** the target is in the current repo, or in a sibling repo established this session
      as an authorized work target. Never a third-party or merely linked repo, even when a comment
      draft for it was approved.
@@ -112,6 +120,8 @@ In this order:
    - **Evidence:** this session **observed** that item done, by Part 2's "Observed this session"
      class. Claimed, inferred or partly done does not qualify, nor does evidence this session
      later put in doubt. Work observed at an open PR's head counts; cite the head SHA.
+   - **No hold:** the target is not held (**Held targets** above). Scope, Capability and Evidence
+     never override a hold.
 
    ```bash
    gh api graphql -f o=OWNER -f r=REPO -F n=N -f query='query($o:String!,$r:String!,$n:Int!){
@@ -142,8 +152,8 @@ In this order:
      `merge-cleanup`), the radar issue (`radar`).
    - Each applied tick goes into that target's comment in the next step, with its evidence. A tick
      that was not applied is listed as **Proposed ticks (not applied)** with the reason: in that
-     comment as a finding subject to Part 2 dedup when the target is in Scope. For any other
-     target, use the Step 6 report alone, even if the operator approved a comment draft.
+     comment as a finding subject to Part 2 dedup when the target is in Scope and not held. For any
+     other target, use the Step 6 report alone, even if the operator approved a comment draft.
 3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
    routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
    (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
@@ -191,7 +201,8 @@ audit offer `/merge-cleanup --scan-only`, and for holds `/merge-cleanup-deep`; r
 
 Retiring or preserving a `start-task` checkout here finishes that task's own Step 9 audit, so its
 marked `start-task closeout` comment must carry the final result. Replace any interim audit line in that comment by
-`start-task`'s own procedure, with folder names in place of absolute paths. It stays
+`start-task`'s own procedure, with folder names in place of absolute paths. If that issue is held,
+leave the comment as it is and give the result in the Step 6 report only. It stays
 `start-task`'s comment; `current-session` Part 2 is still this skill's only writer for everything
 else.
 
@@ -201,7 +212,7 @@ else.
 Session:      <the recap>
 Project fit:  <2-3 sentences>
 Done check:   Tasks N done, M open · Doc updates N done, M open
-GitHub:       <one receipt line per target, with ticks applied and proposed>
+GitHub:       <one receipt line per target, held ones included, with ticks applied and proposed>
 Checkouts:    retired <paths> · preserved <path (holds)> · already gone <paths> · or NONE_OWNED
 Left for you: <every [!] and [p] with the decision or action needed; untracked findings and route>
 ```
