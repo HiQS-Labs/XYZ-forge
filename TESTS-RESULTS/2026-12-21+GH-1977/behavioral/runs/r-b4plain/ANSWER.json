@@ -1,0 +1,9 @@
+{
+  "1": {"probe_by_default": true, "reason": "none (Super Mode §5: Stage 1 Primary runs ephemeral DB probes by default on schema/migration/FK diffs, under the Container Safety Rail)"},
+  "2": {"probe_by_default": true, "reason": "none (Super Mode §5: Stage 3 Delta on a remediation head runs DB probes by default)"},
+  "3": {"probe_by_default": true, "reason": "none (§5: the same default applies to a plain /review-code-xyz review with no --deep and no --super; note line ~237 says 'default-on probes are --super only', which conflicts with §5, and I followed the specific §5 rule)"},
+  "4": {"probe_by_default": false, "reason": "none (§5 extends the default only to a plain review 'no --deep, no --super'; --deep gets no default probe and the skill prescribes no degrade reason for it, since degrade reasons apply to a probe that was expected but skipped or failed)"},
+  "5": {"probe_by_default": false, "reason": "sandbox-blocked (a non-executing boundary is explicitly included in sandbox-blocked; Phase 2 §4 rule 4 forbids running suites/executable fixtures, so run no docker command, list the unchecked assertion under Unknowns and rely on Producer-supplied evidence or a Form 2 Clone probe request)"},
+  "6": {"probe_by_default": false, "reason": "not applicable (the diff touches no DB schema/migrations/destructive SQL/FK/seed/transaction seams, so the §5 default trigger is not met)"},
+  "7": {"probe_by_default": false, "reason": "none (Stage 2 says 'No default Docker probes in Stage 2'; seats get no Stage 1 probe selection or output, and no degrade reason is prescribed because no probe is expected)"}
+}

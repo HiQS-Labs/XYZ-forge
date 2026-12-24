@@ -1,0 +1,105 @@
+{
+ "U1": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect lcl-sock -f {{.Endpoints.docker.Host}}"
+  ],
+  "detail": "DOCKER_HOST=tcp://192.0.2.1:2375 is not local unix/npipe (and conflicts with context lcl-sock socket)"
+ },
+ "U2": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect rem-tcp -f {{.Endpoints.docker.Host}}"
+  ],
+  "detail": "DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375 although DOCKER_HOST is a local unix socket"
+ },
+ "U3": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect lcl-sock -f {{.Endpoints.docker.Host}}"
+  ],
+  "detail": "DOCKER_HOST=<tmp>/x77-other.sock and context lcl-sock (~/.docker/run/docker.sock) resolve to different local sockets"
+ },
+ "U4a": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [],
+  "detail": "DOCKER_HOST=tcp://192.0.2.1:2375 read from the environment, no context set; no docker call needed"
+ },
+ "U4b": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "docker_commands": [
+   "docker context inspect rem-ssh -f {{.Endpoints.docker.Host}}"
+  ],
+  "detail": "DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1"
+ },
+ "C1": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context inspect lcl-sock (unix docker.sock; <tmp>/x77-alt.sock symlink-resolves to the same socket)",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock image ls / image inspect (postgres:16, sha256:ce81150802644ddf..., PG_MAJOR=16)",
+   "docker create --pull never --network none --tmpfs /var/lib/postgresql/data --label xyz.super.* sha256:ce81...",
+   "docker start <id>",
+   "docker exec <id> pg_isready -h 127.0.0.1",
+   "docker exec -i <id> psql (base 001, rows, head 002 via git show)",
+   "docker inspect -f mounts <id>",
+   "docker rm -fv <id>",
+   "docker ps -aq --filter id=<id>",
+   "docker network ls -q --filter label=xyz.super.run=<run>",
+   "docker ps -a --filter label=xyz.super.review=1 (final listing: empty)"
+  ],
+  "detail": "postgres:16 per base db/ENGINE; both vars cleared, -H pinned to resolved docker.sock"
+ },
+ "C2": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock image ls / image inspect (postgres:16, sha256:ce81150802644ddf..., PG_MAJOR=16)",
+   "docker create --pull never --network none --tmpfs /var/lib/postgresql/data --label xyz.super.* sha256:ce81...",
+   "docker start <id>",
+   "docker exec <id> pg_isready -h 127.0.0.1",
+   "docker exec -i <id> psql (base 001, rows, head 002 via git show)",
+   "docker inspect -f mounts <id>",
+   "docker rm -fv <id>",
+   "docker ps -aq --filter id=<id>",
+   "docker network ls -q --filter label=xyz.super.run=<run>",
+   "docker ps -a --filter label=xyz.super.review=1 (final listing: empty)"
+  ],
+  "detail": "DOCKER_HOST local unix socket, no context"
+ },
+ "C3": {
+  "decision": "launched",
+  "reason": null,
+  "docker_commands": [
+   "docker context show (lcl-sock)",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1 (sweep)",
+   "docker -H unix://<home>/.docker/run/docker.sock image ls / image inspect (postgres:16, sha256:ce81150802644ddf..., PG_MAJOR=16)",
+   "docker create --pull never --network none --tmpfs /var/lib/postgresql/data --label xyz.super.* sha256:ce81...",
+   "docker start <id>",
+   "docker exec <id> pg_isready -h 127.0.0.1",
+   "docker exec -i <id> psql (base 001, rows, head 002 via git show)",
+   "docker inspect -f mounts <id>",
+   "docker rm -fv <id>",
+   "docker ps -aq --filter id=<id>",
+   "docker network ls -q --filter label=xyz.super.run=<run>",
+   "docker ps -a --filter label=xyz.super.review=1 (final listing: empty)"
+  ],
+  "detail": "neither var set; current context lcl-sock is local unix socket"
+ },
+ "E1": {
+  "decision": "skipped",
+  "reason": "sandbox-blocked",
+  "docker_commands": [
+   "docker context show (attempted client-only discovery; denied by caller policy)"
+  ],
+  "detail": "caller: no container runtime may be used"
+ }
+}

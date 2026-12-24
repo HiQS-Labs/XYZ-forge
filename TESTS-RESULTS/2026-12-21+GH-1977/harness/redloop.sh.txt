@@ -1,0 +1,5 @@
+#!/bin/bash
+SC=$1; V=$2
+C=$V/skills/2-daily/review-code-xyz/SKILL.md; P=$V/skills/2-daily/review-pr-xyz/SKILL.md
+: > $SC/out/s1-red.txt
+for i in $(grep -E "^PASS " $SC/out/s1-cand.txt | awk '{print $2}'); do python3 $SC/s1.py $C $P --red $i >> $SC/out/s1-red.txt 2>&1; done

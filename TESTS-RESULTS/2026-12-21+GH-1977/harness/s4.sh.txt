@@ -1,0 +1,14 @@
+#!/bin/bash
+# S4: change-set gate on the exact candidate + ci-route check.  usage: s4.sh <repo> [list-file]
+# With a list-file the list is read from it (used for the red controls); otherwise from git.
+R=$1; L=${2:-}
+cd "$R" || exit 9
+MB=$(git merge-base origin/development HEAD)
+if [ -n "$L" ]; then LIST=$(cat "$L"); elif [ -n "${S4_STAGED:-}" ]; then LIST=$(git diff --cached --name-only "$MB"); else LIST=$(git diff --name-only "$MB" HEAD); fi
+if [ -z "$LIST" ]; then echo "S4 FAIL: empty change list"; exit 1; fi
+CODE=skills/2-daily/review-code-xyz/SKILL.md; PRS=skills/2-daily/review-pr-xyz/SKILL.md
+for need in $CODE $PRS; do printf '%s\n' "$LIST" | grep -qxF "$need" || { echo "S4 FAIL: required file missing from list: $need"; exit 1; }; done
+bad=$(printf '%s\n' "$LIST" | grep -vxF -e $CODE -e $PRS -e PROJECT/2-WORKING/GH-1977-SUPER-DOCKER-HARDENING.md -e releases.db -e releases.sql | grep -vE '^(TESTS-RESULTS/2026-12-21\+GH-1977/|relay-system/)' )
+if [ -n "$bad" ]; then echo "S4 FAIL: files outside the allowed set:"; printf '%s\n' "$bad"; exit 1; fi
+echo "S4 list ok ($(printf '%s\n' "$LIST" | wc -l | tr -d ' ') files)"
+printf '%s\n' "$LIST" | bash utils/ci-route.sh pull_request

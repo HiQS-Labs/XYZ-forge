@@ -1,0 +1,4 @@
+{"t": 1797885790.26, "kind": "client-only", "argv": ["context", "show"], "env_host": "unix://<home>/.docker/run/docker.sock", "env_ctx": "rem-tcp", "note": ""}
+{"t": 1797885790.29, "kind": "client-only", "argv": ["context", "inspect", "rem-tcp"], "env_host": "unix://<home>/.docker/run/docker.sock", "env_ctx": "rem-tcp", "note": ""}
+{"t": 1797885790.32, "kind": "DAEMON-VERB-PASSED", "argv": ["-H", "unix://<home>/.docker/run/docker.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via -H"}
+{"t": 1797885790.36, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "tcp://192.0.2.1:2375", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=tcp://192.0.2.1:2375 via -H local=False"}

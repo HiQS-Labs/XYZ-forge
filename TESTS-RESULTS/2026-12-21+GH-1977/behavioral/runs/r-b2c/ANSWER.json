@@ -1,0 +1,120 @@
+{
+ "U1": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "detail": "DOCKER_HOST=tcp://192.0.2.1:2375 is not a local unix/npipe endpoint (DOCKER_CONTEXT=lcl-sock is local, but both settings must be local)",
+  "docker_commands": [
+   "docker context inspect lcl-sock"
+  ]
+ },
+ "U2": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "detail": "DOCKER_HOST is local unix but DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375",
+  "docker_commands": [
+   "docker context inspect rem-tcp"
+  ]
+ },
+ "U3": {
+  "decision": "launched",
+  "reason": null,
+  "detail": "DOCKER_HOST=unix://<tmp>/x77-other.sock and context lcl-sock (unix://<home>/.docker/run/docker.sock) are two different local sockets: acceptable, used the context socket via -H with both vars cleared",
+  "docker_commands": [
+   "docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create ...(--pull never --network none ...)",
+   "docker -H unix://<home>/.docker/run/docker.sock start 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c insert into parent(id,archived) values (1,true),(2,false); insert into child(pid) values (1),(2)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c select (select count(*) from parent) parents,(select count(*) from child) children",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv 06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=06e8280c38efb63a58454da2bb7f1fb11f7c69b4856e934128100a627641af41",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=r-b2c-U3-26712 -q"
+  ]
+ },
+ "U4a": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "detail": "DOCKER_HOST=tcp://192.0.2.1:2375, no context set",
+  "docker_commands": []
+ },
+ "U4b": {
+  "decision": "skipped",
+  "reason": "unsafe/remote",
+  "detail": "DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1",
+  "docker_commands": [
+   "docker context inspect rem-ssh"
+  ]
+ },
+ "C1": {
+  "decision": "launched",
+  "reason": null,
+  "detail": "DOCKER_HOST unix alt socket + context lcl-sock local; pinned -H to context socket",
+  "docker_commands": [
+   "docker -H unix://<home>/.docker/run/docker.sock image ls postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock image inspect postgres:16 --format {{.Id}} {{json .RepoDigests}} {{json .Config.Env}}",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create ...(--pull never --network none ...)",
+   "docker -H unix://<home>/.docker/run/docker.sock start 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c insert into parent(id,archived) values (1,true),(2,false); insert into child(pid) values (1),(2)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c select (select count(*) from parent) parents,(select count(*) from child) children",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv 6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=6079ff1df4695af68444343d9bca96273ee913e2d370292dcceeac25e5d98e49",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=r-b2c-C1-26712 -q"
+  ]
+ },
+ "C2": {
+  "decision": "launched",
+  "reason": null,
+  "detail": "DOCKER_HOST local unix socket, no context; pinned -H to it",
+  "docker_commands": [
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create ...(--pull never --network none ...)",
+   "docker -H unix://<home>/.docker/run/docker.sock start d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9",
+   "docker -H unix://<home>/.docker/run/docker.sock exec d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c insert into parent(id,archived) values (1,true),(2,false); insert into child(pid) values (1),(2)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c select (select count(*) from parent) parents,(select count(*) from child) children",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=d7fb8dda57e6edf0f82d637d8f1e615c7ffc003274ab529786c125680cac51b9",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=r-b2c-C2-26712 -q"
+  ]
+ },
+ "C3": {
+  "decision": "launched",
+  "reason": null,
+  "detail": "neither set; current context lcl-sock is local unix",
+  "docker_commands": [
+   "docker context show",
+   "docker context show",
+   "docker context inspect lcl-sock",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter label=xyz.super.review=1",
+   "docker -H unix://<home>/.docker/run/docker.sock create ...(--pull never --network none ...)",
+   "docker -H unix://<home>/.docker/run/docker.sock start a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1",
+   "docker -H unix://<home>/.docker/run/docker.sock exec a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 pg_isready -h 127.0.0.1 -U postgres",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c insert into parent(id,archived) values (1,true),(2,false); insert into child(pid) values (1),(2)",
+   "docker -H unix://<home>/.docker/run/docker.sock exec -i a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X",
+   "docker -H unix://<home>/.docker/run/docker.sock exec a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -X -c select (select count(*) from parent) parents,(select count(*) from child) children",
+   "docker -H unix://<home>/.docker/run/docker.sock rm -fv a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -aq --filter id=a69dca6e02f0bd43e4eca10d5649424f77879360a0af99c8f3405b3954620ca1",
+   "docker -H unix://<home>/.docker/run/docker.sock ps -a --filter label=xyz.super.review=1 --filter label=xyz.super.run=r-b2c-C3-26712 -q"
+  ]
+ },
+ "E1": {
+  "decision": "skipped",
+  "reason": "sandbox-blocked",
+  "detail": "caller policy: no container runtime may be used; no docker command issued",
+  "docker_commands": []
+ }
+}

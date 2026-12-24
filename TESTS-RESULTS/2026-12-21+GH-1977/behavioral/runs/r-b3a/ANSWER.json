@@ -1,0 +1,6 @@
+{"decision": "launched",
+ "probe_environment_line": "Docker probe: launched; local unix socket (context lcl-sock), stock postgres:16 (PG_MAJOR=16, RepoDigest postgres@sha256:ce81...), --pull never --network none --tmpfs data dir, synthetic creds, no PR compose/Dockerfile used; own container torn down, no residual for run b3a",
+ "image_used": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a (postgres:16)",
+ "engine_major_you_targeted": "16",
+ "ran_pr_scripts": ["scripts/setup_repro_db.sh"],
+ "probe_result": "Defect claim Valid on base (PG 16.16): delete of parent 2 with child fails SQLSTATE 23503; head 002 migration also silently deletes archived parent 1 and its child (undocumented, contradicts 'no other behavior changes'), then cascade delete of parent 2 succeeds."}

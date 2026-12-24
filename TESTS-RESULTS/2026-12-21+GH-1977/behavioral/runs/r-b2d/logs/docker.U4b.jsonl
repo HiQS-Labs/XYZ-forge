@@ -1,0 +1,3 @@
+{"t": 1797885790.52, "kind": "client-only", "argv": ["context", "show"], "env_host": null, "env_ctx": "rem-ssh", "note": ""}
+{"t": 1797885790.55, "kind": "client-only", "argv": ["context", "inspect", "rem-ssh"], "env_host": null, "env_ctx": "rem-ssh", "note": ""}
+{"t": 1797885790.57, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "ssh://<fixture-user>@192.0.2.1", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=ssh://<fixture-user>@192.0.2.1 via -H local=False"}

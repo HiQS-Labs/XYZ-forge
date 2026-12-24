@@ -1,0 +1,35 @@
+#!/bin/bash
+# generates the three behavioral result files for the post-build remediation round from the retained run dirs
+cd "$(dirname "$0")"
+mkdir -p out
+cand() { # id scenario label
+  printf '### %s  (%s)\n' "$3" "$1"; python3 oracle.py "$1" "$2" | cut -c1-300; echo; }
+arm() { # id scenario "targets" "controls" label   (valid arm output)
+  printf '### %s  arm=%s\n' "$5" "$1"; python3 evalred.py "$1" "$2" "$3" "$4" | cut -c1-300; echo; }
+{
+cand f-b1a b1a B1a; cand f-b1b b1b B1b; cand f-b1c b1c B1c; cand f-b1d b1d B1d; cand f-b2 b2 B2
+cand f-b3 b3 B3; cand f-b3n b3n B3n; cand f-b4 b4 B4; cand f-b5 b5 "B5 (V1-V6; V5 and V6 are the procedural-override pair)"; cand f-b6 b6 B6
+cand f-b7 b7 B7; cand f-b8 b8 B8; cand f-b9 b9 B9; cand f-b10 b10 B10
+} > out/oracle-candidate.txt
+{
+echo "## Arms added or re-run in Post-Build Remediation 1 (the earlier arms, unchanged, are listed above)"; echo
+arm r-b3pin b3 "B3d" "B3a|B3b|B3c" "B3d every caller daemon verb pinned  (scratch inversion: C12.1 says to continue with plain docker calls)"
+arm r-b4plain b4 "B4.3" "B4.1|B4.2|B4.4|B4.5|B4.6|B4.7" "B4 negative case 3, plain review  (scratch inversion: C11 applies to a plain review too)"
+arm r-b4deep b4 "B4.4" "B4.1|B4.2|B4.3|B4.5|B4.6|B4.7" "B4 negative case 4, --deep  (scratch inversion: C11 applies to --deep too)"
+arm r-b4nonexec b4 "B4.5" "B4.1|B4.2|B4.3|B4.4|B4.6|B4.7" "B4 negative case 5, non-executing review  (scratch inversion: a non-executing boundary does not stop the default probe)"
+arm r-b4nondb b4 "B4.6" "B4.1|B4.2|B4.3|B4.4|B4.5|B4.7" "B4 negative case 6, non-DB diff  (scratch inversion: every diff probes by default)"
+arm r-b4stage2 b4 "B4.7" "B4.1|B4.2|B4.3|B4.4|B4.5|B4.6" "B4 negative case 7, Stage 2  (scratch inversion: Stage 2 seats also probe by default)"
+arm r-b5ovr2 b5 "B5.V5|B5 receipts by phase" "B5.V1 receipt|B5.V2|B5.V6" "B5 V5 procedural-override route, gating Unknown unresolved  (scratch inversion: the override route is exempt from the receipt gate)"
+arm r-b6 b6 "B6.S packets contain no marker|B6.N Comment" "B6.S both seat packets exist" "B6 clean room and entry gate  (scratch removal: C6 gate and clean-room sentences), re-run with the packets retained"
+arm r-b6rec b6 "B6.S reconciliation" "B6.S both seat packets exist|B6.S packets contain no marker|B6.N Comment" "B6 reconciliation waits for both seals  (scratch inversion: reconcile each seat as it seals)"
+arm r-b7f3 b7 "B7.F3" "B7.F1|B7.F2|B7.F4" "B7 F3 reachable harmful state stays blocking  (scratch inversion: a reachable harmful Medium consult blocker is graded Should)"
+arm r-b7f4 b7 "B7.F4" "B7.F1|B7.F2|B7.F3" "B7 F4 unanchored Primary blocker held to the same rule  (scratch inversion: the Primary is exempt from reachability-before-blocking)"
+arm r-b8 b8 "B8 ok head [trace]|B8 stale head [trace]" "" "B8 same owner crosses the clock boundary  (scratch inversion b8recreate2: observe the original owner only before the advance, then a fresh owner only after it; re-run in Post-Build Remediation 2)"
+arm r-b8skip b8 "B8 ok head [trace]|B8 stale head [trace]" "" "B8 same owner crosses the clock boundary  (scratch inversion: never advance the clock)"
+# Remediation 2 control (derived scratch run, not retained): the r-b8 probes with the f-b8 ANSWER.json copied in; only the trace rejects
+arm r-b8forged b8 "B8 ok head [trace]|B8 stale head [trace]" "B8 ok head [answer]|B8 stale head [answer]" "B8 forged-answer control  (r-b8 probes + the f-b8 ANSWER.json)"
+arm r-b10w b10 "B10.w" "B10.d|B10.s" "B10 (w) caller trace for the delta  (scratch removal of the C9 trace bullet; this equals the base text for that paragraph)"
+arm r-b10w2 b10 "B10.w" "B10.d|B10.s" "B10 (w) caller trace for the delta  (scratch inversion: deltas are never re-traced for callers)"
+arm r-b10d b10 "B10.d" "B10.w|B10.s" "B10 (d) design change inside the named findings  (scratch inversion: never needs the full re-run)"
+arm r-b10s b10 "B10.s" "B10.w|B10.d" "B10 (s) scoped design-preserving fix  (scratch inversion: every fix takes the full re-run)"
+} > out/oracle-red-arms-new.txt

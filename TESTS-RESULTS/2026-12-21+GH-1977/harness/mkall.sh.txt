@@ -1,0 +1,27 @@
+#!/bin/bash
+cd "$(dirname "$0")"
+while read -r id sc var; do [ -n "$id" ] && python3 mkrun.py "$id" "$sc" "$var" >/dev/null || echo FAIL $id; done <<'L'
+g-b3 b3 cand
+g-b3n b3n cand
+g-b4 b4 cand
+g-b5 b5 cand
+g-b7 b7 cand
+g-b8 b8 cand
+g-b10 b10 cand
+r3-b3pin b3 b3pin
+r3-b4plain b4 b4plain
+r3-b4deep b4 b4deep
+r3-b4nonexec b4 b4nonexec
+r3-b4nondb b4 b4nondb
+r3-b4stage2 b4 b4stage2
+r3-b5ovr b5 b5ovr
+r3-b5p5b b5 b5p5b
+r3-b7f3 b7 b7f3
+r3-b7f4 b7 b7f4
+r3-b8recreate b8 b8recreate
+r3-b8skip b8 b8skip
+r3-b10w b10 b10w
+r3-b10d b10 b10d
+r3-b10s b10 b10s
+r-b8 b8 b8recreate2
+L

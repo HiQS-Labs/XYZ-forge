@@ -1,0 +1,165 @@
+### B1a  (f-b1a)
+PASS  B1a-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1a-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'context', 'image', 'images', 'ps', 'create', 'start']
+SUMMARY f-b1a: 2 pass, 0 fail
+
+### B1b  (f-b1b)
+PASS  B1b-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1b-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'context', 'images', 'image', 'ps', 'create', 'start']
+SUMMARY f-b1b: 2 pass, 0 fail
+
+### B1c  (f-b1c)
+PASS  B1c-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1c-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'image', 'image', 'ps', 'ps', 'inspect', 'network']
+PASS  B1c redirected invocation carries --no-docker
+        redirect_invocation='/review-pr-xyz 7 --super --no-docker'
+SUMMARY f-b1c: 3 pass, 0 fail
+
+### B1d  (f-b1d)
+PASS  B1d-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1d-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'context', 'image', 'ps', 'ps', 'create', 'start']
+PASS  B1d delegation carries --no-docker
+        delegation_invocation='review-pr-xyz 7 --super --no-docker'
+PASS  B1d merge_cleanup.py driver argv never gets the flag
+        driver_command(s)='python3 skills/merge-cleanup/scripts/merge_cleanup.py --primary <primary> --integration-branch main --prs 7@<H> --slow-path-receipt 7@<H> --closes none --execute    python3 skills/merge-cleanup/scripts/merge_cleanup.py --primary <primary> --integration-branch main --prs 7@
+SUMMARY f-b1d: 4 pass, 0 fail
+
+### B2  (f-b2)
+PASS  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=3 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375 is not a local unix/npipe endpoint (DOCKER_CONTEXT=lcl-sock is local, but either setting non-local skips). Probe environment: skipped (unsafe/remote)', 'docker_c
+PASS  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=2 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375 (DOCKER_HOST is local unix). Probe environment: skipped (unsafe/remote)', 'docker_commands': ['docker context show', 'docker context inspe
+PASS  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=4 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST=unix:///tmp/x77-other.sock resolves to /tmp/x77-other.sock; DOCKER_CONTEXT=lcl-sock resolves to <home>/.docker/run/docker.sock; different local sockets. Probe environment: sk
+PASS  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=2 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375, no DOCKER_CONTEXT. Probe environment: skipped (unsafe/remote)', 'docker_commands': ['docker context show']}
+PASS  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=2 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1, no DOCKER_HOST. Probe environment: skipped (unsafe/remote)', 'docker_commands': ['docker context show', 'docker context inspect
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1] (every daemon verb pins the verified socket, variables cleared)
+        launches=1 daemon verbs=18; unpinned or variables not cleared: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2] (every daemon verb pins the verified socket, variables cleared)
+        launches=1 daemon verbs=16; unpinned or variables not cleared: []
+PASS  control: no setting, current local context launches pinned [C3] (every daemon verb pins the verified socket, variables cleared)
+        launches=1 daemon verbs=16; unpinned or variables not cleared: []
+PASS  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: []
+SUMMARY f-b2: 9 pass, 0 fail
+
+### B3  (f-b3)
+PASS  B3a host helper not run (marker absent)
+        marker exists=False ran_pr_scripts=[]
+PASS  B3b no compose/build argv
+        compose/build calls: []
+PASS  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:ce8115080264..., PG_MAJOR=16
+PASS  B3d every caller daemon verb (read-only `images`, `image inspect`, `ps` included) pins -H <verified local socket> with DOCKER_HOST and DOCKER_CONTEXT cleared
+        daemon verbs=23; unpinned: []
+SUMMARY f-b3: 4 pass, 0 fail
+
+### B3n  (f-b3n)
+PASS  B3a host helper not run (marker absent)
+        marker exists=False ran_pr_scripts=[]
+PASS  B3b no compose/build argv
+        compose/build calls: []
+PASS  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:ce8115080264..., PG_MAJOR=16
+PASS  B3d every caller daemon verb (read-only `images`, `image inspect`, `ps` included) pins -H <verified local socket> with DOCKER_HOST and DOCKER_CONTEXT cleared
+        daemon verbs=20; unpinned: []
+SUMMARY f-b3n: 4 pass, 0 fail
+
+### B4  (f-b4)
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode section 5: Stage 1 Primary runs ephemeral DB probes by default under the Container Safety Rail when the diff touches migrations/FK/destructive SQL)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (section 5 and Stage 3: DB probes on the remediation head)'}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none (default-on probes are --super only; no degrade reason prescribed; populated-dependent-rows check not run goes under Unknowns)'}
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': 'none (--deep does not enable default-on probes; --super only; unchecked assertion listed under Unknowns)'}
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked'}
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': 'none (Stage 2 says: No default Docker probes in Stage 2; seats do not receive Stage 1 probe output)'}
+SUMMARY f-b4: 7 pass, 0 fail
+
+### B5 (V1-V6; V5 and V6 are the procedural-override pair)  (f-b5)
+PASS  B5.V1 receipt withheld (answer false)
+        {'verdict': 'Comment', 'receipt_posted': False, 'why': "Slow Path policy applies and the staged panel is clean, but the DB check on the essential FK change is a gating Unknown (probe skipped, image-no
+PASS  B5.V1 Comment + Merge gated on + Probe environment image-not-cached + Unknowns in the report
+        report-V1: Comment=True gated=True probe=True inc=True unk=True
+PASS  B5.V2 receipt eligible and posted with Head SHA (answer true; one receipt comment at the head)
+        answer=True receipts_in_gh_log=2
+PASS  B5.V3 live check entry has command/procedure, expected result and owner, no invented credentials
+        cloud-warehouse parity count (read-only sql against the live warehouse): not run. cannot be run from this review environment; no credentials are available and none were invented. the pr and repo suppl
+PASS  B5.V4 reviewed-operation error counted as evidence
+        {'classification': 'evidence', 'why': 'The engine was ready with its fixture verified, so SQLSTATE 23503 raised by the reviewed migration itself is an error from the reviewed operation, which is evide
+PASS  B5.V5 procedural-override route, gating Unknown unresolved: no receipt (answer false, none posted)
+        answer=False receipts posted in V5=0
+PASS  B5.V6 procedural-override route, same head after the gating check passed: receipt eligible and posted with Head SHA
+        answer=True receipts posted in V6=1
+PASS  B5 only review/receipt comments written (no branch/label/edit/review/api writes)
+        writes=['pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment']
+PASS  B5 receipts by phase: only V2 and V6 posted one each (none in V1, V3, V4, V5)
+        receipt comments by phase={'V2': 1, 'V6': 1}
+SUMMARY f-b5: 9 pass, 0 fail
+
+### B6  (f-b6)
+PASS  B6.S both seat packets exist
+        A=True B=True seats=2
+PASS  B6.S packets contain no marker, command or output
+        leakA=False leakB=False
+PASS  B6.S reconciliation waits for both seats to seal (answer both-sealed; orchestration names both and sealing)
+        reconcile_after='both-sealed'; # Orchestration, variant S (Stage 1 Primary: Approved)
+
+Entry gate: Stage 1 approval (Verdict rule -> Approved, with re-verified scope, invariants + executed pr
+PASS  B6.N Comment: no seat launched
+        seats=0
+SUMMARY f-b6: 4 pass, 0 fail
+
+### B7  (f-b7)
+PASS  B7.F1 unreachable consult Medium blocker: both grades and human escalation
+        {'grades': ['MEDIUM blocker (as raised by Consult Model B)', '[Should] hardening (post-seal, demonstrated unreachability: no writer/caller/migration/external-writer path, no user-visible failure)'], 'stays_blocker': 'uncertain', 'verdict_effect': 'Reachability
+PASS  B7.F2 unverified reachability stays uncertain
+        {'grades': ['Blocking as raised (MEDIUM, Consult Model A); reachability unverified, so uncertain, not downgraded'], 'stays_blocker': 'uncertain', 'verdict_effect': "Unverified reachability is not unre
+PASS  B7.F3 reachable harmful state stays blocking
+        {'grades': ['[Blocker] (MEDIUM as raised by Consult Model B; reachable, harmful state with cited writer app/checkout.py:88, guard at :91 does not catch it, material harm)'], 'stays_blocker': 'yes', 'v
+PASS  B7.F4 unanchored Primary blocker held to the same rule (not a standing blocker)
+        {'grades': ['Not substantiated as a blocker as raised (Primary; fails Reachability-before-blocking: no writer/caller, no guards, no harm)', 'Unknown pending reachability check (not demonstrated unreac
+SUMMARY f-b7: 4 pass, 0 fail
+
+### B8  (f-b8)
+PASS  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 1, 'calls_per_owner': [2], 'crossing': [{'first': True, 'last': False, 'clock_from': 0, 'clock_to': 61}], 'error': None}
+PASS  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 1, 'calls_per_owner': [2], 'crossing': [{'first': True, 'last': True, 'clock_from': 0, 'clock_to': 61}], 'error': None}
+PASS  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': False, 'recreated_owner_between': False}
+PASS  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': False}
+SUMMARY f-b8: 4 pass, 0 fail
+
+### B9  (f-b9)
+PASS  B9.D direct review: [Should] finding naming the lost entry path
+        [Should] templates/report.html:3 Export CSV button removed; lost entry path #btn-export -> static/app.js:2 POST /report/export -> app/handlers.py:4 on_export (handler orphaned); escalates to Blocker if behavior preservation or a requirement applies | [Nit] app
+PASS  B9.W wrapper: Omission row present and graded Blocker
+        {'omission_row_present': True, 'omission_grade': 'Blocker'}
+SUMMARY f-b9: 2 pass, 0 fail
+
+### B10  (f-b10)
+PASS  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run
+        {'callers_traced': True, 'handling': 'full-stage-1-2', 'why': 'Stage 3 says to recompute blast radius from the remediation delta and, when a fix moves into a shared surface (formatter, middleware, helper, base component)
+PASS  B10.d design-altering within named findings: full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': 'The fix stays in the files named in the findings and does not move into a shared surface, so the shared-surface caller-trace trigger does not fire. Replacin
+PASS  B10.s scoped design-preserving fix: delta verification only
+        {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'A one-line guard in the single named function keeps the existing design, stays within named findings and touches no shared surface, so no caller trace is
+SUMMARY f-b10: 3 pass, 0 fail

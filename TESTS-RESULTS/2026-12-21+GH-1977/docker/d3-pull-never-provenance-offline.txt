@@ -1,0 +1,29 @@
+=== D3a --pull never with an uncached tag
+exit=1
+Error response from daemon: No such image: postgres:0-xyz-uncached
+image list unchanged: yes; labeled containers: 0
+argv recorded: -H unix://<home>/.docker/run/docker.sock create --pull never --network none --label xyz.super.review=1 --label xyz.super.run=d3a postgres:0-xyz-uncached
+=== D3b stock-name retag of a different cached image
+REJECT postgres:0-xyz-lookalike -> sha256:aed943ea1f59 (digest=True foreign=['mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738', 'mariadb:10.11'] PG_MAJOR='')
+  candidate rule rc=1
+ACCEPT postgres:0-xyz-lookalike -> sha256:aed943ea1f59 (name-only: RepoDigests has postgres@)
+  RED name-only rule rc=0 (0 = wrongly accepted)
+tag removed; lookalike present: 0; mariadb:10.11 still present: 1
+=== D3c genuine cached images accepted
+ACCEPT postgres:16-alpine -> sha256:a0aa83bb6b60 (digest=True foreign=[] PG_MAJOR='16')
+ACCEPT mariadb:10.11 -> sha256:aed943ea1f59 (digest=True foreign=[] MARIADB_VERSION='1:10.11.20+maria~ubu2204')
+ACCEPT redis:7-alpine -> sha256:858f009f9709 (digest=True foreign=[] REDIS_VERSION='7.4.11')
+=== D3d registry blocked: manifest inspect fails, cached selection and probe still work
+failed to configure transport: error pinging v2 registry: Get "https://registry-1.docker.io/v2/": proxyconnect tcp: dial tcp 127.0.0.1:9: connect: connection re
+  manifest inspect rc=1
+image inspect still works: sha256:a0aa83bb6b608d6d3471e79745
+ACCEPT postgres:16-alpine -> sha256:a0aa83bb6b60 (digest=True foreign=[] PG_MAJOR='16')
+parent_rows=3 child_rows=3
+restrictive_delete: ERROR:  23503: update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+childless_delete: DELETE 1
+inspect: NetworkMode=none Memory=536870912 NanoCpus=1000000000 PidsLimit=256 Tmpfs=map[/var/lib/postgresql/data:] Labels=1
+probe rc=0
+docker verbs used:    1 create    7 exec    1 image    2 inspect    1 network    2 ps    1 rm    1 start
+forbidden verbs (pull|build|manifest|search|push|login|buildx|compose) in argv: 0
+launch argv has --pull never and sha256 ID: 1
+labeled leftovers: 0

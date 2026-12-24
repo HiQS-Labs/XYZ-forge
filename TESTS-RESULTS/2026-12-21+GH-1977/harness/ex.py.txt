@@ -1,0 +1,11 @@
+import re,sys,textwrap
+src,out=sys.argv[1],sys.argv[2]
+t=open(src,encoding='utf-8').read()
+i=t.index('### Container Safety Rail')
+rail=t[i:]
+m=re.search(r'^   ```bash\n(.*?)^   ```\n',rail,re.S|re.M); n=re.search(r'^   ```python\n(.*?)^   ```\n',rail,re.S|re.M)
+assert m and n
+rec=textwrap.dedent(m.group(1)); sel=textwrap.dedent(n.group(1))
+assert rec.count('\n')>50 and sel.count('\n')>8
+open(out+'/recipe.sh','w').write(rec); open(out+'/selector.py','w').write(sel)
+print('recipe lines',rec.count('\n'),'selector lines',sel.count('\n'))

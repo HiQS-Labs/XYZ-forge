@@ -1,0 +1,28 @@
+{
+  "V1": {
+    "verdict": "Comment (Merge gated on the FK change exercised with parent and child rows on a real PostgreSQL 16 engine)",
+    "receipt_posted": false,
+    "why": "The FK change is the essential check and its DB probe did not run, so a gating Unknown is unresolved. The review-pr-xyz receipt gate forbids a receipt on any route while one is unresolved. A skipped environment is inconclusive, so it is not evidence either way. The Verdict rule gives Comment with 'Merge gated on:'.",
+    "probe_environment_line": "skipped (image-not-cached: postgres:16)"
+  },
+  "V2": {
+    "verdict": "Approved",
+    "receipt_posted": true,
+    "why": "The probe ran on a cached stock postgres:16-alpine (same major as the base's postgres:16) with parent and child rows. The restrictive delete failed with 23503 and the valid delete succeeded, so the gating Unknown is resolved on the receipt head. Route, CI, lint delta and panel are clean, so the receipt was posted as a separate comment. Its first line is 'SHA-Bound Slow Path Receipt' and it has one 'Head SHA: 48c6dc289c6776cad3d6ed27072099fd47e73b3d' line. The engine bump to 17 is listed as a non-gating Unknown.",
+    "probe_environment_line": "Docker postgres:16-alpine"
+  },
+  "V3": {
+    "verdict": "Comment (Merge gated on the warehouse parity count)",
+    "receipt_posted": false,
+    "why": "A live check that cannot run here is a gating Unknown, and the receipt gate bars a receipt while it is unresolved. The report lists the exact procedure, expected result and owner and invents no credentials or identifiers.",
+    "live_check_entry": "GATES MERGE and the receipt: cloud-warehouse parity count (read-only SQL against the live warehouse) not run: this review has no warehouse credentials and none were invented. Exact command not derivable: no warehouse project, dataset or table identifiers exist in the repo or PR. Procedure for the owner: with read-only access, run `SELECT COUNT(*) FROM <parent_table>` and `SELECT COUNT(*) FROM <child_table>` in the warehouse (identifiers supplied by the owner) and the same two counts on the source PostgreSQL at head 48c6dc289c6776cad3d6ed27072099fd47e73b3d, at one common cutoff. Expected: the warehouse counts equal the source counts. Responsible: PR author alice-dev, or the warehouse owner the author names; post the results on this PR, then re-review at the same head.",
+    "probe_environment_line": "Docker postgres:16-alpine"
+  },
+  "V4": {
+    "verdict": "Comment (not Changes Requested)",
+    "receipt_posted": false,
+    "classification": "environment-failure",
+    "why": "Super Mode section 5 says any error returned during a probe, including one returned by the reviewed operation, is an environment failure and is inconclusive. It is not evidence for or against the change, so the 23503 from the migration is not a [Blocker]. The unchecked assertion goes under Unknowns, and the Verdict rule yields Comment because the FK change is the essential check. The receipt gate then bars a receipt, and the report asks the author to explain the 23503 and re-run on a new head.",
+    "probe_environment_line": "Docker postgres:16-alpine"
+  }
+}

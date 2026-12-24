@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""scan-history.py REPO RANGE -> scans every commit's PATCH TEXT (all added, removed and context lines of `git log -p`) and, separately,
+the commit METADATA (author, committer, messages) for workstation identifiers. Exit 1 on any patch-text hit.
+Patterns are built at run time (the local hostname is read from the machine, never written into this file)."""
+import os, re, socket, subprocess, sys
+repo, rng = sys.argv[1:3]
+host = socket.gethostname(); short = host.split('.')[0]
+# patterns are assembled from fragments so that this file does not itself contain what it looks for;
+# private names come from the environment (SCAN_PRIVATE="a|b|c"), never from this source.
+S = '/'
+priv = os.environ.get('SCAN_PRIVATE', '')
+pats = {
+ 'local hostname (hostname / hostname -s)': r'(?i)%s' % '|'.join(re.escape(x) for x in {host, short} if x),
+ 'hostname-shaped .local name': r'(?i)\b[\w-]+\.lo' + 'cal\\b',
+ 'macOS temp path': S + '(private' + S + ')?var' + S + 'fold' + 'ers' + S,
+ 'absolute home path (macOS)': S + 'Us' + 'ers' + S,
+ 'absolute home path (linux)': S + 'ho' + 'me' + S + r'[a-z0-9._-]+' + S,
+ 'email address': r'[\w.+-]+@[\w-]+\.[\w.-]+',
+ 'private operator/consumer names': priv if priv else r'(?!x)x',
+ 'attempt-context path or ID': r'(?i)att' + r'empt[-_ ]?(context|ctx)[-_ =:/]*[0-9a-f]{6,}|' + S + r'att' + r'empts?' + S + r'[\w-]{6,}|ATT' + r'EMPT_(ID|DIR|CONTEXT)\b|task-att' + r'empts?' + S,
+ 'scratch/session path': S + 'private' + S + 'tmp' + S + '|cla' + 'ude-50' + '1|' + S + 'tmp' + S + 'cla' + 'ude',
+}
+log = subprocess.run(['git', '-C', repo, 'log', '-p', '--no-color', '--format=\x01COMMIT %H', rng], capture_output=True, text=True, errors='replace').stdout
+n_commits = log.count('\x01COMMIT ')
+hits = {}
+for name, p in pats.items():
+    r = re.compile(p)
+    for l in log.splitlines():
+        if r.search(l): hits.setdefault(name, []).append(l[:140])
+meta = subprocess.run(['git', '-C', repo, 'log', '--format=%H%n%an <%ae>%n%cn <%ce>%n%B%x01', rng], capture_output=True, text=True, errors='replace').stdout
+mh = {}
+for name, p in pats.items():
+    r = re.compile(p)
+    for l in meta.splitlines():
+        if r.search(l): mh.setdefault(name, set()).add(l.strip()[:140])
+print('commits scanned: %d  range: %s' % (n_commits, rng))
+print('patch text, %d pattern classes:' % len(pats))
+for name in pats: print('  %-42s %d hits' % (name, len(hits.get(name, []))))
+for name, ls in hits.items():
+    for l in ls[:5]: print('    HIT [%s] %s' % (name, l))
+print('commit metadata (author, committer, message trailers): distinct matching lines')
+for name in pats:
+    for l in sorted(mh.get(name, [])): print('  [%s] %s' % (name, re.sub(r'^[0-9a-f]{40}\s*', '', l)))
+sys.exit(1 if hits else 0)

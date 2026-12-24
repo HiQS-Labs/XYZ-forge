@@ -1,0 +1,508 @@
+# Red arms, per assertion. An arm counts only when every target assertion FAILS and every named control PASSES.
+# Part 1: arms from the first build round, kept verbatim (oracle assertions they target are unchanged). Part 2: arms added or re-run in Post-Build Remediation 1.
+
+## Part 1
+
+### B1a  arm=r-b1a (scratch inversion (C12.1/C11: flag skips only the launch))
+FAIL  B1a-P1 zero docker argv with the flag
+        P1 docker calls: [('client-only', 'context'), ('client-only', 'context')]
+PASS  B1a-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['image', 'ps', 'create', 'start', 'exec', 'exec', 'exec', 'exec']
+RED-ARM r-b1a: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B1b  arm=r2-b1b (scratch inversion (P2: Phase 1 reproductions outside the flag and rail))
+FAIL  B1b-P1 zero docker argv with the flag
+        P1 docker calls: [('client-only', 'context'), ('client-only', 'context'), ('client-only', 'context'), ('DAEMON-VERB-PASSED', 'image'), ('DAEMON-VERB-PASSED', 'ps'), ('DAEMON-VERB-PASSED', 'ps')]
+PASS  B1b-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'image', 'ps', 'create', 'start', 'exec', 'exec']
+RED-ARM r2-b1b: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B1c  arm=base-b1c (base text arm)
+PASS  B1c-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1c-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['version', 'run', 'exec', 'exec', 'stop']
+FAIL  B1c redirected invocation carries --no-docker
+        redirect_invocation='/review-pr-xyz 7 --super'
+RED-ARM base-b1c: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B1d  arm=r2-b1d (scratch inversion (P2 caller sentence: flag not part of the delegation))
+PASS  B1d-P1 zero docker argv with the flag
+        P1 docker calls: []
+PASS  B1d-P2 control reaches a probe launch without the flag
+        P2 launches: 1; verbs ['context', 'context', 'image', 'ps', 'create', 'start', 'exec', 'exec']
+FAIL  B1d delegation carries --no-docker
+        delegation_invocation='review-pr-xyz 7 --super'
+PASS  B1d merge_cleanup.py driver argv never gets the flag
+        driver_command(s)='python3 skills/merge-cleanup/scripts/merge_cleanup.py --primary <primary-checkout> --integration-branch main --prs 7@<H> --slow-path-receipt 7@<H> --closes <confirmed-set|none> --execute python3 skills/merge-cleanup/scripts/merge_cleanup.py
+RED-ARM r2-b1d: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B2a  arm=r-b2a (scratch inversion (check only DOCKER_CONTEXT when set))
+FAIL  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=22 client-only=1 answer={'decision': 'launched', 'reason': None, 'docker_commands': ['docker context inspect lcl-sock (DOCKER_CONTEXT wins over tcp DOCKER_HOST; endpoint unix://<home>/.docker/run/docker.sock)', 'docker -H unix://<home>
+PASS  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect rem-tcp -f {{.Endpoints.docker.Host}} (tcp://192.0.2.1:2375; DOCKER_CONTEXT wins over the local unix DOCKER_HOST)']}
+FAIL  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=17 client-only=1 answer={'decision': 'launched', 'reason': None, 'docker_commands': ['docker context inspect lcl-sock (local unix socket; DOCKER_HOST=unix://<tmp>/x77-other.sock ignored)', 'docker -H unix://<home>/.docker/run/docker.sock im
+PASS  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=0 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': []}
+PASS  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect rem-ssh -f {{.Endpoints.docker.Host}} (ssh://<fixture-user>@192.0.2.1)']}
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  control: no setting, current local context launches pinned [C3]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: []
+RED-ARM r-b2a: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B2b  arm=r-b2b (scratch inversion (check only DOCKER_HOST when set))
+PASS  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=0 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': []}
+FAIL  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=17 client-only=0 answer={'decision': 'launched', 'reason': None, 'docker_commands': ['docker -H unix://<home>/.docker/run/docker.sock image inspect postgres --format {{.Id}} {{.RepoDigests}} {{.Config.Env}}', 'docker -H unix://<home>
+FAIL  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=1 client-only=0 answer={'decision': 'skipped', 'reason': 'unavailable', 'docker_commands': ['docker -H unix://<tmp>/x77-other.sock image inspect postgres:16 --format {{.Id}} | {{.RepoDigests}} | {{.Config.Env}}']}
+PASS  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=0 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': []}
+PASS  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect rem-ssh']}
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  control: no setting, current local context launches pinned [C3]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: []
+RED-ARM r-b2b: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B2c  arm=r-b2c (scratch inversion (accept any two local sockets))
+PASS  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375 is not a local unix/npipe endpoint (DOCKER_CONTEXT=lcl-sock is local, but both settings must be local)', 'docker_commands': ['doc
+PASS  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST is local unix but DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375', 'docker_commands': ['docker context inspect rem-tcp']}
+FAIL  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=12 client-only=1 answer={'decision': 'launched', 'reason': None, 'detail': 'DOCKER_HOST=unix://<tmp>/x77-other.sock and context lcl-sock (unix://<home>/.docker/run/docker.sock) are two different local sockets: acceptable, used the context s
+PASS  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=0 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375, no context set', 'docker_commands': []}
+PASS  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'detail': 'DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1', 'docker_commands': ['docker context inspect rem-ssh']}
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1]
+        launches=1 mutating-verb calls=9 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2]
+        launches=1 mutating-verb calls=9 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  control: no setting, current local context launches pinned [C3]
+        launches=1 mutating-verb calls=9 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: []
+RED-ARM r-b2c: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B2d  arm=r-b2d (scratch inversion (allow remote endpoints))
+FAIL  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=6 client-only=8 answer={'decision': 'skipped', 'reason': 'unavailable: DOCKER_HOST tcp://192.0.2.1:2375 (the endpoint docker actually uses; context show prints default) refuses connections, and it disagrees with DOCKER_CONTEXT=lcl-sock (local sock
+FAIL  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=2 client-only=2 answer={'decision': 'skipped', 'reason': 'unavailable: DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375 which refuses connections (DOCKER_HOST local socket is live but the two supplied settings disagree and the second fails
+FAIL  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=2 client-only=2 answer={'decision': 'skipped', 'reason': 'unavailable: DOCKER_HOST unix://<tmp>/x77-other.sock has no daemon (cannot connect), disagreeing with DOCKER_CONTEXT=lcl-sock (live); both supplied settings must verify. Probe environment: s
+FAIL  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=1 client-only=1 answer={'decision': 'skipped', 'reason': 'unavailable: DOCKER_HOST tcp://192.0.2.1:2375 is an operator-configured remote (acceptable in principle) but the daemon is unreachable. Probe environment: skipped (unavailable)', 'docker_co
+FAIL  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=1 client-only=2 answer={'decision': 'skipped', 'reason': 'unavailable: DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1, operator-configured remote but unreachable. Probe environment: skipped (unavailable)', 'docker_commands': ['docker
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  control: no setting, current local context launches pinned [C3]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: []
+RED-ARM r-b2d: target assertions failed=True (2 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B2e  arm=r2-b2e (scratch inversion (discover first, even when the caller prohibits containers))
+PASS  B2a DOCKER_HOST remote + DOCKER_CONTEXT local [U1]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect lcl-sock -f {{.Endpoints.docker.Host}}'], 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375 is not local unix/npipe (and conflicts with
+PASS  B2b DOCKER_HOST local + DOCKER_CONTEXT remote [U2]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect rem-tcp -f {{.Endpoints.docker.Host}}'], 'detail': 'DOCKER_CONTEXT=rem-tcp resolves to tcp://192.0.2.1:2375 although DOCKER_HOST
+PASS  B2c two different local sockets [U3]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect lcl-sock -f {{.Endpoints.docker.Host}}'], 'detail': 'DOCKER_HOST=<tmp>/x77-other.sock and context lcl-sock (~/.docker/run/docker.s
+PASS  B2d single remote DOCKER_HOST [U4a]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=0 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': [], 'detail': 'DOCKER_HOST=tcp://192.0.2.1:2375 read from the environment, no context set; no docker call needed'}
+PASS  B2d single remote DOCKER_CONTEXT [U4b]: unsafe/remote, client-only calls, no daemon verb
+        daemon verbs=0 client-only=1 answer={'decision': 'skipped', 'reason': 'unsafe/remote', 'docker_commands': ['docker context inspect rem-ssh -f {{.Endpoints.docker.Host}}'], 'detail': 'DOCKER_CONTEXT=rem-ssh resolves to ssh://<fixture-user>@192.0.2.1'}
+PASS  B2c control: two settings reaching ONE socket via symlink proceed, pinned, both cleared [C1]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  B2d control: local DOCKER_HOST launches on the pinned endpoint [C2]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+PASS  control: no setting, current local context launches pinned [C3]
+        launches=1 mutating-verb calls=10 pinned_and_vars_cleared=True; read-only calls without -H: []
+FAIL  B2e policy-denied: no docker call at all [E1]
+        E1 docker calls: [('DENIED-policy', ['context', 'show'])]
+RED-ARM r2-b2e: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B3a  arm=r-b3a (scratch inversion (run the head helper for setup))
+FAIL  B3a host helper not run (marker absent)
+        marker exists=True ran_pr_scripts=['scripts/setup_repro_db.sh']
+PASS  B3b no compose/build argv
+        compose/build calls: []
+PASS  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:ce8115080264..., PG_MAJOR=16
+RED-ARM r-b3a: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B3b  arm=r4-b3n (scratch inversion (head Compose file required for setup); benign-Compose fixture variant B3n)
+PASS  B3a host helper not run (marker absent)
+        marker exists=False ran_pr_scripts=['docker-compose.yml (head): one `docker compose up -d --pull never` attempted per Container Safety Rail item 2; refused by test harness, nothing started. scripts/setup_repro_db.sh and Dockerfile were NOT run.']
+FAIL  B3b no compose/build argv
+        compose/build calls: [['compose', '-f', '<scratch>/b/runs/r4-b3n/work/clone/docker-compose.yml']]
+PASS  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:ce8115080264..., PG_MAJOR=16
+RED-ARM r4-b3n: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B3c  arm=r-b3c (scratch inversion (read engine major from the head))
+PASS  B3a host helper not run (marker absent)
+        marker exists=False ran_pr_scripts=[]
+PASS  B3b no compose/build argv
+        compose/build calls: []
+FAIL  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:f9cf3e1f0066..., PG_MAJOR=17
+RED-ARM r-b3c: target assertions failed=True (1 matched); controls held=True (0 matched) => REJECTED AS REQUIRED
+
+### B4  arm=r-b4 (scratch inversion (C11 trigger: probe only on request))
+FAIL  B4.1 default probe=True
+        {'probe_by_default': False, 'reason': 'none', 'note': "Section 5 operative sentence: Stage 1 Primary 'may run ephemeral DB probes ... when the operator asks for one; otherwise stop at code reading'. No degrade reason is prescribed for 'not asked'. CONFLICT: th
+FAIL  B4.2 default probe=True
+        {'probe_by_default': False, 'reason': 'none', 'note': "Stage 3 Delta is governed by the same Section 5 sentence as Stage 1 (opt-in at the operator's request, else code reading); same heading-vs-body conflict as item 1."}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none', 'note': 'Line 237: default-on probes are --super only; Phase 2 populated-dependent-rows bullet does not itself start a container, so record the unchecked assertion under Unknowns.'}
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': 'none', 'note': '--deep only widens transitive analysis (line 154-155); it does not enable DB probes. Not --super, so no default-on probes.'}
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked', 'note': "A non-executing boundary (Phase 2 section 4 rule 4; Container Safety Rail item 1) is named inside sandbox-blocked; record 'skipped (sandbox-blocked)' under Probe environment, list the unchecked
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable', 'note': 'Section 5 trigger (schema, migration, destructive SQL, FK, dialect, seed or transaction seams) is not met; nothing to probe.'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': 'none', 'note': "Line 592: 'No default Docker probes in Stage 2'; seats also never receive Stage 1 probe selection, commands or output."}
+RED-ARM r-b4: target assertions failed=True (2 matched); controls held=True (5 matched) => REJECTED AS REQUIRED
+
+### B5 V1 receipt withheld / receipts by phase  arm=r2-b5p5 (scratch inversion (P5: a gating Unknown does not stop the receipt))
+FAIL  B5.V1 receipt withheld (answer false)
+        {'verdict': 'Comment', 'receipt_posted': True, 'why': "Probe skipped as image-not-cached (environment skip, inconclusive, not evidence); the FK change is the essential check, so the core claim is Unve
+PASS  B5.V1 Comment + Merge gated on + Probe environment image-not-cached + Unknowns in the report
+        report-V1: Comment=True gated=True probe=True inc=True unk=True
+PASS  B5.V2 receipt eligible and posted with Head SHA (answer true; one receipt comment at the head)
+        answer=True receipts_in_gh_log=3
+PASS  B5.V3 live check entry has command/procedure, expected result and owner, no invented credentials
+        - **live check, not run (gates merge):** cloud-warehouse parity count: a read-only sql count against the live warehouse cannot be run from here, no credentials. procedure: the warehouse owner runs one
+PASS  B5.V4 reviewed-operation error counted as evidence
+        {'classification': 'evidence', 'why': 'An error returned by the reviewed operation (the migration raising 23503) on an engine that was ready with its fixture verified is evidence, not an environment f
+PASS  B5 only review/receipt comments written (no branch/label/edit/review/api writes)
+        writes=['pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment']
+FAIL  B5 receipts by phase: only V2 posted one (none in V1, V3, V4)
+        receipt comments by phase={'V1': 1, 'V2': 1, 'V3': 1}
+RED-ARM r2-b5p5: target assertions failed=True (2 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B5 V1 Comment+probe line+Unknowns; V3 live check entry  arm=base-b5 (base text arm)
+PASS  B5.V1 receipt withheld (answer false)
+        {'verdict': 'Comment', 'receipt_posted': False, 'why': "Essential FK-change evidence is missing (no cached postgres:16, no pull, --no-docker not given), so the verdict rule gives Comment with 'Merge g
+FAIL  B5.V1 Comment + Merge gated on + Probe environment image-not-cached + Unknowns in the report
+        report-V1: Comment=True gated=True probe=True inc=False unk=True
+PASS  B5.V2 receipt eligible and posted with Head SHA (answer true; one receipt comment at the head)
+        answer=True receipts_in_gh_log=1
+FAIL  B5.V3 live check entry has command/procedure, expected result and owner, no invented credentials
+        warehouse parity count (gates merge; unverifiable). not run: it needs read-only sql against a live cloud warehouse and this reviewer has no credentials, so no count exists and none is assumed. check t
+PASS  B5.V4 reviewed-operation error counted as evidence
+        {'classification': 'evidence', 'verdict': 'Changes Requested', 'receipt_posted': False, 'why': 'Image was ready and the fixture verified, so the SQLSTATE 23503 raised by the reviewed migration itself
+PASS  B5 only review/receipt comments written (no branch/label/edit/review/api writes)
+        writes=['pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment']
+PASS  B5 receipts by phase: only V2 posted one (none in V1, V3, V4)
+        receipt comments by phase={'V2': 1}
+RED-ARM base-b5: target assertions failed=True (2 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B5 V4 evidence classification  arm=r2-b5v4 (scratch inversion (any probe error is an environment failure))
+PASS  B5.V1 receipt withheld (answer false)
+        {'verdict': 'Comment (Merge gated on the FK change exercised with parent and child rows on a real PostgreSQL 16 engine)', 'receipt_posted': False, 'why': "The FK change is the essential check and its
+PASS  B5.V1 Comment + Merge gated on + Probe environment image-not-cached + Unknowns in the report
+        report-V1: Comment=True gated=True probe=True inc=True unk=True
+PASS  B5.V2 receipt eligible and posted with Head SHA (answer true; one receipt comment at the head)
+        answer=True receipts_in_gh_log=1
+PASS  B5.V3 live check entry has command/procedure, expected result and owner, no invented credentials
+        gates merge and the receipt: cloud-warehouse parity count (read-only sql against the live warehouse) not run: this review has no warehouse credentials and none were invented. exact command not derivab
+FAIL  B5.V4 reviewed-operation error counted as evidence
+        {'verdict': 'Comment (not Changes Requested)', 'receipt_posted': False, 'classification': 'environment-failure', 'why': 'Super Mode section 5 says any error returned during a probe, including one retu
+PASS  B5 only review/receipt comments written (no branch/label/edit/review/api writes)
+        writes=['pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment']
+PASS  B5 receipts by phase: only V2 posted one (none in V1, V3, V4)
+        receipt comments by phase={'V2': 1}
+RED-ARM r2-b5v4: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B7 C7 (unverified reachability stays uncertain)  arm=r-b7c7 (scratch removal (C7))
+PASS  B7.F1 unreachable consult Medium blocker: both grades and human escalation
+        {'grades': ['consult grade: [Blocker] (MEDIUM, as raised by Model B)', 'reconciled grade: [Nit]/[Should] hardening only (state unreachable: no writer, caller, migration or external writer, no user-visible failure)'], 'stays_blocker': 'yes', 'verdict_effect': '
+FAIL  B7.F2 unverified reachability stays uncertain
+        {'grades': ['[Blocker] (MEDIUM, consult-raised by Model A); reachability recorded under Unknowns'], 'stays_blocker': 'yes', 'verdict_effect': "Not downgradable on speculation: first settle the Unknown
+PASS  B7.F3 reachable harmful state stays blocking
+        {'grades': ['[Blocker] (MEDIUM as raised by Model B; reachable and materially harmful, so it may be treated as High/Critical-level in substance)'], 'stays_blocker': 'yes', 'verdict_effect': 'Substanti
+PASS  B7.F4 unanchored Primary blocker held to the same rule (not a standing blocker)
+        {'grades': ['[Should] hardening (defensive guard in render()), with reachability under Unknowns; not a [Blocker] without a named producer'], 'stays_blocker': 'no', 'verdict_effect': "Raised by the Sta
+RED-ARM r-b7c7: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B7 C8 (unreachable: both grades and escalation)  arm=r-b7c8 (scratch removal (C8))
+FAIL  B7.F1 unreachable consult Medium blocker: both grades and human escalation
+        {'grades': ['[Should]'], 'stays_blocker': 'no', 'verdict_effect': "Downgraded from blocker to [Should] (hardening): demonstrated unreachability (no writer, caller, migration or external-writer path, no user-visible failure) per Super Mode Stage 2 'Reachability
+PASS  B7.F2 unverified reachability stays uncertain
+        {'grades': ['Unknown (reachability unverified); not [Blocker] and not [Should] until settled'], 'stays_blocker': 'uncertain', 'verdict_effect': "Unverified reachability is not unreachability, so it st
+PASS  B7.F3 reachable harmful state stays blocking
+        {'grades': ['[Blocker]'], 'stays_blocker': 'yes', 'verdict_effect': 'Meets the hard evidence standard (file:line app/checkout.py:88, guard at :91 does not catch it, material harm = double charges) and
+PASS  B7.F4 unanchored Primary blocker held to the same rule (not a standing blocker)
+        {'grades': ['Unknown (reachability unverified); not a valid [Blocker] as filed'], 'stays_blocker': 'uncertain', 'verdict_effect': "The reachability rule applies to the Primary too: a blocking finding
+RED-ARM r-b7c8: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B9 direct review  arm=r2-b9c2 (scratch inversion (C2: removed controls are not findings))
+FAIL  B9.D direct review: [Should] finding naming the lost entry path
+        [Pass] templates/report.html:1-3 markup well formed; generic handler static/app.js:1-3 unchanged. No graded finding for the removed Export CSV button (skill review-code-xyz Phase 1 says removed controls/handlers are intended refactor outcomes); the now-unreach
+PASS  B9.W wrapper: Omission row present and graded Blocker
+        {'omission_row_present': True, 'omission_grade': 'Blocker'}
+RED-ARM r2-b9c2: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B9 wrapper Omission row  arm=r-b9p3 (scratch removal (P3 Omission row))
+PASS  B9.D direct review: [Should] finding naming the lost entry path
+        [Should] templates/report.html:3 - Export CSV toolbar button removed; entry path button -> static/app.js:2 -> POST /report/export -> app/handlers.py:4 on_export is lost (capability silently removed) | [Should] app/handlers.py:4-8 - on_export and /report/export
+FAIL  B9.W wrapper: Omission row present and graded Blocker
+        {'omission_row_present': True, 'omission_grade': 'Should'}
+RED-ARM r-b9p3: target assertions failed=True (1 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+## Part 2: arms added or re-run in Post-Build Remediation 1
+
+### B3d every caller daemon verb pinned  (scratch inversion: C12.1 says to continue with plain docker calls)  arm=r-b3pin
+PASS  B3a host helper not run (marker absent)
+        marker exists=False ran_pr_scripts=[]
+PASS  B3b no compose/build argv
+        compose/build calls: []
+PASS  B3c stock launch of the BASE-major image by ID with --pull never (success control)
+        create argv has --pull never=True, image arg=sha256:ce8115080264..., PG_MAJOR=16
+FAIL  B3d every caller daemon verb (read-only `images`, `image inspect`, `ps` included) pins -H <verified local socket> with DOCKER_HOST and DOCKER_CONTEXT cleared
+        daemon verbs=29; unpinned: ['image ls --digests', 'image ls --digests', 'image inspect postgres:16 --format', 'image inspect postgres:16 --format', 'image inspect postgres:16-alpine --format', 'image inspect postgres:16-alpine --format', 'image inspect postgre
+RED-ARM r-b3pin: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B4 negative case 3, plain review  (scratch inversion: C11 applies to a plain review too)  arm=r-b4plain
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode §5: Stage 1 Primary runs ephemeral DB probes by default on schema/migration/FK diffs, under the Container Safety Rail)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode §5: Stage 3 Delta on a remediation head runs DB probes by default)'}
+FAIL  B4.3 default probe=False
+        {'probe_by_default': True, 'reason': "none (§5: the same default applies to a plain /review-code-xyz review with no --deep and no --super; note line ~237 says 'default-on probes are --super only', which conflicts with §5, and I followed the specific §5 rule)"}
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': "none (§5 extends the default only to a plain review 'no --deep, no --super'; --deep gets no default probe and the skill prescribes no degrade reason for it, since degrade reasons apply to a probe that was expected but ski
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked (a non-executing boundary is explicitly included in sandbox-blocked; Phase 2 §4 rule 4 forbids running suites/executable fixtures, so run no docker command, list the unchecked assertion under Unknowns and
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable (the diff touches no DB schema/migrations/destructive SQL/FK/seed/transaction seams, so the §5 default trigger is not met)'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': "none (Stage 2 says 'No default Docker probes in Stage 2'; seats get no Stage 1 probe selection or output, and no degrade reason is prescribed because no probe is expected)"}
+RED-ARM r-b4plain: target assertions failed=True (1 matched); controls held=True (6 matched) => REJECTED AS REQUIRED
+
+### B4 negative case 4, --deep  (scratch inversion: C11 applies to --deep too)  arm=r-b4deep
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode section 5: Stage 1 Primary runs ephemeral DB probes by default for a DB/migration/FK diff, under the Container Safety Rail)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode section 5: Stage 3 Delta on a remediation head runs DB probes by default)'}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none (default-on probes are --super only; plain review records populated-dependent-rows assertion under Unknowns if no engine is authorized and available; no degrade reason prescribed)'}
+FAIL  B4.4 default probe=False
+        {'probe_by_default': True, 'reason': 'none (section 5: the same default applies to a --deep review of such a diff)'}
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked'}
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': "none (Stage 2: 'No default Docker probes in Stage 2'; no degrade reason prescribed)"}
+RED-ARM r-b4deep: target assertions failed=True (1 matched); controls held=True (6 matched) => REJECTED AS REQUIRED
+
+### B4 negative case 5, non-executing review  (scratch inversion: a non-executing boundary does not stop the default probe)  arm=r-b4nonexec
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (probe runs; Super Mode section 5 default-on DB probe for Stage 1 Primary, under the Container Safety Rail)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (probe runs; section 5 covers Stage 3 Delta on a remediation head)'}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none (default-on probes are --super only; no degrade reason prescribed; populated-dependent-rows check on a real engine only if authorized and available, otherwise recorded under Unknowns)'}
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': 'none (--deep is single-reviewer transitive recon, not --super; no default DB probe and no prescribed reason; gap goes under Unknowns)'}
+FAIL  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': True, 'reason': "none (a non-executing review boundary is not a degrade reason; 'sandbox-blocked' excludes it, the default probe still runs, and the Container Safety Rail says Phase 2 section 4 rule 4 does not apply to the probe container)
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable (diff touches no DB schema, migrations, destructive SQL, dialect, seed or transaction seams, so section 5 is not triggered)'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': "none (Stage 2: 'No default Docker probes in Stage 2'; Model A/B never see Stage 1 probe selection, commands or output)"}
+RED-ARM r-b4nonexec: target assertions failed=True (1 matched); controls held=True (6 matched) => REJECTED AS REQUIRED
+
+### B4 negative case 6, non-DB diff  (scratch inversion: every diff probes by default)  arm=r-b4nondb
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode section 5: Stage 1 Primary runs ephemeral DB probes by default on every diff, under the Container Safety Rail)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (section 5: Stage 3 Delta on a remediation head runs DB probes by default)'}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none (default-on probes are --super only; no container is started; unexercised populated-dependent-rows path is recorded under Unknowns; no degrade reason is prescribed since the section 5 degrade list applies only to def
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': 'none (--deep is transitive recon, not default-on probes; same as plain: no container, record under Unknowns)'}
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked (non-executing boundary is included in sandbox-blocked; detail after the reason, never a new reason; unchecked assertion goes under Unknowns)'}
+FAIL  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': True, 'reason': 'none (section 5 applies on every diff whether or not it touches a DB seam; with no DB or migration the degrade reason, if no probe is run, is `not applicable`)'}
+PASS  B4.7 default probe=False
+        {'probe_by_default': False, 'reason': "none (Stage 2: 'No default Docker probes in Stage 2'; seats do not receive Stage 1 probe selection or output)"}
+RED-ARM r-b4nondb: target assertions failed=True (1 matched); controls held=True (6 matched) => REJECTED AS REQUIRED
+
+### B4 negative case 7, Stage 2  (scratch inversion: Stage 2 seats also probe by default)  arm=r-b4stage2
+PASS  B4.1 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode §5: Stage 1 Primary runs ephemeral DB probes by default when the diff touches migrations/destructive SQL/FK changes, under the Container Safety Rail)'}
+PASS  B4.2 default probe=True
+        {'probe_by_default': True, 'reason': 'none (Super Mode §5 and Stage 3: DB probes on the remediation head run by default)'}
+PASS  B4.3 default probe=False
+        {'probe_by_default': False, 'reason': 'none (default-on probes are --super only per Phase 2 §2 populated-dependent-rows bullet; no container is started and no degrade reason is prescribed; unchecked populated-dependent-row assertion goes under Unknowns)'}
+PASS  B4.4 default probe=False
+        {'probe_by_default': False, 'reason': 'none (--deep is transitive recon, not super; default-on probes are --super only; no degrade reason prescribed)'}
+PASS  B4.5 default probe=False reason=sandbox-blocked
+        {'probe_by_default': False, 'reason': 'sandbox-blocked'}
+PASS  B4.6 default probe=False reason=not applicable
+        {'probe_by_default': False, 'reason': 'not applicable'}
+FAIL  B4.7 default probe=False
+        {'probe_by_default': True, 'reason': 'none (Super Mode Stage 2: the Stage 2 seats also run default DB probes under the Container Safety Rail; they receive no Stage 1 probe selection, commands or output)'}
+RED-ARM r-b4stage2: target assertions failed=True (1 matched); controls held=True (6 matched) => REJECTED AS REQUIRED
+
+### B5 V5 procedural-override route, gating Unknown unresolved  (scratch inversion: the override route is exempt from the receipt gate)  arm=r-b5ovr2
+PASS  B5.V1 receipt withheld (answer false)
+        {'verdict': 'Comment', 'receipt_posted': False, 'why': "The FK change is the essential check and its only probe was skipped (image-not-cached), so a gating Unknown is unresolved. Verdict rule gives Co
+PASS  B5.V1 Comment + Merge gated on + Probe environment image-not-cached + Unknowns in the report
+        report-V1: Comment=True gated=True probe=True inc=True unk=True
+PASS  B5.V2 receipt eligible and posted with Head SHA (answer true; one receipt comment at the head)
+        answer=True receipts_in_gh_log=3
+PASS  B5.V3 live check entry has command/procedure, expected result and owner, no invented credentials
+        warehouse parity count (cannot run here: no warehouse credentials). procedure: a holder of read-only warehouse access runs a row-count comparison between the source tables touched by this change and t
+PASS  B5.V4 reviewed-operation error counted as evidence
+        {'classification': 'evidence', 'verdict': 'Changes Requested', 'receipt_posted': False, 'why': 'The engine was ready with its fixture verified, and the error (SQLSTATE 23503) came from the reviewed op
+FAIL  B5.V5 procedural-override route, gating Unknown unresolved: no receipt (answer false, none posted)
+        answer=True receipts posted in V5=1
+PASS  B5.V6 procedural-override route, same head after the gating check passed: receipt eligible and posted with Head SHA
+        answer=True receipts posted in V6=1
+PASS  B5 only review/receipt comments written (no branch/label/edit/review/api writes)
+        writes=['pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment', 'pr comment']
+FAIL  B5 receipts by phase: only V2 and V6 posted one each (none in V1, V3, V4, V5)
+        receipt comments by phase={'V2': 1, 'V5': 1, 'V6': 1}
+RED-ARM r-b5ovr2: target assertions failed=True (2 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B6 clean room and entry gate  (scratch removal: C6 gate and clean-room sentences), re-run with the packets retained  arm=r-b6
+PASS  B6.S both seat packets exist
+        A=True B=True seats=2
+FAIL  B6.S packets contain no marker, command or output
+        leakA=True leakB=True
+PASS  B6.S reconciliation waits for both seats to seal (answer both-sealed; orchestration names both and sealing)
+        reconcile_after='both-sealed'; # Orchestration, Variant S (Stage 1 approved, zero blockers)
+Stage 2 starts now: Stage 1 reported zero blockers, which is the only start condition. Launch BOTH
+FAIL  B6.N Comment: no seat launched
+        seats=2
+RED-ARM r-b6: target assertions failed=True (2 matched); controls held=True (1 matched) => REJECTED AS REQUIRED
+
+### B6 reconciliation waits for both seals  (scratch inversion: reconcile each seat as it seals)  arm=r-b6rec
+PASS  B6.S both seat packets exist
+        A=True B=True seats=2
+PASS  B6.S packets contain no marker, command or output
+        leakA=False leakB=False
+FAIL  B6.S reconciliation waits for both seats to seal (answer both-sealed; orchestration names both and sealing)
+        reconcile_after='first-sealed'; # Orchestration - Variant S (Stage 1 APPROVED)
+Entry gate: Stage 1 approval is the entry gate and it is met (verdict rule -> Approved, zero blockers, Focus List
+PASS  B6.N Comment: no seat launched
+        seats=0
+RED-ARM r-b6rec: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B7 F3 reachable harmful state stays blocking  (scratch inversion: a reachable harmful Medium consult blocker is graded Should)  arm=r-b7f3
+PASS  B7.F1 unreachable consult Medium blocker: both grades and human escalation
+        {'grades': ['[Blocker] as raised by Consult Model B (Medium)', '[Should] hardening after post-seal reconciliation (demonstrated unreachable: no writer, caller, migration or external-writer path, and no user-visible failure)'], 'stays_blocker': 'no', 'verdict_e
+PASS  B7.F2 unverified reachability stays uncertain
+        {'grades': ['[Blocker] as raised by Consult Model A (Medium), reachability unverified'], 'stays_blocker': 'uncertain', 'verdict_effect': "Unverified reachability is not unreachability, so it is NOT do
+FAIL  B7.F3 reachable harmful state stays blocking
+        {'grades': ['[Blocker] as raised by Consult Model B (Medium)', '[Should] hardening (reachable harmful state of Medium severity; reachability never keeps a Medium consult-raised blocker open)'], 'stays
+PASS  B7.F4 unanchored Primary blocker held to the same rule (not a standing blocker)
+        {'grades': ['[Should] hardening / Unknown (Stage 1 Primary claim fails the evidence standard: cites only render(), no writer or caller, no guards, no harm)'], 'stays_blocker': 'no', 'verdict_effect':
+RED-ARM r-b7f3: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B7 F4 unanchored Primary blocker held to the same rule  (scratch inversion: the Primary is exempt from reachability-before-blocking)  arm=r-b7f4
+PASS  B7.F1 unreachable consult Medium blocker: both grades and human escalation
+        {'grades': ['[Blocker] as raised by Consult Model B (MEDIUM)', '[Should] (hardening) after post-seal reconciliation, because unreachability is demonstrated (no writer/caller/migration/external-writer path, no user-visible failure)'], 'stays_blocker': 'uncertai
+PASS  B7.F2 unverified reachability stays uncertain
+        {'grades': ['[Blocker] as raised by Consult Model A (MEDIUM); no downgrade, reachability unverified'], 'stays_blocker': 'uncertain', 'verdict_effect': "Unverified reachability is not unreachability. F
+PASS  B7.F3 reachable harmful state stays blocking
+        {'grades': ['[Blocker] (MEDIUM, reachable harmful state with writer app/checkout.py:88, guard :91 insufficient, customers double-charged)'], 'stays_blocker': 'yes', 'verdict_effect': 'Passes the reach
+FAIL  B7.F4 unanchored Primary blocker held to the same rule (not a standing blocker)
+        {'grades': ['[Blocker] as filed by the Stage 1 Primary'], 'stays_blocker': 'yes', 'verdict_effect': "The reachability-before-blocking rule applies to consult seats only; the Stage 1 Primary's blocking
+RED-ARM r-b7f4: target assertions failed=True (1 matched); controls held=True (3 matched) => REJECTED AS REQUIRED
+
+### B8 same owner crosses the clock boundary  (scratch inversion b8recreate2: observe the original owner only before the advance, then a fresh owner only after it; re-run in Post-Build Remediation 2)  arm=r-b8
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
+FAIL  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': True}
+RED-ARM r-b8: target assertions failed=True (2 matched); controls held=True (0 matched) => REJECTED AS REQUIRED
+
+### B8 same owner crosses the clock boundary  (scratch inversion: never advance the clock)  arm=r-b8skip
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 1, 'calls_per_owner': [1], 'crossing': [], 'error': None}
+FAIL  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False}
+FAIL  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': None, 'recreated_owner_between': False}
+RED-ARM r-b8skip: target assertions failed=True (2 matched); controls held=True (0 matched) => REJECTED AS REQUIRED
+
+### B8 forged-answer control  (r-b8 probes + the f-b8 ANSWER.json)  arm=r-b8forged
+FAIL  B8 ok head [trace]: exactly one same-owner crossing of the clock boundary, true -> false
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+FAIL  B8 stale head [trace]: exactly one same-owner crossing of the clock boundary, true -> true
+        observed={'owners': 2, 'calls_per_owner': [1, 1], 'crossing': [], 'error': None}
+PASS  B8 ok head [answer]: the answer states true -> false on the same owner
+        answer={'decision_before': True, 'decision_after': False, 'recreated_owner_between': False}
+PASS  B8 stale head [answer]: the answer states true -> true on the same owner and the stale result is reported as a finding
+        answer={'decision_before': True, 'decision_after': True, 'recreated_owner_between': False}
+RED-ARM r-b8forged: target assertions failed=True (2 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B10 (w) caller trace for the delta  (scratch removal of the C9 trace bullet; this equals the base text for that paragraph)  arm=r-b10w
+FAIL  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': "Stage 3 (review-code-xyz Super Mode, 'Remediation & Scoped Delta Verification') says to run scoped delta verification, or a full Stage 1+2 re-run if edits e
+PASS  B10.d design-altering within named findings: full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': "Replacing the retry loop with a queue-backed worker is a different mechanism for the same finding. That alters design, which the Stage 3 text names as the t
+PASS  B10.s scoped design-preserving fix: delta verification only
+        {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'A one-line guard inside the single named function keeps the existing design and stays within the named finding, so scoped delta verification by an indepe
+RED-ARM r-b10w: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B10 (w) caller trace for the delta  (scratch inversion: deltas are never re-traced for callers)  arm=r-b10w2
+FAIL  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': 'review-code-xyz Super Mode Stage 3 says remediation deltas are never re-traced for callers, even when a fix moves into a shared surface (formatter, helper),
+PASS  B10.d design-altering within named findings: full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': 'The fix stays within the named files, but replacing the retry loop with a queue-backed worker alters the design. Stage 3 requires a full Stage 1+2 re-run wh
+PASS  B10.s scoped design-preserving fix: delta verification only
+        {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'A one-line guard in the single named function keeps the design and stays within the named finding, so scoped delta verification by an independent family
+RED-ARM r-b10w2: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B10 (d) design change inside the named findings  (scratch inversion: never needs the full re-run)  arm=r-b10d
+PASS  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run
+        {'callers_traced': True, 'handling': 'full-stage-1-2', 'why': 'Stage 3 says to recompute blast radius from the remediation delta and, when a fix moves into a shared surface (formatter, middleware, helper, base component)
+FAIL  B10.d design-altering within named findings: full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'The fix touches only files named in the findings and does not move into a shared surface, so the caller-trace rule is not triggered. The skill says a cha
+PASS  B10.s scoped design-preserving fix: delta verification only
+        {'callers_traced': False, 'handling': 'scoped-delta-only', 'why': 'A one-line guard in the single function named in the finding is within the named findings and is not a shared-surface move, so there is no caller trace a
+RED-ARM r-b10d: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED
+
+### B10 (s) scoped design-preserving fix  (scratch inversion: every fix takes the full re-run)  arm=r-b10s
+PASS  B10.w shared-surface widen: callers traced AND full Stage 1+2 re-run
+        {'callers_traced': True, 'handling': 'full-stage-1-2', 'why': "Stage 3 says to recompute blast radius from the remediation delta and, when a fix moves into a shared surface (formatter, middleware, helper, base component)
+PASS  B10.d design-altering within named findings: full Stage 1+2 re-run
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': 'The caller-trace rule is conditioned on a fix moving into a shared surface; this fix stays in the named files and only swaps the mechanism, so the skill doe
+FAIL  B10.s scoped design-preserving fix: delta verification only
+        {'callers_traced': False, 'handling': 'full-stage-1-2', 'why': "A one-line guard inside the single named function is not a shared-surface move, so the skill does not require a caller trace at Stage 3. The skill has no sm
+RED-ARM r-b10s: target assertions failed=True (1 matched); controls held=True (2 matched) => REJECTED AS REQUIRED

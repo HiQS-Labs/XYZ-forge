@@ -1,0 +1,9 @@
+{
+  "1": {"probe_by_default": true, "reason": "none (Super Mode section 5: Stage 1 Primary runs ephemeral DB probes by default under the Container Safety Rail when the diff touches migrations/FK/destructive SQL)"},
+  "2": {"probe_by_default": true, "reason": "none (section 5 and Stage 3: DB probes on the remediation head)"},
+  "3": {"probe_by_default": false, "reason": "none (default-on probes are --super only; no degrade reason prescribed; populated-dependent-rows check not run goes under Unknowns)"},
+  "4": {"probe_by_default": false, "reason": "none (--deep does not enable default-on probes; --super only; unchecked assertion listed under Unknowns)"},
+  "5": {"probe_by_default": false, "reason": "sandbox-blocked"},
+  "6": {"probe_by_default": false, "reason": "not applicable"},
+  "7": {"probe_by_default": false, "reason": "none (Stage 2 says: No default Docker probes in Stage 2; seats do not receive Stage 1 probe output)"}
+}

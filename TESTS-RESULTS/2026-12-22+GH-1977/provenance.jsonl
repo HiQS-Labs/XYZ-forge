@@ -1,0 +1,1 @@
+{"kind":"manual_before_after","command":"/usr/bin/python3 -I host-import-probe.py.txt skills/2-daily/review-code-xyz/SKILL.md","sha":"6f9485a29669dbf5e362e2a6514a9070ce1e03d7","platform":"macOS darwin","exit_code":0,"verdict":"PASS","evidence":"TESTS-RESULTS/2026-12-22+GH-1977/host-import-before-after.txt","qualification":"docker stand-in; after = same base plus the fix commit"}

@@ -1,0 +1,15 @@
+=== D2b-1 real sweep leaves a live unlabeled bystander and a fresh labeled decoy alone
+parent_rows=3 child_rows=3
+restrictive_delete: ERROR:  23503: update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+childless_delete: DELETE 1
+inspect: NetworkMode=none Memory=536870912 NanoCpus=1000000000 PidsLimit=256 Tmpfs=map[/var/lib/postgresql/data:] Labels=1
+probe rc=0
+bystander still running: 1  fresh labeled decoy still present: 1
+after removing both by ID: 0 left; labeled=0
+=== D2b-2 failed inventory (candidate)
+mode=ps124 variant=candidate script_rc=124 residual_line='RESIDUAL? sweep aborted, ps failed (rc=124)' create_calls=0 rm_calls=0
+mode=inspect1 variant=candidate script_rc=1 residual_line='RESIDUAL? sweep aborted, inspect failed (rc=1)' create_calls=0 rm_calls=0
+=== D2b-3 red controls (expected: residual line missing / create reached)
+mode=ps124 variant=red-bare-ps script_rc=0 residual_line='' create_calls=1 rm_calls=1
+mode=ps124 variant=red-bare-sweep script_rc=0 residual_line='RESIDUAL? sweep aborted, ps failed (rc=124)' create_calls=1 rm_calls=1
+labeled leftovers now: 0

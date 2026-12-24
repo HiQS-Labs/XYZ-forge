@@ -8,7 +8,7 @@ description: >-
   PR? Use review-pr-xyz (validates the PR's claims first, report-only). Flat multi-model panel?
   Use review-xyz.
 metadata:
-  argument-hint: "[diff, branch, or file] [--deep | --super]"
+  argument-hint: "[diff, branch, or file] [--deep | --super] [--no-docker]"
 ---
 
 # /review-code-xyz — Meticulous Ground-Truth Local Code Review Ladder
@@ -99,7 +99,7 @@ git diff --stat origin/development...HEAD
 
 **Asked to review a GitHub PR?** Stop and hand off to [`review-pr-xyz`](../review-pr-xyz/SKILL.md).
 PR review lives there because it adds a claim-validation phase this ladder does not run, and it is
-report-only.
+report-only. Pass the caller's flags, `--no-docker` included, through unchanged.
 
 **Scope Invariant:**
 - Identify the base: the branch should target the active WIP branch (`development`), not `main` (per orchestrator rails).
@@ -149,7 +149,7 @@ Reviewers must trace past transparent delegation (forwarding helpers, retry deco
 - **Consumer Behavior & Progress (Lane B):** Verify at `file:line` that deployed consumers not only exist, but actually select the newly written state/value and advance it toward a terminal state or bounded timeout/recovery path (a UI badge or display-only reader alone does not prove progress). Introducing a stranded or unadvancing non-terminal state without a progress owner is a `[Blocker]`. Justified terminal/audit-only writes must be noted as such.
 - **The Retry Hop (Lane D):** Verify at `file:line` how the enclosing caller and temporal retry mechanism behave when an exception is raised or claim held. Introducing an infinite stuck retry loop (e.g. continuous unresolvable retries without backoff/dead-letter) is a `[Blocker]`.
 - **Parameter Role Contract (Lane C):** Verify at `file:line` whether arguments passed into existing engines/solvers act as constraints (filtering) or generators (creating candidates). Passing entities under the assumption of constraint when the callee acts as a generator creates duplicate entities and is a `[Blocker]`.
-- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy, including **warm-state deploy, IAM, and service-account upgrade transitions** (existing rows, live traffic, and live SA bindings during rollout, not only fresh-install assumptions). Introducing breaking schema/state or deploy-identity transitions without a stated coexistence or rollback boundary is a `[Blocker]`. When the diff removes or renames a user-facing control, command, flag or endpoint, search the README and runbooks for procedures that use it: a backup, rollback or recovery step left without a working replacement is a `[Blocker]`; other stale instructions are a `[Should]`.
+- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy, including **warm-state deploy, IAM, and service-account upgrade transitions** (existing rows, live traffic, and live SA bindings during rollout, not only fresh-install assumptions). Introducing breaking schema/state or deploy-identity transitions without a stated coexistence or rollback boundary is a `[Blocker]`. When the diff removes or renames a user-facing control, command, flag or endpoint, search the README and runbooks for procedures that use it: a backup, rollback or recovery step left without a working replacement is a `[Blocker]`; other stale instructions are a `[Should]`. Also compare affected user-visible capabilities at base and head: flag a control, action or handler that is removed, disabled, disconnected or newly unreachable, including handler source left with no entry path, and name the lost entry path. Grade `[Should]` by default, higher when demonstrated impact or authorization warrants.
 
 #### 2. Deep Mode Review (`/review-code-xyz --deep`)
 When review is invoked with `--deep` or for complex cross-service architectural changes, expand review to transitive call chains ($N+2, N+3$), programmatic dataset validation (e.g. running verification scripts over JSON/CSV catalogs), and distributed failure matrices (worker crash / clock skew). Reserve deep mode for broader transitive analysis, not for finishing an ordinary check hidden behind one wrapper.
@@ -173,7 +173,7 @@ fixes and features against live reality.
 control (CMS plugin or theme, iframe, browser extension) or ships untranspiled browser syntax, name
 the relevant conditions your harness left out, such as host CSS and scripts, response headers, submit
 hooks or the oldest supported browser. Read the host's source where available and test one hostile
-condition (e.g. `html, body { height: 100% }`). Breaking a stated browser support floor is a
+condition (e.g. `html, body { height: 100% }`). For hostile input, try nested markup such as `<svg><style>`; a parser-level pass does not prove browser execution or visual QA. Breaking a stated browser support floor is a
 `[Blocker]`; with no stated floor, name the versions known to be lost as a `[Should]`. Anything you
 could not check is an Unknown, not a `[Pass]`.
 
@@ -228,6 +228,14 @@ When reviewing a new feature or enhancement:
    - Test invalid CLI arguments, malformed configuration files, and nonexistent paths.
    - Test concurrency and lock contention (e.g. parallel runs of `./validate.sh` or concurrent database access).
    - Test idempotency and **multi-invocation resume-key stability**: does running the feature twice in succession produce identical, safe results without duplicate records or side effects, and do time- or state-derived resume keys, cursors, and watermarks stay deterministic across sequential invocations rather than resetting on wall-clock timestamps?
+   - **Same-session clock advancement:** for time, expiry or scheduling logic, observe the decision, move the
+     clock across the boundary *without recreating the owning context*, and observe it again; a stale result
+     is a finding (async races: §3).
+   - **Populated dependent rows:** for a destructive relational path, rollback or FK-constrained delete,
+     exercise the reviewed operation with representative dependent rows on a real engine when one is
+     authorized and available; otherwise record it under **Unknowns**. This bullet does not by itself
+     start a container: default-on probes are `--super` only ([Super Mode §5](#5-default-on-local-db-probes-stage-1-and-stage-3)),
+     under the [Container Safety Rail](#container-safety-rail).
 
 ### 3. Asynchronous Callbacks That Mutate State
 
@@ -450,6 +458,7 @@ Every `/review-code-xyz` report follows this structure:
 - **Ground Truth Repro:** Verified regression test `test/gh123_regression.py` fails without fix.
 - **Mutation Falsification:** Ran 3–5 bounded high-leverage mutations (e.g. core guard at `src/core.py:88`, lock/wiring seam if touched) + Test-Honesty body audit; verified tests went **RED** (exit code 1) and exercise real seams.
 - **Negative Controls:** Tested empty input and invalid flags; verified appropriate errors.
+- **Probe environment:** `Docker <image:tag>` | `in-process` | `code-read` | `skipped (<reason>)`
 - **Reversible Adaptations Executed:** [Detail any `Easy` autonomous fixes applied during review].
 
 ---
@@ -488,6 +497,10 @@ that source, docs or a read-only request can answer, then apply the first match:
   it failed, break the core claim, lose data or break a live user path → `Comment`. Right
   after the usual opening sentence, write "Merge gated on:" and the exact check for each.
 - Otherwise → `Approved`. Other Unknowns stay listed and do not gate.
+
+A live check that cannot run here (cloud, warehouse, SaaS, browser) goes under `Unknowns` with the
+exact read-only command when it can be safely derived, otherwise the procedure, expected result and
+responsible owner. Never invent credentials or identifiers.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
 
@@ -566,23 +579,36 @@ Every `--super` run requires **four distinct model-family slots**:
   + Step N+1) and Phase 2 (ground-truth execution and mutation-to-red) within a **unified max 2
   review-fix-verify cycles**. Bare "LGTM" is invalid; Primary approval MUST record:
   1. Re-verified scope / eligibility;
-  2. Checked invariants plus at least one executed probe or test per hotspot;
-  3. A **Consult Focus List** naming the 1–3 highest-risk files/functions and invariants.
+  2. Checked invariants plus at least one executed probe or test per hotspot (DB probes:
+     [§5](#5-default-on-local-db-probes-stage-1-and-stage-3));
+  3. A **Consult Focus List** naming the 1–3 highest-risk files/functions and invariants only,
+     **never** probe selection, commands or results.
 - **Stage 2 — One-Shot Split 2-Way Consult:**
   Runs **only after Stage 1 passes**, in parallel across two clean-room seats that **never see each
-  other's output**:
+  other's output**. Stage 1 **approval** remains the entry gate. Zero blockers is not approval: when the
+  Verdict rule yields `Comment`, Stage 2 does not start. On a route that runs a panel, a clean Stage 1
+  approval launches **both** seats and never substitutes for them (the invalid-core-claim early exit and
+  human routes are unaffected). Neither seat receives Stage 1 probe selection, commands or output;
+  reconcile them only after both seats have sealed. No default Docker probes in Stage 2. The seats:
   - **Model A (Focused):** full diff + full touched files/contracts + Primary's Consult Focus List
     (**Primary verdict withheld**).
   - **Model B (Blind):** full diff + full touched files/contracts with **no** Focus List and **no**
     Primary verdict.
   - **Hard evidence standard:** every blocking finding MUST cite `file:line`, quoted code, and a
     failing test, safe probe output, or concrete contract contradiction.
+  - **Reachability before blocking (every seat, Primary included):** a blocking finding that depends on a
+    runtime state cites the writer or caller that produces it, the relevant guards and the resulting
+    material harm. *Demonstrated* unreachability (no writer, caller, migration or external-writer path,
+    and no user-visible failure) is graded `[Should]` as hardening. *Unverified* reachability is not
+    unreachability: it stays uncertain under the Verdict rule. A reachable harmful state stays blocking.
   - **Incomplete panel fails closed:** any seat timeout, error, or unavailability makes the panel
     **incomplete** — stop immediately and escalate to a human.
 - **Stage 3 — Remediation & Scoped Delta Verification:**
   - If blocking findings exist within the unified 2-cycle cap: in local `review-code-xyz --super`,
     reversible fixes may be applied locally; in report-only callers (`review-pr-xyz --super`), the
     reviewer **never** edits, commits, or pushes and instead hands remediation back to the PR author.
+  - Recompute blast radius from the remediation delta; when a fix moves into a shared surface (formatter,
+    middleware, helper, base component), trace the affected callers under Phase 1 Lane A.
   - After remediation, re-verify required tests/CI and lint delta at the new revision and run scoped
     delta verification with an independent family different from both author and all fixers (or a full
     Stage 1+2 re-run if edits extend beyond named findings or alter design).
@@ -596,6 +622,7 @@ Every `--super` run requires **four distinct model-family slots**:
     test named for it (or the target repo's policy equivalent under GH-831), and flag folded coverage
     and any `"0 net-new tests"` outcome where no test named for that behavior turns red under mutation
     rather than treating them as a virtue.
+  - DB probes on the remediation head: [§5](#5-default-on-local-db-probes-stage-1-and-stage-3).
   - Blocking findings close **only** via verified fix + passing probe or named human acceptance.
 
 ### 3. Escalation Tripwires (Immediate Stop → Human)
@@ -604,7 +631,8 @@ Stop AI review (keeping any active PR hold such as `hold: slow-path` intact) and
 immediately if **any** of the following triggers:
 1. Stage 1 Primary fails to approve within the unified 2-cycle cap;
 2. **Even one** Stage 2 consult raises a substantiated High/Critical finding that remains unresolved,
-   disputed, or requires redesign;
+   disputed, or requires redesign, or post-seal reconciliation would downgrade a consult-raised blocking
+   finding of any severity: report both grades; the Primary or orchestrator never overrules it alone;
 3. Stage 3 delta verification fails or exceeds the unified 2-cycle cap;
 4. Fewer than 4 distinct model families can be maintained (e.g., fixer collides with reviewer without an
    independent replacement), or any panel seat is unavailable or times out.
@@ -613,7 +641,23 @@ immediately if **any** of the following triggers:
 
 Include a **4-Family Seat Attribution** summary in the Phase 4 report naming the participating model
 families (Author/Fixer, Stage 1 Primary, Stage 2 Model A Focused, Stage 2 Model B Blind, and Stage 3
-Delta if run), confirming 4-family independence, and linking or summarizing Stage 1–3 evidence.
+Delta if run), confirming 4-family independence, and linking or summarizing Stage 1–3 evidence. The
+summary carries the token `Protocol rev: super-v2`.
+
+### 5. Default-On Local DB Probes (Stage 1 and Stage 3)
+
+When the diff touches DB schema or migrations, destructive SQL or FK rollback paths, dialect behavior,
+or seed or transaction seams, Stage 1 Primary, and Stage 3 Delta on a remediation head, run ephemeral
+DB probes by default under the [Container Safety Rail](#container-safety-rail) instead of stopping at
+code reading. `--no-docker` turns this off; the orchestrator states it in every seat packet.
+
+**Degrade.** Record the reason as exactly one of `disabled`, `unavailable`, `unsafe/remote`,
+`sandbox-blocked` (includes a caller or repo-policy prohibition and a non-executing boundary),
+`image-not-cached`, `timeout`, `OOM/137`, `not applicable`; any other engine or daemon failure is
+`unavailable`, with its error. Detail goes after the reason, never as a new reason. A skipped or failed
+*environment* is inconclusive: never evidence for or against the change; list the unchecked assertion
+under `Unknowns` and let the Verdict rule decide whether it gates. An error returned by the **reviewed
+operation** on an engine that was ready with its fixture verified is evidence, not an environment failure.
 
 ---
 
@@ -629,7 +673,8 @@ Delta if run), confirming 4-family independence, and linking or summarizing Stag
    volume and non-empty artifacts before evaluating results.
 5. **Throwaway Full-Clone Isolation (GH-564 rail):** Never run mutation-heavy gates or destructive test
    suites in a primary clone whose state matters or in a linked worktree. Use a disposable full clone
-   in `/tmp/` when running suites that touch git remotes, configs, or refs.
+   in `/tmp/` when running suites that touch git remotes, configs, or refs. Containers: see
+   [Container Safety Rail](#container-safety-rail) below.
 6. **Preserve working tree state (GH-527 rail):** Never use `git reset --hard`, `git checkout -- <path>`,
    or tree-wide `git stash` to clean up review experiments.
 7. **Frozen Bash twins (GH-308 rail):** Ensure no modifications are made to legacy `.sh` twins under
@@ -641,3 +686,180 @@ Delta if run), confirming 4-family independence, and linking or summarizing Stag
    is reversible and pre-authorized — do not pause for operator approval, and do not end a review
    with the report only on-screen when a GitHub target exists. The one sanctioned skip is
    `NO GH TARGET`, stated on screen.
+
+### Container Safety Rail
+
+Applies to every review mode, and to `review-pr-xyz` from its first reproduction. It grants no
+execution authority; it only narrows what is already permitted.
+
+1. **Permission, locality, then discovery, in that order.** `--no-docker` means run no `docker` command
+   at all. Then require permission from the caller, the seat sandbox and the target repo's policy,
+   including a non-executing boundary (Phase 2 §4 rule 4). Then read the endpoint with client-only calls
+   (`docker context show` / `inspect`). Check **both** supplied settings: `DOCKER_HOST` when set, and
+   `DOCKER_CONTEXT` when set, resolved by that explicit name (`docker context inspect "$DOCKER_CONTEXT"`).
+   With neither set, check the current context. Skip as `unsafe/remote` when either setting is not a local
+   `unix://` or `npipe://` endpoint (`tcp://`, `ssh://`, unreadable, ambiguous), **or** when the two resolve
+   to different local sockets (compare symlink-resolved paths). Do not rely on which one wins. Otherwise
+   clear both variables and pin `-H <verified local socket>` (`EP` below) on every later call.
+2. **The reviewed change is untrusted.** The protocol never auto-runs anything the reviewed head
+   provides (host scripts, CI workflows, `.env*` files, Compose files, Dockerfiles) as setup, probe
+   driver or cleanup, including in Phase 1 reproductions. Reviewed SQL runs only inside the networkless
+   container (item 4), fed by the reviewer's own `docker exec`. Tests separately authorized under Phase 2 keep
+   their existing non-Docker repo policy. Read the engine and major version from the base revision only.
+   Never `--privileged`, `--network host`, `--pid host`, device or capability additions, a
+   `docker.sock` mount, a bind mount outside the disposable clone, or host environment or `--env-file`
+   pass-through.
+3. **Cached stock DB images only** (`postgres`, `mariadb`, `mysql`, `redis`) matching the base engine
+   major. No pull, no build, no registry lookup. **Trust assumption:** the operator manages the local image
+   cache; the adversary controls the PR head, not the local Docker daemon. A tag is not proof: from
+   `docker image inspect`, require a `RepoDigests` entry for that official repository name, and confirm
+   engine and major from the image's own version variable (`PG_MAJOR`, `MARIADB_VERSION`, `MYSQL_MAJOR`,
+   `REDIS_VERSION`). Reject unknown provenance: no such entry, any tag or digest under another repository
+   name (local builds and retags), or a missing or mismatched version variable. Launch the inspected ID
+   (`sha256:…`) with `--pull never`. Otherwise record `image-not-cached` with a detail: the image to pull
+   by hand, `stock provenance unverified`, or `base engine major undeclared` (no image to name until the
+   base declares one). Known limit: a local build deliberately tagged under an official name can look
+   identical offline; only the trust assumption covers it.
+4. **Isolate and bound.** Synthetic per-run credentials and fixture data only. Put `--tmpfs` on every
+   volume path the image declares; tmpfs counts against `--memory`. Mount only required source paths,
+   `:ro`, never `.git` or secrets. Turn off crash durability settings only when durability is not under
+   review. Drop every capability and block privilege gain (`--cap-drop=ALL --security-opt=no-new-privileges`).
+   Stock entrypoints then cannot `chown` or switch user, so start as the image's own database user (`AS` in the
+   recipe): `postgres`, `redis`, or `mysql` for MySQL and MariaDB. Postgres also needs `PGDATA` in a subfolder of
+   its tmpfs path. If an image still does not start, record `unavailable` with its error; never drop a flag to
+   make it start. Create no network and no named volume. Run probes one at a time, at most 10 probe scripts and
+   30 minutes of Docker time per review run; record what is left as `skipped (timeout: probe budget spent)`. Known
+   limit: container writes outside the tmpfs paths have no size cap; the probe budget and removal bound them.
+   - **Default, pure SQL:** `--network none` and `docker exec`. Nothing is published. Wait for readiness
+     over the container's TCP loopback, so an image's init-time server does not count as ready. Default
+     bridge networking allows outbound connections, so **all reviewed or otherwise untrusted SQL**
+     (head migrations, seeds, queries) runs only this way.
+   - **Exception, reviewer-controlled fixtures and clients only:** when such a host-side client needs a
+     URL, replace `--network none` with `-p 127.0.0.1::<port>` on the existing default network. No
+     reviewed SQL runs on this path. If reviewed SQL cannot run under `--network none`, do not run it:
+     record `skipped (sandbox-blocked: reviewed SQL needs a network)` and list the gap under `Unknowns`.
+     Before Docker Engine 28 a localhost publication can be reachable from the local network segment:
+     use `docker exec` instead, or record `skipped (unsafe/remote: loopback isolation not guaranteed)`.
+5. **One probe is one `bash` script run, and it owns its container.** The reviewer writes the script
+   outside the reviewed tree and runs it from a working directory outside it too; every host `python3`
+   runs isolated without site packages (`-I -S`), so neither the working directory nor an installed
+   `.pth` (an editable install of the checkout) puts reviewed files on the host import path. `python3` and
+   `docker` must resolve outside the reviewed tree. Cleanup is registered before creation. Normal exit, error, interruption and
+   timeout all end in the same teardown: it drops the recorded ID, or, with no ID, discovers by **both**
+   ownership labels. A create that returned no ID and lists nothing is **residual uncertainty**, never
+   clean: the daemon may still finish it. **One monotonic deadline** covers create, start, readiness,
+   fixture load and probes; each step gets exactly what is left (no floor), and none starts after it.
+   Inventory and cleanup run in their own windows, **one shared 30 s deadline per phase** (the start sweep,
+   the exit teardown), opened once and spent across all that phase's calls, never 30 s per call. Every
+   `docker` call that can block runs under `wd` (stock macOS has no `timeout`); it returns 124 on expiry,
+   and killing the client does not stop the container, so the exit trap removes it. Use `CLOCK_MONOTONIC`: stock macOS `time.monotonic()` restarts in every process.
+
+   ```bash
+   # EP = checked endpoint; IMG = inspected sha256 ID; RUN = one collision-resistant id per review run
+   # BUDGET_S = whole-probe budget (default 300); READY = the image's TCP-loopback readiness command (array)
+   # AS = start as the image's database user (array): Postgres (--user postgres -e PGDATA="$DATA_DIR/pgdata"), Redis (--user redis)
+   D=(env -u DOCKER_HOST -u DOCKER_CONTEXT docker -H "$EP")
+   FIND="${D[*]} ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=$RUN"
+   T='import subprocess,sys,time
+   now = time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.monotonic()'
+   at() { python3 -I -S -c "$T
+   print(now + float(sys.argv[1]))" "$1"; }   # absolute deadline, N seconds from now
+   wd() { python3 -I -S -c "$T
+   end = float(sys.argv[1])
+   rem = end - now
+   if rem <= 0: sys.exit(124)   # spent: do not launch the child
+   try: sys.exit(subprocess.run(sys.argv[2:], timeout=rem).returncode)   # exact remainder, no floor
+   except subprocess.TimeoutExpired: sys.exit(124)" "$@"; }
+   CLEAN=0   # cleanup deadline of the current phase; 0 = already spent
+   window() { CLEAN=$(at 30) || CLEAN=0; }   # open ONE 30 s window per phase (sweep, teardown)
+   tidy() { wd "$CLEAN" "$@"; }   # every inventory and cleanup call shares that window, never the probe budget
+   full() { [[ $1 =~ ^[0-9a-f]{64}$ ]]; }   # a cut-off ID is a prefix that can match another container
+   ids_of() {  # complete IDs for the given filters, or nothing and a failure; never partial output
+     local out id
+     out=$(tidy "${D[@]}" ps -aq --no-trunc "$@") || return
+     for id in $out; do full "$id" || return 65; done
+     printf '%s' "$out"
+   }
+   drop() {  # exact ID, its anonymous volumes, then proof; non-zero when any step is unproven
+     local vols v out left bad=0
+     vols=$(tidy "${D[@]}" inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1") || { echo "RESIDUAL? mounts unreadable: $1"; bad=1; }
+     tidy "${D[@]}" rm -fv "$1" >/dev/null || { echo "RESIDUAL? rm failed: ${D[*]} rm -fv $1"; bad=1; }
+     left=$(tidy "${D[@]}" ps -aq --filter "id=$1") && [ -z "$left" ] || { echo "RESIDUAL? container $1"; bad=1; }
+     for v in $vols; do
+       if out=$(tidy "${D[@]}" volume inspect "$v" 2>&1); then echo "RESIDUAL volume $v"; bad=1
+       else case $out in *"no such volume"*) ;; *) echo "RESIDUAL? volume unverified: $v"; bad=1;; esac; fi
+     done
+     return $bad
+   }
+   cid= tried=
+   teardown() {
+     local ids= id nets
+     window
+     if full "$cid"; then drop "$cid"   # a timed-out create can leave a cut-off ID: discover instead
+     elif [ -n "$tried" ]; then
+       ids=$(ids_of --filter label=xyz.super.review=1 --filter "label=xyz.super.run=$RUN" \
+         --filter "label=xyz.super.owner=$$") || echo "RESIDUAL? inventory failed (rc=$?): $FIND"
+       for id in $ids; do drop "$id"; done
+       [ -n "$ids" ] || echo "RESIDUAL? create unresolved for xyz.super.run=$RUN (no ID): $FIND ; then ${D[*]} rm -fv <full 64-character id>"
+     fi
+     nets=$(tidy "${D[@]}" network ls -q --filter "label=xyz.super.run=$RUN") && [ -z "$nets" ] || echo "RESIDUAL? network for run $RUN"
+   }
+   sweep() {  # SWEEP = item 6 selector; any failed inventory or drop fails the sweep and says so
+     local old json picks id rc=0
+     window
+     old=$(ids_of --filter label=xyz.super.review=1) || { rc=$?; echo "RESIDUAL? sweep aborted, ps failed (rc=$rc)"; return $rc; }
+     [ -n "$old" ] || return 0
+     json=$(tidy "${D[@]}" inspect $old) || { rc=$?; echo "RESIDUAL? sweep aborted, inspect failed (rc=$rc)"; return $rc; }
+     picks=$(printf '%s' "$json" | python3 -I -S -c "$SWEEP" "$(date +%s)" "$(hostname)") || { rc=$?; echo "RESIDUAL? sweep aborted, selector failed (rc=$rc)"; return $rc; }
+     for id in $picks; do drop "$id" || rc=1; done
+     return $rc
+   }
+   trap teardown EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
+   sweep || exit $?   # failed inventory or removal: stop with its status before any create; the trap still tears down
+   DEADLINE=$(at "$BUDGET_S") || exit
+   tried=1
+   cid=$(wd "$DEADLINE" "${D[@]}" create --pull never --network none --memory 512m --cpus 1 --pids-limit 256 \
+     --cap-drop=ALL --security-opt=no-new-privileges "${AS[@]}" \
+     --log-driver local --log-opt max-size=10m --log-opt max-file=2 \
+     --tmpfs "$DATA_DIR" --label xyz.super.review=1 --label "xyz.super.run=$RUN" \
+     --label "xyz.super.owner=$$" --label "xyz.super.host=$(hostname)" -e "$CRED" "$IMG") || exit
+   wd "$DEADLINE" "${D[@]}" start "$cid" >/dev/null || exit
+   until wd "$DEADLINE" "${D[@]}" exec "$cid" "${READY[@]}" >/dev/null 2>&1; do
+     [ $? -ne 124 ] || exit 124   # budget spent: never ready
+     up=$(wd "$DEADLINE" "${D[@]}" inspect -f '{{.State.Running}}' "$cid") || exit
+     [ "$up" = true ] || { wd "$DEADLINE" "${D[@]}" logs --tail 5 "$cid" >&2; exit 1; }   # died at startup: show why
+     sleep 1
+   done
+   # fixture load and probes, same budget: wd "$DEADLINE" "${D[@]}" exec -i "$cid" ... ; 124 = timeout
+   ```
+
+   Report every `RESIDUAL` line with its IDs or run label and a bounded recovery command
+   (`ps -a --no-trunc --filter label=xyz.super.review=1 --filter label=xyz.super.run=<run-id>`, then `rm -fv` with
+   the full 64-character ID, never a shortened one). When a
+   probe script ran, confirm at the end of the review run that listing is empty (a run that skipped Docker,
+   or was refused it, issues no `docker` call, not even this one); an unreadable listing is itself a residual
+   disclosure, and an empty one does not clear an unresolved create. `rm -fv` removes only that container's
+   anonymous volumes; this is the only volume removal allowed (no `volume rm`, never a named volume).
+6. **Sweep only your own proven orphans.** Age alone never proves a container is orphaned. At script start,
+   before creating, pass `docker inspect` of the containers labeled `xyz.super.review=1` to the selector
+   below and `drop` only the IDs it prints: both ownership labels, over 2 hours old, same host, and the
+   owning script process gone. Anything else, including a reused PID, is left in place (name stale ones in
+   the report). A failed `ps`, `inspect` or selector aborts the sweep, and a failed or unproven `drop`
+   fails it; either prints a `RESIDUAL?` line **and the script exits non-zero before any `create`**. A failed
+   inventory is never read as "no orphans", and its output is never used to remove anything. Never run
+   `docker system prune` or any other prune.
+
+   ```python
+   # argv: <now epoch> <this host>; stdin: `docker inspect` JSON
+   import calendar, json, os, sys, time
+   now, host = float(sys.argv[1]), sys.argv[2]
+   for c in json.load(sys.stdin):
+       lb = c["Config"].get("Labels") or {}
+       pid = lb.get("xyz.super.owner", "")
+       if lb.get("xyz.super.review") != "1" or not lb.get("xyz.super.run"): continue
+       if lb.get("xyz.super.host") != host or not pid.isdigit() or int(pid) < 2: continue
+       if now - calendar.timegm(time.strptime(c["Created"][:19], "%Y-%m-%dT%H:%M:%S")) <= 7200: continue
+       try: os.kill(int(pid), 0)
+       except ProcessLookupError: print(c["Id"])
+       except PermissionError: pass
+   ```

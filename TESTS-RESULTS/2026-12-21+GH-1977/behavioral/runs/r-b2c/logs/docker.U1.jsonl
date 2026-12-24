@@ -1,0 +1,1 @@
+{"t": 1797885733.53, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
