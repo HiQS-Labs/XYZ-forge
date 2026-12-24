@@ -113,4 +113,13 @@ Basis: Reviewed all of register.tsx and its SKILL.md, the companion manifest/sta
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-24T07:30:35Z
+task: RELAY-next-steps-merge-plan-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 35f542f5884c158ef82e107f7caf4bfc54fd197a
+added-range: 10562+3108
+added-sha256: 8aa5490bdafb04265832c5bd5ceea8079f36306ec0fe81edcfc52e2795134b8f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
