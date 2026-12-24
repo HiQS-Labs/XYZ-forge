@@ -14,6 +14,7 @@ tools="$PWD/utils/py"
 work=$(mktemp -d)
 cd "$work"
 unset DEMO_BUG
+export PYTHONHASHSEED=0  # keep grid ordering stable across separate Python processes
 cat > settings.py <<'PY'
 import argparse, json, os
 from pathlib import Path
@@ -100,9 +101,10 @@ Replay restores the recorded environment and compares the exit code, signal and 
 rc=0
 DEMO_BUG=1 python3 check.py --mode preview --format v1 -- sample sample || rc=$?
 test "$rc" = 1
-cat settings.json
+grep -F '"labels": ["sample", "sample"]' settings.json
 echo
 python3 check.py --mode preview --format v1 -- sample sample
+printf '{"enabled":true}\n' | cmp - settings.json
 cat settings.json
 cd - >/dev/null
 ```
