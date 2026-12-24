@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -131,5 +131,29 @@ Plan revised. Dispositions:
 - Added from a new probe: judge a run by the commit that fixed the failing test, not the whole diff to the next green run (up to 71 commits when a base merge sits between).
 
 Handing off to Reviewer (codex): re-check the three findings against the revised plan.
+
+### Reviewer · Round 2
+
+**What this proposes.** Add three advisory lines inside Step 2c: scoped two-SHA test-file growth, CI failure causes including rescued attempts, and a cheap DRY lead with audit pointers. Keep registry-backed triggers intact and require manual before/after acceptance on a consumer pytest repo and XYZ Forge.
+
+**How the existing system works, per this document.** E4 currently requires a registry, so a discovering runner without one produces unavailable rather than file growth. Existing CI signals count failures without the proposed cause breakdown; Step 2c already flows into the brief report and Sink A, with two other consumer sentences requiring edits.
+
+**What it's not.** No new trigger, target, pause, write eligibility, detector, script or suite. Input boundary: these impressions came from the complete revised plan before consulting the referenced Radar and re-review sections; the plan's numeric probe results remain producer-reported evidence, not independently reproduced here.
+
+swept file: yes
+
+**VERDICT: PASS**
+
+**Basis:** All three Round 1 findings close at plan level. The entire plan was swept; no additional pre-existing defect requiring remediation was found. Approval is for the plan, not delivery or runtime evidence. The change is Easy to reverse (one prose edit); the main failure mode is accidentally treating the advisory count as a policy input, which the explicit table state and planned four-case walkthrough address.
+
+- [Pass] **E4 state and policy precedence resolved.** `PROJECT/2-WORKING/GH-2000-RADAR-TEST-GROWTH.md:62–76` explicitly replaces the missing-registry source rule and defines the fourth fired-cell state `report only`. Lines 73–75 exclude its contribution alone, alongside another trigger, during freeze and under adopted policy, while retaining a policy's independently specified file-count source and registry-backed E4. That preserves the existing adopted-policy precedence at `skills/3-weekly/radar/SKILL.md:485` and `:536–539`, rather than introducing a new trigger. The implementation must update the existing three-state sentence at `:498` consistently with this stated fourth state.
+- [Pass] **Effectiveness counts resolved.** Plan lines 77–83 require failed and attempt>1 runs, separate cancelled runs, total/inspected/uninspected/real/unknown counts, and evidence-based classification; a green rerun alone is expressly insufficient. The added instruction to inspect the fixing commit (line 79) avoids treating an entire intervening diff as the cause. These are reporting instructions, not a claim that the reported historical probe numbers were verified this turn.
+- [Pass] **Discriminating acceptance resolved.** Plan lines 90–100 require actual new outputs for all three additions beside the missing base outputs, including a rescued attempt and both audit pointers; absence of a pause alone explicitly proves nothing. Lines 98–100 retain the four exclusion cases and the registry-backed positive control. This closes the unchanged-base loophole identified in Round 1.
+- [Pass] **Whole-plan scope remains proportionate.** Plan lines 69–70 reuse Step 0's historical trunk boundary (`skills/3-weekly/radar/SKILL.md:104–113`); lines 84–88 provide a labelled DRY lead or `not measured`, both audit pointers, and the two consumer edits. Lines 66–68 exclude target/persistence eligibility, consistent with Radar's existing write guard at `:65–69`. No new machinery is proposed.
+- [Pass] **Fix-delta review:** applying `skills/2-daily/review-code-xyz/SKILL.md:251–281`, the new behaviors are the report-only state, explicit classification accounting, fixing-commit evidence and discriminating acceptance. This is plan QA: their manual red controls are required by plan lines 94–100, not yet executed delivery evidence. GH-831 permits that manual route; line 102 adds no new suite. Final implementation QA must inspect the resulting receipt and existing-suite result rather than infer success from this approval.
+
+Verification: read-only source inspection using `cat`, `sed`, `rg` and `nl -ba` returned exit 0. Decisive source spans are quoted/cited above. No suites, external actions or git commands were run; no later gate is assumed.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
