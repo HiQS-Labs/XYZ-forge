@@ -23,7 +23,7 @@ related: [skills/3-weekly/radar/SKILL.md]
 
 | What was just completed | What's next |
 |---|---|
-| Recon at c8531ce5 and read-only probes on a consumer pytest repo. | Plan QA, then the skill edit. |
+| Plan approved in round 2. Skill edited and run by hand on two repos: [receipt](../../TESTS-RESULTS/2026-12-23+GH-2000/SUMMARY.md). | Final QA, push gate, ready PR. |
 
 ## Why
 
@@ -47,10 +47,10 @@ Read-only probes, consumer pytest repo, 14 days ending 2026-12-23 00:00 local:
 | Belief | Probe result | Effect on the plan |
 |---|---|---|
 | File counting needs only a name pattern | 328→369 repo-wide, but 297→334 inside pytest's `testpaths` | Print the scope with the count; use the configured roots |
-| The diff to the next green run shows the cause | Often one commit, but up to 71 commits when a base merge sits between; 4 of 24 runs had expired logs | Judge by the commit that fixed the failing test; no evidence means `unknown` |
+| The diff to the next green run shows the cause | Often one commit, but up to 71 commits when a base merge sits between; 4 of 24 runs had no log, and annotations showed all 4 were infrastructure | Judge by the commit that fixed the failing test; read annotations before calling a run `unknown` |
 | Failed runs show all failures | 21 of 414 runs ended `failure`; 3 more ended `success` after a failed attempt, 2 of them on trunk | Also read runs with `attempt` > 1 |
 | A new test importing an already-tested module suggests overlap | True for 31 of 37 new files | Rejected: it is true of almost everything |
-| A new test re-defining a setup helper that several test files already define suggests repetition | True for 15 of 37 new files | Use it, labelled as a lead |
+| A new test re-defining a setup helper that several test files already define suggests repetition | True for 8 of 37 new files (first reported as 15, which wrongly counted the new files themselves) | Use it, labelled as a lead, against names at the start SHA only |
 
 Triangulate: reversible (one revert) but crossing (other repos consume the skill). Recon and the
 probes above meet the floor; ponytail removed a script, a new trigger ID and a new section.
@@ -77,7 +77,7 @@ One file, `skills/3-weekly/radar/SKILL.md`, body only.
    - *Effectiveness.* List the window's test runs on PRs and trunk; take `failure` plus any run with
      `attempt` > 1; count `cancelled` separately. Give each inspected run one cause, from the log and the
      commit that fixed the failing test: real problem, brittle or wrong test, flake, dependency or
-     infrastructure. Still red, expired log or no evidence of cause is `unknown`; a green re-run alone
+     infrastructure. Still red, no log or annotation, or no evidence of cause is `unknown`; a green re-run alone
      does not prove a flake. Newest 25 by default. Always print total, inspected, uninspected, real and
      unknown; an uninspected run is never called unknown. Print distinct causes too, because one broken
      fixture can fail many runs. A low share is not a reason to delete a test.
