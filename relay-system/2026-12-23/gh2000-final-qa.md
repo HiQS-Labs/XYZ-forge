@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -141,5 +141,26 @@ delta: `git diff 04d3eef6 HEAD -- skills PROJECT TESTS-RESULTS`.
 Question: is each fix complete, consistent with the plan document, and no broader than the finding?
 
 Handing off to Reviewer (codex).
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: The three prose fixes are scoped and consistent with the plan, but the amended evidence has a stale provenance record and lacks the remediation red controls explicitly required by this relay. No additional pre-existing defect found in the full skill sweep.
+swept file: yes
+
+- [Should] R2-1 — Refresh provenance after the receipt amendment. Observed input: `TESTS-RESULTS/2026-12-23+GH-2000/provenance.jsonl:1` records SUMMARY.md as 4349 bytes / `e933ac993e9f1ff6d7429001c65dd5c27c26e7fb5d04ec55b33162e6885a6c4a`, but the current amended file is 4886 bytes / `646af3ec05a603a49b12b8e301da7def4cfbf15d65e1f204978e8e3a3fe8cae5`. Affected scope: the evidence amendment at `SUMMARY.md:76–83`, not the historical gh779 result. Falsifier: recomputing byte length and SHA-256 matches a record identifying the current receipt. Fix: retain truthful provenance for the final amended evidence, recomputed after all additions. Read-only probe command: `python3 -c 'from pathlib import Path; import hashlib; b=Path("TESTS-RESULTS/2026-12-23+GH-2000/SUMMARY.md").read_bytes(); print(len(b),hashlib.sha256(b).hexdigest())'`; equivalent in-memory provenance comparison executed, exit 0, decisive output `SUMMARY.md recorded_bytes=4349 actual_bytes=4886 match=False`; `gh779.log` remains 906 bytes with matching digest.
+- [Blocker] R2-2 — Supply the three missing remediation red controls, without adding tests or scripts. Observed input: `SUMMARY.md:81–83` exercises only earlier-failed reruns and a plain root with **no exclusion**. `gh779.log` covers signal 9 and Step 2b, not these new rules. This contradicts the required evidence in `skills/2-daily/review-code-xyz/SKILL.md:270–296` (manual red controls for each new remediation behavior, required at this non-executing review boundary). Affected scope: only the three new decisions in `SKILL.md:538–541,552–554,578–579`: skipped paths, config safety, and successful-only reruns. Falsifier: a retained manual check for each decision that rejects the old wording and passes the corrected wording. Fix: record small, redacted paper/manual before-and-after cases under the existing TESTS-RESULTS receipt: (a) a named ignored subtree contributes zero at both SHAs and is excluded from DRY; (b) a config root containing shell syntax is rejected as `not measured`, and a normal root is accepted; (c) an attempt-2 success whose earlier attempt succeeded contributes zero failed runs, while an earlier-failed success contributes one. Quote the inputs, old/new decisions, command/exit if a command is used, and the deliberate reversal that makes the check fail. These are prose decision checks; no new suite, executable fixture, external query or broad implementation is requested.
+
+Surface Checks Triggered: review-code-xyz Phase 2 §4 applied to all three remediation decisions; missing red-control evidence is R2-2. The real-consumer positive checks do not distinguish the old and new rules on exclusions or successful-only reruns.
+
+- [Pass] Acceptance (1), text: `SKILL.md:492,499–502,533–545` requires boundary counts, SHAs, rate and scope, retains the discovering-runner route, and explicitly degrades unsafe config to `not measured` rather than inventing a count. `SUMMARY.md:21–24` retains the real-consumer measurement. Exclusion/config boundary evidence remains open under R2-2.
+- [Pass] Acceptance (2): `SKILL.md:529–531,544–548` excludes health lines from declaration and persistence; the adopted SOP exception remains explicit. `SUMMARY.md:62–69` covers all four declaration cases.
+- [Pass] Acceptance (3), text: `SKILL.md:550–574` includes earlier-failed attempts, excludes all-successful reruns, and requires cause/inspection totals. `SUMMARY.md:26–45,81–82` records 24 inspected, 5 real, 1 unknown, including three rescued runs. The successful-only negative control remains open under R2-2.
+- [Pass] Acceptance (4): `SKILL.md:575–583` reuses Growth's checked scope, compares start-state helper names, labels repetition a lead, and retains both audit pointers and `not measured` for other languages.
+- [Pass] Acceptance (5), presence and arithmetic: `SUMMARY.md:3–6,19–60` remains a redacted real-repo manual run. Read-only Python summation exited 0, output `sums: 24 414` (5+12+6+0+0+1; 280+113+21). Provenance and remediation evidence limitations are R2-1/R2-2. The feature text covers the whole planned #2000 scope; final evidence acceptance is still open.
+- [Pass] Whole-file consistency: E1–E3/E5–E8 and registry E4 (`SKILL.md:489–496`), adopted SOP precedence (`465–483,585–610`), report consumer (`706`), confirmation/sinks (Step 5), and degradation row remain coherent. No contradictory sentence found. `releases.sql:1203` stores 45/30/50/80, matching the plan's Rating paragraph.
+- [Unverified — history comparison prohibited] The operator forbids all git commands. Historical byte-for-byte preservation and the no-added-test/script/registry claim (`SUMMARY.md:74`) were not independently established. No suites or executable fixtures were run, and no later gate is assumed.
+
+Handing off to Producer (claude-a) — repair the evidence items and disposition R2-1/R2-2 before the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
