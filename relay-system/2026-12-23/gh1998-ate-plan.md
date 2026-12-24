@@ -32,3 +32,12 @@ Rejection criteria: an unchanged example cannot satisfy the required linked walk
 Reuse/rating/reversal: separate CLI reuse matches the existing skill and keeps the oracle in the target harness. The low effort/complexity/risk and documentation rollback are proportionate to the offline synthetic scope. The recurrence/rating history at line 31 remains attributed plan context, not independently verified here.
 
 Limits: Source review only; no suites, fixtures or phase gate were executed, and no later gate is assumed. Graph discovery found no index for this checkout and coverage returned "project not found or not indexed"; the relevant source ranges were read directly instead. No blocking findings or external-runtime claims require a clone probe.
+
+### Attestation · relay-drive — 2026-12-24T01:29:34Z
+task: RELAY-gh1998-ate-plan
+reviewer: codex
+status: Approved
+reviewed-head: 47c7df6fd9901fe4698ad6b982959917b8ebb8e6
+added-range: 1631+3438
+added-sha256: 3f8b5a40f1377fdafcac00671b6072f9348bb4867f5e3aa1c9843ec46a4628af
+gate-run: undeclared
