@@ -23,7 +23,7 @@ Show pairwise coverage of preview/apply, two formats and optional settings in a 
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved at 47c7df6fd. Executed the walkthrough at 701b94a2d with 12 pairs covered and a confirmed preview-write control (TESTS-RESULTS/2026-12-23+GH-1998) | Final review, qualification and PR |
+| Plan QA passed. The [walkthrough results](../../TESTS-RESULTS/2026-12-23+GH-1998/) cover all 12 pairs and confirm the preview write. [Final QA](../../relay-system/2026-12-23/gh1998-ate-final.md) approved round 3. PR [#1999](https://github.com/HiQS-Labs/XYZ-forge/pull/1999) passed local and hosted checks at 18c99ee. | Verify checks on any updates, then await maintainer merge into `development`. |
 
 ## Decision
 
