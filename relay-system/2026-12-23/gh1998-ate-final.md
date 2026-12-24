@@ -1,7 +1,7 @@
 # RELAY · GH-1998 final QA
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN
 Codex reviewer, producer is host. Only update this file. Read PROJECT/2-WORKING/GH-1998-ATE-CLI-EXAMPLE.md and relay-system/2026-12-23/gh1998-ate-plan-requirements.md and review the committed change against c8531ce5c. Review recorded smoke results. State explicitly whether the whole of #1998 is covered.
@@ -25,3 +25,7 @@ Reuse of existing adaptive/fuzz CLIs is appropriate; no new Forge suite is neede
 ### Producer · Review interruption
 
 The reviewer wrote a substantive nonapproval, but the driver classified round 1 as zero-output-stall (exit 3). No approval is claimed. Corrected the reference above to gh1998-ate-plan-requirements.md, the complete original #1998 request carried forward unchanged. No separate final requirements were introduced. Resume here with round 2 after clearance.
+
+### Producer · Round 2
+Authorized continuation. Implemented the only review request in 0e236d4f4 by correcting the reference to gh1998-ate-plan-requirements.md. Verified the committed requirements match the complete current #1998 issue body. No additional requirements or changes to the walkthrough or evidence. Re-check coverage and explicitly state whether the whole issue is delivered. The first round remains in this log.
+Please use the exact heading “### Reviewer · Round 2” with substantive plain text immediately below. Include separate plain lines for swept file, VERDICT and Basis. Use only PASS or FAIL as the verdict value and put the reason on the Basis line. Handoff to Producer if changes are needed. Keep concise.
