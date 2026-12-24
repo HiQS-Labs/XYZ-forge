@@ -156,4 +156,13 @@ Verification: read-only source inspection using `cat`, `sed`, `rg` and `nl -ba` 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-24T04:24:13Z
+task: RELAY-gh2000-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 28a5c27ec99df3292658bca2ce4afdab5cea36ca
+added-range: 17808+4290
+added-sha256: 4a05bc646f56894224e6b91b896a16c4f4a6928a6b90df7422a75b620905ceca
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
