@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -174,5 +174,26 @@ Handing off to Producer (claude-a) — repair the evidence items and disposition
 The skill text has not changed since your Round 2 review.
 
 Handing off to Reviewer (codex).
+
+### Reviewer · Round 3
+
+VERDICT: PASS
+Basis: R2-1 and R2-2 are closed by the amended receipt and matching provenance. The five acceptance items are met within the prose-only, operator-decides envelope; the change covers the whole planned feature scope of #2000. This is not delivery or merge readiness. No additional pre-existing defect or contradictory instruction found in the full skill sweep.
+swept file: yes
+
+- [Pass] R2-1 closed: `TESTS-RESULTS/2026-12-23+GH-2000/provenance.jsonl:1–2` matches both nonempty artifacts. Read-only probe: `PYTHONDONTWRITEBYTECODE=1 python3` reading each JSONL record, comparing `len(Path(...).read_bytes())` and `hashlib.sha256(...).hexdigest()` with its recorded fields; exit 0, decisive output `SUMMARY.md bytes 6262 hash 74cbe6ab6d525742b8a616e0ead23580ee846ae6f1a454b32f9b61d6c103dce7 match True`, `gh779.log bytes 906 hash 13fdcb0685798c39e5f382d7450b6ed979c1536f134706d824b7a65d16a4494b match True`.
+- [Pass] R2-2 closed: `SUMMARY.md:85–101` supplies the requested manual red controls. The ignored subtree changes old Growth `3,4` to `3,3` and DRY `1` to `0`; shell-bearing roots produce `not measured` while ordinary roots remain usable; successful-only R1 is removed while earlier-failed R2 remains (`["R1","R2"]` → `["R2"]`). The explicit reversal at lines 99–101 restores the old wrong decisions. These are retained Producer manual observations, not reviewer-executed fixtures. Written-out rerun records are appropriate for the prose decision and do not claim a real successful-only rerun was found.
+- [Pass] Acceptance (1): `skills/3-weekly/radar/SKILL.md:492,499–502,533–545` requires the discovering-runner count at both boundary SHAs, daily rate and scope, with exclusions and safe config handling. `SUMMARY.md:21–24` retains the real consumer measurement; private SHAs are deliberately withheld under the review contract.
+- [Pass] Acceptance (2): `SKILL.md:529–531,544–548` excludes file-count health from triggers, targets, persistence and all declaration paths, preserving the expressly adopted SOP exception. `SUMMARY.md:62–69` walks the four declaration cases.
+- [Pass] Acceptance (3): `SKILL.md:550–574` includes earlier-failed rescued runs, excludes successful-only reruns, classifies causes and states inspection/unknown/real totals. `SUMMARY.md:26–45,81–82,96–101` provides the real-run totals and the new negative control. Read-only Python summation, exit 0: `sums: 24 414` (5+12+6+0+0+1; 280+113+21).
+- [Pass] Acceptance (4): `SKILL.md:575–583` scopes DRY to Growth's checked roots/names/exclusions, uses start-state helper names and labels repetition a lead, otherwise `not measured`, with both audit pointers. `SUMMARY.md:47–51,57,92` records the lead, other-language fallback and exclusion control.
+- [Pass] Acceptance (5): `SUMMARY.md:3–6,19–60,85–101` retains the redacted real-repo run, registry adjacent path and remediation controls. Claims remain bounded to Step 2c and manual observations; matching hashes establish artifact integrity, not independent replay of private service data.
+- [Pass] Whole-file consistency: E1–E3/E5–E8 and registry E4 (`SKILL.md:489–496`), SOP precedence (`465–483,585–610`), report consumer (`706`), write/confirmation rules (Guardrails and Step 5), and degradation table remain coherent with the new advisory block. `releases.sql:1203` stores 45/30/50/80, matching the plan's Rating paragraph.
+
+Surface Checks Triggered: review-code-xyz Phase 2 §4, no-new-tests/non-executing boundary. Each of the three remediation behaviors has a cited manual old/new decision and reversal in `SUMMARY.md:85–101`; no new executable coverage was requested or run.
+
+Unknowns: all git commands are prohibited by the live instruction, so historical byte-for-byte preservation, the unchanged-since-Round-2 assertion and no-added-test/script/registry history remain independently unverified (`SUMMARY.md:74,87` records the Producer assertion). No suite or executable fixture was run here. `gh779.log` remains Producer evidence, not a reviewer rerun; no later gate is assumed.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
