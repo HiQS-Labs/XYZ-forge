@@ -40,3 +40,12 @@ Requirements mapping: relay-system/2026-12-23/gh1998-ate-plan-requirements.md:3�
 Recorded smoke in TESTS-RESULTS/2026-12-23+GH-1998/walkthrough.txt shows four passes and all 12 pairs, reproduced failure, written duplicate labels, and clean original bytes. Read-only probe command: `python3 - <<'PY'` using json/hashlib/pathlib to assert all five provenance sizes/hashes and nonempty artifacts, four passing matrix rows, itertools pair count 12, and report counts/duplicate mutant; exit 0; decisive output: `5 nonempty artifacts: provenance bytes/hash match; 4 passing cases; 12 distinct pairs; fuzz 2 pass/1 fail with duplicate labels`.
 
 Reuse of the existing adaptive/fuzz CLIs, Small rating and Easy reversal (remove walkthrough/link) are proportionate to offline documentation scope. No new suite or runtime infrastructure is introduced. Limits remain synthetic data, fixed source/environment, and signature-based replay requiring the extra byte check. Source-only approval: no executable fixture or gate ran this turn; the recorded smoke belongs to candidate 701b94a2d. Comparison against c8531ce5c was not independently established because this turn forbids git. Whole issue acceptance is covered against the supplied complete requirements; publication and qualification remain separate, with no future gate assumed by this verdict.
+
+### Attestation · relay-drive — 2026-12-24T01:45:58Z
+task: RELAY-gh1998-ate-final
+reviewer: codex
+status: Approved
+reviewed-head: f17d33b544935abf0e2c5a60b468a69c04d1891f
+added-range: 4957+2125
+added-sha256: 1d703a072c2e2245fffc30020024c3216269fd6c79ae337879a36911ae2ea34b
+gate-run: undeclared
