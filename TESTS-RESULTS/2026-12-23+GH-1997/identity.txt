@@ -1,0 +1,11 @@
+Before the fold (taken by the fold script, asserted unchanged after every focused suite):
+core.bare=false
+origin=https://github.com/HiQS-Labs/XYZ-forge.git
+local user.email=(unset)
+
+After both full runs, on the batch clone:
+HEAD=c786493b26f2e2ce18e6b33c6fd6db11df6ed66f
+core.bare=false
+origin=https://github.com/HiQS-Labs/XYZ-forge.git
+local user.email=(unset)
+status=clean

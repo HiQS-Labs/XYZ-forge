@@ -2,9 +2,9 @@
 gh_issue: 2000
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/2000
 title: "Radar: test growth without a registry, CI failure causes, a cheap DRY sign"
-status: In progress
+status: Complete
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 owner: operator
 doc_type: feature
 effort: 1

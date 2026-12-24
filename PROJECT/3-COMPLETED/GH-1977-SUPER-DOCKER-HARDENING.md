@@ -1,8 +1,8 @@
 ---
 title: "GH-1977: default ephemeral local Docker probes and calibration hardening for --super review"
-status: Built (GLM 5.3 Max review approved the skill text at `7894ff048`; its record findings fixed; awaiting landing)
+status: Complete
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-24
 owner: operator (via /start-task)
 gh_issue: 1977
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1977

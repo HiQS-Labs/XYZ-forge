@@ -1,0 +1,16 @@
+{
+  "sha": "c786493b26f2e2ce18e6b33c6fd6db11df6ed66f",
+  "gate": "validate.sh",
+  "mode": "parallel",
+  "exit_code": 0,
+  "passed": 408,
+  "total": 408,
+  "duration_s": null,
+  "timestamp": "2026-12-24T07:02:47.861424+00:00",
+  "host": "Darwin 27.0.0",
+  "attempt": {
+    "kind": "non-task",
+    "branch": "development"
+  },
+  "scope": "full"
+}

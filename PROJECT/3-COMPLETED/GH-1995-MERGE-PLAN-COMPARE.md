@@ -2,9 +2,9 @@
 gh_issue: 1995
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1995
 title: "merge-prepare: compare duplicate merge plans against live facts and recommend which to keep"
-status: Active
+status: Complete
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 owner: start-task
 doc_type: feature
 risk: 1

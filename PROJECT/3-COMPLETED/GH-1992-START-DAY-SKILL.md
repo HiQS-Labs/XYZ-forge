@@ -1,8 +1,8 @@
 ---
 title: A thin /start-day skill over the existing morning, merge and supervision skills
-status: In progress
+status: Complete
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 owner: Noel Saw
 branch: docs/XYZ-forge-gh1992-start-day-2026-12-22
 gh_issue: 1992

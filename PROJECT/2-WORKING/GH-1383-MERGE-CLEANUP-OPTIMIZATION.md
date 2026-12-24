@@ -399,3 +399,7 @@ operator's, after merge.
 Row `rmi-01M6YJHCF8FA1XNSHKYX6J1KC8` keeps `rated 80/65/85/80`. This slice is the umbrella's
 unmet coalescing criterion; no new evidence changes severity or priority, appeal is a prior
 recorded value, and no operator override exists.
+
+## Merge evidence
+
+- PR #1989 merged 2026-12-24 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

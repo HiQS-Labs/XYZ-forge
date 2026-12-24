@@ -121,3 +121,7 @@ Base and fix both read the same pinned snapshot: `releases.db` at `28f710931`.
 `rated 30/20/50/80`, 2026-12-09. Severity 20: wrong marker in on-demand render output, no data
 loss, and no planner decision affected today. Priority 30: 151 of 649 rows affected, low urgency.
 Appeal 50, neutral. Effort 80: one function plus a helper.
+
+## Merge evidence
+
+- PR #1987 merged 2026-12-24 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
