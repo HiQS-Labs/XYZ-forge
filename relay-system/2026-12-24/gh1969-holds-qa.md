@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-24.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -110,5 +110,23 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Read all 223 lines of the seeded skill and checked the supporting Held targets section, current-session Write intent, and relevant owner instructions. No blocking or optional defects found, including pre-existing defects in the reviewed skill. This is textual QA of the seeded artifact, not a live GitHub or retirement execution claim.
+
+- [Pass] The blanket override covers every step and owning workflow, explicitly excluding body edits, comment creation/PATCH and pushes to a held PR branch (`skills/2-daily/end-session-xyz/SKILL.md:68-74`). The immediate pre-write check covers mid-run holds. Keep this override.
+- [Pass] Checklist writes require “No hold” (`skills/2-daily/end-session-xyz/SKILL.md:123-124`); proposed ticks on held targets stay in the report (`:153-156`), and the delegated start-task comment is left unchanged when held (`:202-207`). Owed work remains subject to the blanket rule (`:70-73`, `:111-112`). No contradictory write instruction survives these explicit deltas. Keep these routes.
+- [Pass] Independent targets continue (`skills/2-daily/end-session-xyz/SKILL.md:68-69`), while unresolved holds become session-wide (`:74`). This agrees with `skills/1-hourly/current-session/SKILL.md:34-43`, `:48-64`: explicit omissions precede posting and ambiguous holds stop posting. The authority remains limited by `end-session-xyz/SKILL.md:39-49`; the hold grants no new permission. Keep the scope split.
+- [Pass] The supporting section accurately describes the rule and explicitly says both readers reached the intended outcome, claiming removed ambiguity rather than a reproduced wrong write (`PROJECT/2-WORKING/GH-1969-END-SESSION-XYZ.md:381-400`). This review checks that wording and its internal agreement; it does not independently reproduce those reader runs.
+- [Pass] Loader bounds remain satisfied (`skills/2-daily/end-session-xyz/SKILL.md:3-13`). Probe: `python3` with `Path("skills/2-daily/end-session-xyz/SKILL.md").read_text()`, extract text between `description: >-\n` and the next `\n---`, fold stripped lines with spaces, print character/word counts and assert `len(d)<=1024 and len(d.split())<=150`; exit 0, decisive output: `description: 779 characters, 122 words`. No new test suite is needed or requested.
+
+Verification limits: No Git commands were run, as explicitly required by the driven-turn instruction; therefore the Setup's Git diff command was omitted. No validate.sh, test/*.sh, pytest, executable fixture, external-service write or retirement command was run. No later gate is assumed. Approval rests on the full seeded text and cited contracts, not a claim that runtime behavior or historical walkthrough receipts were reproduced.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
