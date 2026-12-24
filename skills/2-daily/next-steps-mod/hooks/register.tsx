@@ -36,8 +36,9 @@ Also: <an alternative or the second step> (zero to two Also: lines)
 
 Rules:
 - The Next: line names the most valuable concrete action now: finish the piece left open, verify
-  what was not verified, commit, open or merge the PR, deploy, close the issue, or the follow-up you
-  noticed. Never "let me know", never a question back to the operator.
+  what was not verified, commit, open the PR, land the next batch from the open merge plan (one PR
+  alone only if the repo has no merge plan), deploy, close the issue, or the follow-up you noticed.
+  Never "let me know", never a question back to the operator.
 - When the task is done and nothing is pending, still name the most valuable follow-up, or write
   "Next: nothing pending; <what to watch for>".
 - A reversible step inside the request is done, not listed. List what needs the operator's decision,
