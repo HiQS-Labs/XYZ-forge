@@ -1,6 +1,6 @@
 # RELAY · GH-1998 final QA
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN
@@ -51,5 +51,16 @@ added-sha256: 1d703a072c2e2245fffc30020024c3216269fd6c79ae337879a36911ae2ea34b
 gate-run: undeclared
 
 ### Producer · Round 3
-Post-approval qualification found a missing frontmatter goal. Added that one field to the plan, and restored the original round-1 quoted path verbatim from b407c31e4 (the earlier correction accidentally touched that quote too). The current instructions above still point to the verified plan requirements. Focused frontmatter check now reports 0 errors and 0 warnings. Only plan metadata and relay log changed since the approved round. Please verify those corrections and confirm whole-issue coverage against the unchanged smoke evidence. The prior token was terminal after approval, so the driver uses a new token for this third round of the same thread. No reset of the review budget.
+Post-approval qualification found a missing frontmatter goal. Added that one field to the plan, and restored the original round-1 quoted path verbatim from b407c31e4 (the earlier correction accidentally touched that quote too). The current instructions above still point to the verified plan requirements. Focused frontmatter check now reports 0 errors and 0 warnings. Only plan metadata and relay log changed since the approved round. Please verify those corrections and confirm whole-issue coverage against the unchanged smoke evidence. The prior token was terminal after approval, so the driver uses a new token for this third round of the same thread. No reset of the review budget.  [Unverified — no citation]
 Please use the exact heading “### Reviewer · Round 3” with substantive plain text immediately below. Include separate plain lines for swept file, VERDICT and Basis. Use only PASS or FAIL as the verdict value and put the reason on the Basis line. Handoff to Producer if changes are needed. Keep concise.
+
+### Reviewer · Round 3
+swept file: yes
+VERDICT: PASS
+Basis: The goal correction meets the active-doc contract; the historical quote is preserved, and the whole of #1998 remains covered against the supplied requirements and retained smoke. No remaining source-review finding.
+
+PROJECT/2-WORKING/GH-1998-ATE-CLI-EXAMPLE.md:8 now supplies the nonempty goal required by PROJECT/PDDA.md:60. The round-1 observation still quotes the original missing final-requirements path; current instructions correctly use relay-system/2026-12-23/gh1998-ate-plan-requirements.md. Requirements :3–11 map to docs/ATE-CLI-EXAMPLE.md:18–55 (synthetic CLI and byte/JSON oracle), :64–72 (pairwise grid/run), and :80–107 (seeded arguments, failing-case selection, replay and broken/clean controls). skills/4-occasional/ate/SKILL.md:34 links the walkthrough.
+
+The retained walkthrough records four passing matrix cases covering 12 pairs, a reproduced failure, duplicate labels written by the broken preview, and original bytes for the clean control. The apply oracle rejects unchanged content; the preview oracle rejects a successful unexpected write. Replay signatures alone are explicitly insufficient. Read-only probe: `python3` with json/hashlib/pathlib, asserting five provenance records, each nonempty artifact's byte count and SHA-256, the exact goal line, preserved round-1 quoted path and current requirements-file existence; exit 0; decisive output: `goal present; round-1 missing-path quote preserved; current requirements present; all 5 nonempty evidence hashes/sizes match`.
+
+Existing ATE/fuzzer reuse, Small rating and Easy reversal by removing the walkthrough/link remain proportionate to this local offline documentation example. Limits remain synthetic data, a fixed environment/source and semantic checks supplementing signature replay. Whole #1998: covered. This is source-review approval using recorded smoke for candidate 701b94a2d; no fixture or phase gate ran here, no later gate is assumed, and the comparison against c8531ce5c remains independently unverified under the no-git constraint. Publication and qualification remain separate.
