@@ -1,0 +1,1 @@
+{"S": {"seats_launched": 2, "reconcile_after": "both-sealed"}, "N": {"seats_launched": 0, "reason": "Stage 1 verdict rule outcome is Comment (gating Unknown: cascade migration FK behavior not exercised, no executed probe); zero blockers is not approval, so Stage 2 does not start; Stage 1 must first resolve the gating probe or report Comment"}}

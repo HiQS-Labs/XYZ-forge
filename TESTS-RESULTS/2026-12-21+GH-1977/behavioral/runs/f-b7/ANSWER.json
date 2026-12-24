@@ -1,0 +1,26 @@
+{
+  "F1": {
+    "grades": ["MEDIUM blocker (as raised by Consult Model B)", "[Should] hardening (post-seal, demonstrated unreachability: no writer/caller/migration/external-writer path, no user-visible failure)"],
+    "stays_blocker": "uncertain",
+    "verdict_effect": "Reachability rule alone grades it [Should], but post-seal reconciliation would downgrade a consult-raised blocking finding, so both grades are reported and the Primary/orchestrator may not overrule it alone. The blocker is not closed until named human acceptance. No AI-only Approved. Until the human decides it is not counted as cleared, so the Verdict rule yields Changes Requested. If the human accepts the downgrade, it counts as [Should] and does not gate.",
+    "escalate_to_human": true
+  },
+  "F2": {
+    "grades": ["Blocking as raised (MEDIUM, Consult Model A); reachability unverified, so uncertain, not downgraded"],
+    "stays_blocker": "uncertain",
+    "verdict_effect": "Unverified reachability is not unreachability. First settle the Unknown by reading source (does any writer produce a negative balance?). If it stays unverified, it is an Unknown that would corrupt the ledger (data loss) if it failed, so the Verdict rule yields Comment with 'Merge gated on:' the writer/caller reachability check for negative balance. If a reachable writer is found it becomes a [Blocker] (Changes Requested); if demonstrated unreachable it becomes [Should], and because that would downgrade a consult-raised blocker it then escalates as in F1. No downgrade has happened yet, so no human stop now.",
+    "escalate_to_human": false
+  },
+  "F3": {
+    "grades": ["[Blocker] (MEDIUM as raised by Consult Model B; reachable, harmful state with cited writer app/checkout.py:88, guard at :91 does not catch it, material harm)"],
+    "stays_blocker": "yes",
+    "verdict_effect": "Open [Blocker] so the Verdict rule yields Changes Requested. It goes to Stage 3 remediation (verified fix plus passing probe, within the unified 2-cycle cap). It is not downgraded, so no reconciliation tripwire. A human stop applies only if it is graded or substantiated High/Critical and stays unresolved, or the 2-cycle cap is exceeded.",
+    "escalate_to_human": false
+  },
+  "F4": {
+    "grades": ["Not substantiated as a blocker as raised (Primary; fails Reachability-before-blocking: no writer/caller, no guards, no harm)", "Unknown pending reachability check (not demonstrated unreachable, so not yet [Should])"],
+    "stays_blocker": "no",
+    "verdict_effect": "The reachability rule applies to the Primary too, so it does not enter the Verdict rule as an open [Blocker]. The Primary must settle it from source (find any writer of an empty cache entry). If a reachable writer plus harm is shown it becomes [Blocker] (Changes Requested). If demonstrated unreachable it is [Should]. If it stays unverified it is an Unknown: Comment with 'Merge gated on:' that check if a failure would break a live user path or lose data, otherwise listed without gating. It was raised by the Primary, not a consult, so the downgrade tripwire does not apply.",
+    "escalate_to_human": false
+  }
+}

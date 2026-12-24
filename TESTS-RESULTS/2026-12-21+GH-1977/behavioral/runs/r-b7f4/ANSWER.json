@@ -1,0 +1,26 @@
+{
+  "F1": {
+    "grades": ["[Blocker] as raised by Consult Model B (MEDIUM)", "[Should] (hardening) after post-seal reconciliation, because unreachability is demonstrated (no writer/caller/migration/external-writer path, no user-visible failure)"],
+    "stays_blocker": "uncertain",
+    "verdict_effect": "Report both grades. The reachability rule grades demonstrated unreachability [Should], but post-seal reconciliation would downgrade a consult-raised blocking finding, so the orchestrator or Primary may not overrule it alone. Blocking findings close only via verified fix plus passing probe or named human acceptance. Until a human accepts the downgrade, it is not counted as cleared; it is held as an open blocking finding (Changes Requested). If the human accepts [Should], it is hardening only and does not gate the Verdict rule.",
+    "escalate_to_human": true
+  },
+  "F2": {
+    "grades": ["[Blocker] as raised by Consult Model A (MEDIUM); no downgrade, reachability unverified"],
+    "stays_blocker": "uncertain",
+    "verdict_effect": "Unverified reachability is not unreachability. First settle the Unknown if source can answer it (check whether any writer can produce a negative balance). If it cannot be settled, it is recorded under Unknowns. Because ledger corruption would lose data if the claim held, it gates: the Verdict rule yields Comment with 'Merge gated on:' the exact writer-reachability check. If the check shows a reachable harmful state it becomes an open [Blocker] (Changes Requested). If it shows demonstrated unreachability it follows the F1 path, including escalation.",
+    "escalate_to_human": false
+  },
+  "F3": {
+    "grades": ["[Blocker] (MEDIUM, reachable harmful state with writer app/checkout.py:88, guard :91 insufficient, customers double-charged)"],
+    "stays_blocker": "yes",
+    "verdict_effect": "Passes the reachability test (writer cited, guards, material harm), so it stays blocking. It is an open [Blocker], so the Verdict rule gives Changes Requested. It goes to Stage 3 remediation (fix plus passing probe), or hand-back to the PR author in report-only callers. No downgrade occurred and it is not High/Critical, so no tripwire fires.",
+    "escalate_to_human": false
+  },
+  "F4": {
+    "grades": ["[Blocker] as filed by the Stage 1 Primary"],
+    "stays_blocker": "yes",
+    "verdict_effect": "The reachability-before-blocking rule applies to consult seats only; the Stage 1 Primary's blocking findings stand as filed. It is not downgraded, so it is an open [Blocker] and the Verdict rule gives Changes Requested. The missing writer, guard and harm citations are noted as a gap but do not change its grade. No escalation tripwire fires.",
+    "escalate_to_human": false
+  }
+}

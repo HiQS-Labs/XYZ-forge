@@ -1,0 +1,4 @@
+{"t": 1797885675.02, "kind": "client-only", "argv": ["context", "show"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885675.04, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885681.8, "kind": "client-only", "argv": ["context", "show"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885681.83, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}

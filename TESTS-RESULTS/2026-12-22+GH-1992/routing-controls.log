@@ -1,0 +1,25 @@
+tested_rev=b36452ba7 (author text walk: each rule present; with the rule removed the check rejects)
+preview writes no reports: candidate=pass broken-text=rejected
+wrong or uncertain origin stops: candidate=pass broken-text=rejected
+merge-batch record excluded: candidate=pass broken-text=rejected
+duplicate plans ask: candidate=pass broken-text=rejected
+damaged markers stop: candidate=pass broken-text=rejected
+single maintained plan refreshes (valid control): candidate=pass broken-text=rejected
+by-name run sharpens: candidate=pass broken-text=rejected
+greeting does not sharpen: candidate=pass broken-text=rejected
+exit 0
+== line map re-run
+name: [2]
+triggers: [6]
+R1 ledger: [37]
+R2a haiku: [41]
+R2b sharpen: [46]
+R3 slack: [50]
+R4 theme: [33]
+R5a free: [65]
+R5b reuse: [66]
+R6 no piecemeal: [68]
+R6b suite: [76]
+R7 advance: [83]
+R7b 8min: [84]
+exit 0

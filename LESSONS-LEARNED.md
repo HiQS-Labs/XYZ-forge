@@ -321,3 +321,13 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: relay
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1911
 - **date**: 2026-12-12
+
+
+## A smoke that stubs GitHub must keep the stub out of the suite it runs
+- **cue**: an end-to-end smoke that puts a stub `gh` on `PATH` (or sets `GH_STATE`, `RELEASES_GH_BIN` or similar) and then calls code that runs `validate.sh`, the pre-push hook or another suite that shells out to `gh`
+- **lesson**: only the code under test should see the stub GitHub. Hand the suite and any push (which runs the hook) a real environment: drop the stub variables and restore the original `PATH` around those calls. The leaked stub answered the suites' own `gh` calls, so two unrelated suites failed. That reads like a product regression and costs a full suite run (about 25 minutes) to find.
+- **evidence**: `TESTS-RESULTS/2026-12-21+GH-1383/smoke-run1-env-leak-excerpt.log` (`gh777-start-task-prior-art.sh` got a canned dict from the stub; `gh267-express-skill.sh` read the stub state file) and `smoke-main.log` (after the isolation fix: 408/408 suites green, the landing completed).
+- **confidence**: medium. Edit verdicts: isolating the stub environment around the suite and the pushes `helped` (the same tree went from 2 failing suites to 408/408); the product code `no observed effect` (unchanged between the two runs). One task, one smoke.
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1383
+- **date**: 2026-12-21

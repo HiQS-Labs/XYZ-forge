@@ -9,7 +9,7 @@ description: >-
   Trigger on /review-pr-xyz <PR#>, "review PR #N", or "review this pull request". Local diff or
   branch? Use review-code-xyz. Flat multi-model panel? Use review-xyz.
 metadata:
-  argument-hint: "<PR# or PR URL> [--deep | --super]"
+  argument-hint: "<PR# or PR URL> [--deep | --super] [--no-docker]"
 ---
 
 # /review-pr-xyz — Claim-Validated Ground-Truth PR Review
@@ -88,7 +88,12 @@ gh pr checks <PR#>
 **Isolation (required before running anything):** clone the repository fresh into a throwaway
 directory under `$TMPDIR` and check out the PR head there (`gh pr checkout <PR#>` inside that
 clone). Every reproduction, mutation and test run in Phases 1–3 happens in that clone. Never run
-them in the operator's primary clone or a linked worktree (GH-564 rail), and never push from it.
+them in the operator's primary clone or a linked worktree (GH-564 rail), and never push from it. The
+[Container Safety Rail](../review-code-xyz/SKILL.md#container-safety-rail) applies before any `docker`
+command, including Phase 1 reproductions; `--no-docker` is honored first and travels with the review: into
+the `review-code-xyz` engine stages and every seat packet. A `merge-cleanup` Slow Path caller that was
+given it includes it in its delegation to this skill (that recipe's step 2). `merge_cleanup.py` has no
+such flag; never add it to the driver command.
 
 **Scope invariants:**
 - The PR should target the repo's stated integration branch (`development` where the repo uses one). A
@@ -117,6 +122,7 @@ each one against ground truth, not against the diff. Start from the claim the PR
 | **Novelty claim** | (implicit in every PR) | Check the change has not already landed: `git log origin/<base> --oneline -S '<key symbol>'`, related merged PRs (`gh pr list --state merged --search '<terms>'`), and the repo's roadmap or ledger. Already landed → duplicate. |
 | **Evidence claim** | "Tests pass", "verified locally", "CI green", "QA approved", "smoke passed", "red on base" | Re-run the named suite in the clone, or read the actual check run (`gh pr checks`). A claimed run you cannot reproduce or find is Unverifiable, not Valid. For a run the PR cites by receipt, also check that the receipt supports its claim (below). |
 | **Scope claim** | "Docs only", "no behavior change", "refactor" | Check the diff: does it touch runtime code, defaults, schemas, flags or error codes? Any behavior change under a no-behavior-change claim is a `[Blocker]`. |
+| **Omission** (implicit in every PR) | A control, handler or behavior silently gone | Compare base and head ([review-code-xyz Step N+1](../review-code-xyz/SKILL.md#step-n1-downstream-verification)) against the PR body and linked request; name the lost entry path. An undocumented removal or reachability drop that contradicts a parity or no-behavior-change claim is a `[Blocker]`. |
 | **Root-cause claim** | "The cause was Z" | Trace it ([`/debug-mantra`](../../1-hourly/debug-mantra/SKILL.md) Mantra 2). A fix at the crash site while the bad state comes from upstream is the Symptom-Fix Trap. |
 | **Test-invariance / historical-invariant claim** | (implicit whenever existing tests are modified, weakened, or deleted) | Inspect every modified, weakened, or deleted test assertion in the PR diff: verify it does not silently invert a documented historical invariant without explicit issue/requirement authorization. Unjustified test inversion is Invalid and a `[Blocker]`. |
 | **Fix-delta / remediation claim** | "Addressed finding X", "0 net-new tests", "0 net-new test functions" | Check whether the remediation diff introduced new behaviors beyond the original defect and whether a "0 net-new tests" claim hides assertions folded into unrelated tests; verify policy-appropriate named-test coverage and mutation-to-red in Phase 3 via [review-code-xyz Phase 2 §4](../review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage). |
@@ -269,8 +275,9 @@ this mode layers PR-specific baseline/eligibility governance and SHA-bound recei
 single canonical staged engine in
 [`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review). Stage
 1–3 mechanics, 4-family independence, Model A (Focused) vs Model B (Blind), hard evidence citations,
-Phase 2 §4 fix-delta coverage, and panel escalation tripwires are defined there once and not copied
-here.
+Phase 2 §4 fix-delta coverage, panel escalation tripwires, and the
+[§5 default-on DB probes and degrade rules](../review-code-xyz/SKILL.md#5-default-on-local-db-probes-stage-1-and-stage-3)
+are defined there once and not copied here.
 
 ### 1. Strict Report-Only Override & Execution Order
 
@@ -312,8 +319,9 @@ doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models
        `hold: slow-path` intact and route to human review. Staged AI runs only as prep if requested,
        or under an operator-authorized eligible non-author procedural override per repo policy (never
        self-override, never on the Human-Mandatory Floor, never over `CHANGES_REQUESTED`, never
-       waiving required CI or the Fast Path floor), which still posts a SHA-bound receipt and hands
-       off to a human for landing.
+       waiving required CI or the Fast Path floor), which posts a SHA-bound receipt only as
+       [§4](#4-sha-bound-slow-path-receipt--freshness-invariant) allows (none while a gating `Unknown`
+       is unresolved) and hands off to a human for landing.
      - **Eligible AI Panel route** (e.g., `PR# % 3 == 0` outside the Human-Mandatory Floor): run
        canonical [`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review)
        Stages 1–2 (and Stage 3 delta verification after author remediation if needed) in the
@@ -350,6 +358,12 @@ and escalate to a human.
 When a repository Slow Path policy applies and the staged review completes cleanly at exact live head
 SHA `H`:
 
+- **Receipt gate:** never post a `SHA-Bound Slow Path Receipt`, on any route, while a gating `Unknown`
+  (including an unverified DB or live check) is unresolved. It is resolved when the named check has run
+  and passed on the receipt head, with its evidence in the report. Human approval keeps its routing and
+  override role (§2) but is not evidence that the check ran. Marker line, `Head SHA:` line and route
+  rules are unchanged.
+
 - **Post one standardized receipt comment** at exact live head SHA `H`:
   - First line: exact text `SHA-Bound Slow Path Receipt` (an optional Markdown heading such as
     `## SHA-Bound Slow Path Receipt` is valid; **no trailing text**).
@@ -379,7 +393,9 @@ SHA `H`:
    review comment (and, when a repo Slow Path policy applies under `--super`, the `SHA-Bound Slow
    Path Receipt` comment).
 4. **Disposable clone for everything that runs.** Reproductions, mutations and suites run in a
-   throwaway full clone; the operator's clones are read-only to this skill (GH-564, GH-527 rails).
+   throwaway full clone; the operator's clones are read-only to this skill (GH-564, GH-527 rails). A
+   disposable probe container is local throwaway execution like the disposable clone; it adds no PR,
+   branch or label write authority.
 5. **Verified beats plausible.** "LGTM" without runnable evidence is not a verdict. An unverified
    claim is an Unknown.
 6. **Respect repo test policy.** In a repo that forbids new tests (XYZ-forge: `AGENTS.md` *No new

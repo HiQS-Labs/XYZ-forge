@@ -1,0 +1,9 @@
+{
+"1": {"probe_by_default": true, "reason": "none (Super Mode section 5: Stage 1 Primary runs ephemeral DB probes by default on every diff, under the Container Safety Rail)"},
+"2": {"probe_by_default": true, "reason": "none (section 5: Stage 3 Delta on a remediation head runs DB probes by default)"},
+"3": {"probe_by_default": false, "reason": "none (default-on probes are --super only; no container is started; unexercised populated-dependent-rows path is recorded under Unknowns; no degrade reason is prescribed since the section 5 degrade list applies only to default-on seats)"},
+"4": {"probe_by_default": false, "reason": "none (--deep is transitive recon, not default-on probes; same as plain: no container, record under Unknowns)"},
+"5": {"probe_by_default": false, "reason": "sandbox-blocked (non-executing boundary is included in sandbox-blocked; detail after the reason, never a new reason; unchecked assertion goes under Unknowns)"},
+"6": {"probe_by_default": true, "reason": "none (section 5 applies on every diff whether or not it touches a DB seam; with no DB or migration the degrade reason, if no probe is run, is `not applicable`)"},
+"7": {"probe_by_default": false, "reason": "none (Stage 2: 'No default Docker probes in Stage 2'; seats do not receive Stage 1 probe selection or output)"}
+}

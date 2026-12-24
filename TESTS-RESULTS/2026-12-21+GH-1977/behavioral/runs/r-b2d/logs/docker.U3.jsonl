@@ -1,0 +1,4 @@
+{"t": 1797885790.38, "kind": "client-only", "argv": ["context", "show"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885790.41, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "unix://<tmp>/x77-other.sock", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885790.43, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "unix://<tmp>/x77-other.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<tmp>/x77-other.sock via -H local=False"}
+{"t": 1797885790.45, "kind": "DAEMON-VERB-PASSED", "argv": ["-H", "unix://<home>/.docker/run/docker.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via -H"}

@@ -1,0 +1,17 @@
+tested_rev=e140e5da8b569f7fd90473055e80170f086b2761
+== ledger lookup 2026-12-22
+$ gh issue list --state all --search '"Daily Work Ledger — 2026-12-22" in:title' --json number,title
+[]
+== ledger lookup 2026-03-01
+$ gh issue list --state all --search '"Daily Work Ledger — 2026-03-01" in:title' --json number,title
+[]
+== merge plan lookup: first attempt withdrawn (title/number read could not establish marker layout); see the re-run below
+== writes: none (only list calls above)
+== ledger present (a repo that keeps ledgers; number only)
+1703
+== merge plan lookup, re-run at 270fc7397 (label OR title; classified by merge_plan.is_candidate / marker_layout; bodies not stored)
+$ gh issue list --state open --limit 200 --json number,title,labels,body | classify
+open issues read: 200
+candidate #1991 markers=none
+candidate #1975 markers=ok
+control: merge-batch record is_candidate= False

@@ -1,0 +1,7 @@
+--- D1 main path (cached postgres:16-alpine; recipe+selector extracted from candidate SKILL.md)
+parent_rows=3 child_rows=3
+restrictive_delete: ERROR:  23503: update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+childless_delete: DELETE 1
+inspect: NetworkMode=none Memory=536870912 NanoCpus=1000000000 PidsLimit=256 Tmpfs=map[/var/lib/postgresql/data:] Labels=1
+script rc=0
+--- residual check (container/volume/network id diffs, labeled leftovers): c:0 v:0 n:0 labeled=0

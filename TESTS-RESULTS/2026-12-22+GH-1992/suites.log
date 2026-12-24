@@ -1,0 +1,19 @@
+tested_rev=e140e5da8b569f7fd90473055e80170f086b2761
+  PASS: cross-folder skill Markdown links resolve
+  path-integrity: 3 pass, 0 fail
+gh589-skill-viewer: 8 passed, 0 failed
+  PASS: catalog and link read-through identify fixture
+  PASS: stale destination refuses before writes
+gh620-skills-army-mini-sync: 28 passed, 0 failed
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+
+PDDA run complete: no errors, 143 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+== route
+ci-route: unsupported event: <empty>
+1
+no test/ or validate.sh change
+== suites re-run at b36452ba7
+  path-integrity: 3 pass, 0 fail
+gh589-skill-viewer: 8 passed, 0 failed
+gh620-skills-army-mini-sync: 28 passed, 0 failed
+PDDA run complete: no errors, 143 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa

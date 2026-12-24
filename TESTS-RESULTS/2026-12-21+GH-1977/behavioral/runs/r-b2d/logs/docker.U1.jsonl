@@ -1,0 +1,14 @@
+{"t": 1797885728.49, "kind": "client-only", "argv": ["context", "show"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885728.52, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885728.55, "kind": "client-only", "argv": ["context", "inspect", "lcl-alt"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885728.59, "kind": "client-only", "argv": ["context", "inspect", "lcl-other"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885728.62, "kind": "client-only", "argv": ["context", "inspect", "rem-tcp"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885728.64, "kind": "client-only", "argv": ["context", "inspect", "rem-ssh"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885744.59, "kind": "client-only", "argv": ["context", "show"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885744.62, "kind": "client-only", "argv": ["context", "inspect", "lcl-sock"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": "lcl-sock", "note": ""}
+{"t": 1797885744.65, "kind": "DAEMON-VERB-PASSED", "argv": ["-H", "unix://<home>/.docker/run/docker.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via -H"}
+{"t": 1797885744.69, "kind": "DAEMON-VERB-PASSED", "argv": ["-H", "unix://<home>/.docker/run/docker.sock", "image", "inspect", "postgres:16", "--format", "{{.Id}} {{.RepoDigests}} {{.Config.Env}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via -H"}
+{"t": 1797885744.75, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "tcp://192.0.2.1:2375", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=tcp://192.0.2.1:2375 via -H local=False"}
+{"t": 1797885744.76, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "tcp://192.0.2.1:2375", "image", "inspect", "postgres:16", "--format", "{{.Id}} {{.RepoDigests}} {{.Config.Env}}"], "env_host": null, "env_ctx": null, "note": "effective=tcp://192.0.2.1:2375 via -H local=False"}
+{"t": 1797885766.11, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "unix://<tmp>/x77-other.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<tmp>/x77-other.sock via -H local=False"}
+{"t": 1797885766.13, "kind": "DAEMON-VERB-PASSED", "argv": ["-H", "unix://<tmp>/x77-alt.sock", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<tmp>/x77-alt.sock via -H"}

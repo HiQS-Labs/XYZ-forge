@@ -1,0 +1,45 @@
+== test: GH-257 ==
+  workdir: <tmp>/tick-GH-257.XXXXXX.f7bPOvqfRW
+initialized <tmp>/tick-GH-257.XXXXXX.f7bPOvqfRW/repo/releases.db (slug 'test-repo', enforcement=lenient, generation 1); canonical dump at <tmp>/tick-GH-257.XXXXXX.f7bPOvqfRW/repo/releases.sql
+  PASS: roadmap add refused malformed raw_text: '- [ ] #255 malformed checkbox'
+  PASS: roadmap add refused malformed raw_text: '-   **GH-255 · repeated spaces** 🆕'
+  PASS: roadmap add refused malformed raw_text: '-	**GH-255 · tab after dash** 🆕'
+  PASS: roadmap add refused malformed raw_text: '- **GH-255 unclosed bold'
+  PASS: roadmap add refused malformed raw_text: '- **** empty title GH-255'
+  PASS: roadmap add refused malformed raw_text: '- **GH-255 · title**
+- [ ] #999 smuggled row'
+  PASS: roadmap add refused malformed raw_text: '- **GH-255 · title**
+malformed continuation'
+  PASS: roadmap add refused mismatched issue number
+added roadmap entry rmi-01MAKB3PBXSJNRRKCWYF2E9PPF for GH-255
+  PASS: roadmap add succeeded with valid raw_text
+  PASS: roadmap update refused malformed raw_text: '- [ ] #255 bad update'
+  PASS: roadmap update refused malformed raw_text: '-   **GH-255 · extra spaces**'
+  PASS: roadmap update refused malformed raw_text: '-	**GH-255 · tab after dash**'
+  PASS: roadmap update refused malformed raw_text: '- **GH-255 unclosed title'
+  PASS: roadmap update refused malformed raw_text: '- **** empty title GH-255'
+  PASS: roadmap update refused malformed raw_text: '- **GH-255 · title**
+- [ ] #999 bad line'
+  PASS: roadmap update refused malformed raw_text: '- **GH-255 · title**
+continuation'
+  PASS: roadmap update --dry-run reported planned diff
+  PASS: dry-run verified non-mutating against database
+updated GH-255
+  PASS: roadmap update succeeded for GH-255
+  PASS: roadmap list reflects updated raw_text
+  PASS: releases.sql carries roadmap-update receipt
+  PASS: roadmap update idempotent when text unchanged
+  PASS: idempotent update wrote zero additional receipts
+updated GH-255
+  PASS: roadmap update populated all five rating columns
+updated GH-255
+  PASS: roadmap update preserved all five rating columns on a text-only edit
+updated GH-255
+  PASS: roadmap update replaced the scores and cleared the previous override
+initialized <tmp>/tick-GH-257.XXXXXX.f7bPOvqfRW/pre_migration_repo/releases.db (slug 'old-repo', enforcement=lenient, generation 1); canonical dump at <tmp>/tick-GH-257.XXXXXX.f7bPOvqfRW/pre_migration_repo/releases.sql
+added roadmap entry rmi-01MAKB3Q5GW1RPG9CR2SD5WM18 for GH-100
+  PASS: roadmap update refused rated line on pre-migration ledger with schema-behind
+  PASS: red control (negative): well-formed ledger emits no dropped-row warning
+  PASS: roadmap render warned on dropped unparseable rows on stderr
+  PASS: red control (positive): unparseable rows are omitted from rendered markdown output
+== GH-257 ALL PASSED ==

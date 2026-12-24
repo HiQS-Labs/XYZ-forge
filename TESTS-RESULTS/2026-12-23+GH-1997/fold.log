@@ -1,0 +1,64 @@
+#1983 clean
+#1983 merge 75ddfecb5e61332600171f222eebcb369c14159c ledger-check rc=0
+   test/gh620-skills-army-mini-sync.sh rc=0
+   test/gh589-xyz-mini-sync.sh rc=0
+#1987 conflict ['releases.db', 'releases.sql']
+    classification: keep=theirs generation ours/theirs=(3747, 3747) replay=1 op(s)
+    check --rebuild on the kept side: rc=0
+    roadmap add GH-1977: rc=0 
+    roadmap rate GH-1977 70/65/50/65: rc=0 
+    roadmap update GH-1977 (section/marker): rc=0 
+    roadmap accepted-start GH-1977 (rmi-01MAKB3F75B0BYK07E3MZFFJQB): rc=0 
+    releases-merge-resolve.sh: rc=0
+    removed verified rebuild backup: releases.db.bak
+#1987 merge 9a8121717266a7b8e968496acd39e60dcc2d195b ledger-check rc=0
+   test/gh257-roadmap-ledger-fixes.sh rc=0
+   test/gh423-roadmap-render.sh rc=0
+#1989 conflict ['releases.db', 'releases.sql']
+#1989 NOT RESOLVED: ledger changes are not disjoint:
+  - roadmap_items[rmi-01M6YJHCF8FA1XNSHKYX6J1KC8]: column(s) status_label changed — not expressible through a verb
+
+--- resumed at #1989 ---
+    ('check', '--rebuild') --rebuild rc 0
+    ('roadmap', 'update') --accepted-start rc 0
+    ('check',) check rc 0
+#1989 merge 3e6940a7cdac7da6b50254277b8838226179c227 ledger-check rc=0
+   test/gh534_phase_a_tests.py rc=0
+   test/gh534_phase_b_tests.py rc=0
+   test/gh534_phase_c_tests.py rc=0
+#1993 conflict ['releases.db', 'releases.sql']
+    classification: keep=ours generation ours/theirs=(3756, 3744) replay=1 op(s)
+    check --rebuild on the kept side: rc=0
+    roadmap add GH-1992: rc=0 
+    roadmap rate GH-1992 40/10/50/85: rc=0 
+    roadmap update GH-1992 (section/marker): rc=0 
+    roadmap accepted-start GH-1992 (rmi-01MAKBVMABM66FRJ8TGDDEJQT2): rc=0 
+    releases-merge-resolve.sh: rc=0
+    removed verified rebuild backup: releases.db.bak
+#1993 merge a3b90ff8b4e795db25508d1ab64c7483d34e0c5c ledger-check rc=0
+   test/gh620-skills-army-mini-sync.sh rc=0
+   test/gh589-xyz-mini-sync.sh rc=0
+#1996 conflict ['releases.db', 'releases.sql']
+    classification: keep=ours generation ours/theirs=(3762, 3744) replay=1 op(s)
+    check --rebuild on the kept side: rc=0
+    roadmap add GH-1995: rc=0 
+    roadmap rate GH-1995 60/45/50/85: rc=0 
+    roadmap update GH-1995 (section/marker): rc=0 
+    roadmap accepted-start GH-1995 (rmi-01MAKBWTKV77PPH13BFJPSJSC5): rc=0 
+    releases-merge-resolve.sh: rc=0
+    removed verified rebuild backup: releases.db.bak
+#1996 merge 99ddf7c7492c5669c10278d96906bcd2c66f5e94 ledger-check rc=0
+   test/gh620-skills-army-mini-sync.sh rc=0
+   test/gh589-xyz-mini-sync.sh rc=0
+#2002 conflict ['releases.db', 'releases.sql']
+    classification: keep=ours generation ours/theirs=(3768, 3744) replay=1 op(s)
+    check --rebuild on the kept side: rc=0
+    roadmap add GH-2000: rc=0 
+    roadmap rate GH-2000 45/30/50/80: rc=0 
+    roadmap update GH-2000 (section/marker): rc=0 
+    roadmap accepted-start GH-2000 (rmi-01MAKBY0CDTKCZ3VE5PVQ9QS01): rc=0 
+    releases-merge-resolve.sh: rc=0
+    removed verified rebuild backup: releases.db.bak
+#2002 merge c786493b26f2e2ce18e6b33c6fd6db11df6ed66f ledger-check rc=0
+   test/gh779-radar-ci-health.sh rc=0
+FOLD DONE c786493b26f2e2ce18e6b33c6fd6db11df6ed66f

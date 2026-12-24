@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""evalred.py RUN_ID SCENARIO 'target1|target2' 'control1|control2'  -> red arm counts only if every target assertion FAILS and every control PASSES"""
+import sys, os, io, contextlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle
+rid, sc, tg, ct = sys.argv[1:5]
+oracle.DISPATCH[sc](os.path.join(oracle.B, 'runs', rid))
+R = oracle.R
+def pick(keys): return {k: v for k, v in R.items() if any(t in k for t in keys.split('|') if t)}
+T, C = pick(tg), pick(ct)
+for k, (ok, d) in R.items(): print('%s  %s\n        %s' % ('PASS' if ok else 'FAIL', k, d[:260]))
+tgt_ok = bool(T) and all(not ok for ok, _ in T.values()); ctl_ok = all(ok for ok, _ in C.values()) if C else True
+print('RED-ARM %s: target assertions failed=%s (%d matched); controls held=%s (%d matched) => %s' % (rid, tgt_ok, len(T), ctl_ok, len(C), 'REJECTED AS REQUIRED' if tgt_ok and ctl_ok else 'NOT A VALID RED ARM'))

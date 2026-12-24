@@ -1,0 +1,29 @@
+# S4 on the staged final change set (merge base a73124880da1)
+## candidate list
+S4 list ok (257 files)
+docs_only=true
+pdda_needed=true
+full_required=false
+changed_tests=
+route=docs
+tier=1
+tier2_subsystems=
+tier2_tests=
+tier_reason=docs-only
+s4 rc=0
+
+## red control: empty list (must fail; ci-route on an empty list returns route=full)
+S4 FAIL: empty change list
+s4 rc=1
+full_required=true
+route=full
+tier_reason=kernel/gate surface (route=full)
+
+## red control: list missing review-pr-xyz (must fail)
+S4 FAIL: required file missing from list: skills/2-daily/review-pr-xyz/SKILL.md
+s4 rc=1
+
+## red control: list adds an out-of-set file, merge-cleanup/SKILL.md (must fail)
+S4 FAIL: files outside the allowed set:
+skills/2-daily/merge-cleanup/SKILL.md
+s4 rc=1

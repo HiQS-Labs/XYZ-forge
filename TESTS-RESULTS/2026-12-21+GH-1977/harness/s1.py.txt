@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""S1/S2: section-scoped phrase assertions for C1-C13 and P1-P6.
+
+usage: s1.py CODE_SKILL PR_SKILL [--red ID]
+  --red ID : build a scratch copy where ID's phrase is moved out of its section (appended
+             at EOF) and report that ID fails while every other ID still passes.
+"""
+import re, sys
+
+CODE_H = {
+ 'p0': '## Phase 0:', 'lane': '#### 1. Invariant Review Classification', 'p2': '## Phase 2:',
+ 'feat': '### 2. Testing Features', 'ev': '### 🔬 Meticulous Testing', 'schema': '### 2. Structured Review Report Schema',
+ 'stages': '### 2. The Three Staged Review Phases', 'trip': '### 3. Escalation Tripwires',
+ 'attr': '### 4. Super Mode Report Attribution', 's5': '### 5. Default-On Local DB Probes',
+ 'rules': '## Operating Rules & Safety Rails', 'rail': '### Container Safety Rail',
+}
+PR_H = {
+ 'iso': '**Isolation (required', 'p1': '## Phase 1: Claim Validation', 'super': '## Super Mode: Staged PR Review',
+ 'rcpt': '### 4. SHA-Bound Slow Path Receipt', 'rules': '## Operating Rules & Safety Rails',
+}
+
+# (id, file, section key, anchor-in-paragraph or None, [phrases])
+CHECKS = [
+ ('C1', 'code', 'FM', None, ['argument-hint: "[diff, branch, or file] [--deep | --super] [--no-docker]"']),
+ ('C13', 'code', 'p0', 'Asked to review a GitHub PR?', ["Pass the caller's flags, `--no-docker` included, through unchanged."]),
+ ('C2', 'code', 'lane', 'Rollout Coexistence', ['Also compare affected user-visible capabilities at base and head', 'handler source left with no entry path', 'name the lost entry path']),
+ ('C3', 'code', 'p2', 'Harness fidelity', ['nested markup such as `<svg><style>`', 'a parser-level pass does not prove browser execution or visual QA']),
+ ('C4a', 'code', 'feat', 'Same-session clock advancement', ['Same-session clock advancement', '*without recreating the owning context*', 'a stale result']),
+ ('C4b', 'code', 'feat', 'Populated dependent rows', ['Populated dependent rows', 'representative dependent rows on a real engine', 'This bullet does not by itself']),
+ ('C5a', 'code', 'ev', 'Probe environment', ['**Probe environment:** `Docker <image:tag>` | `in-process` | `code-read` | `skipped (<reason>)`']),
+ ('C5b', 'code', 'schema', 'A live check that cannot run here', ['A live check that cannot run here (cloud, warehouse, SaaS, browser) goes under `Unknowns`', 'Never invent credentials or identifiers.']),
+ ('C6a', 'code', 'stages', 'Consult Focus List', ['**never** probe selection, commands or results']),
+ ('C6b', 'code', 'stages', 'Stage 1 **approval** remains', ['Zero blockers is not approval', 'Stage 2 does not start', 'launches **both** seats', 'reconcile them only after both seats', 'No default Docker probes in Stage 2']),
+ ('C7', 'code', 'stages', 'Reachability before blocking', ['Reachability before blocking (every seat, Primary included)', '*Demonstrated* unreachability', '*Unverified* reachability is not', 'A reachable harmful state stays blocking']),
+ ('C8', 'code', 'trip', 'post-seal reconciliation', ['post-seal reconciliation would downgrade a consult-raised blocking', 'of any severity', 'never overrules it alone', 'substantiated High/Critical finding']),
+ ('C9', 'code', 'stages', 'Recompute blast radius', ['Recompute blast radius from the remediation delta', 'trace the affected callers under Phase 1 Lane A', '(or a full\n    Stage 1+2 re-run if edits extend beyond named findings or alter design)']),
+ ('C10', 'code', 'attr', None, ['`Protocol rev: super-v2`']),
+ ('C11', 'code', 's5', None, ['run ephemeral\nDB probes by default under the [Container Safety Rail](#container-safety-rail)', '`--no-docker` turns this off', 'every seat packet', '**Degrade.**', '`image-not-cached`, `timeout`, `OOM/137`, `not applicable`', 'is evidence, not an environment failure']),
+ ('C11p1', 'code', 'stages', 'Checked invariants plus', ['(DB probes:\n     [§5](#5-default-on-local-db-probes-stage-1-and-stage-3))']),
+ ('C11p3', 'code', 'stages', 'DB probes on the remediation head', ['DB probes on the remediation head: [§5]']),
+ ('C12r5', 'code', 'rules', 'GH-564 rail', ['Containers: see\n   [Container Safety Rail](#container-safety-rail) below.']),
+ ('C12.0', 'code', 'rail', 'Applies to every review mode', ['Applies to every review mode, and to `review-pr-xyz` from its first reproduction', 'grants no\nexecution authority']),
+ ('C12.1', 'code', 'rail', 'Permission, locality, then discovery', ['`--no-docker` means run no `docker` command\n   at all', 'DOCKER_CONTEXT` when set, resolved by that explicit name', 'to different local sockets', 'Do not rely on which one wins', 'pin `-H <verified local socket>`']),
+ ('C12.2', 'code', 'rail', 'The reviewed change is untrusted', ['The protocol never auto-runs anything the reviewed head', 'including in Phase 1 reproductions', 'Read the engine and major version from the base revision only', 'Never `--privileged`']),
+ ('C12.3', 'code', 'rail', 'Cached stock DB images only', ['Cached stock DB images only', 'No pull, no build, no registry lookup', '`RepoDigests` entry for that official repository name', 'Launch the inspected ID', '`base engine major undeclared`', 'Known limit']),
+ ('C12.4', 'code', 'rail', 'Isolate and bound', ['`--tmpfs` on every', '`--network none` and `docker exec`', '**all reviewed or otherwise untrusted SQL**', '`-p 127.0.0.1::<port>`', 'Before Docker Engine 28']),
+ ('C12.4b', 'code', 'rail', 'Isolate and bound', ['--cap-drop=ALL --security-opt=no-new-privileges', "start as the image's own database user", 'never drop a flag to\n   make it start']),
+ ('C12.5', 'code', 'rail', None, ['One probe is one `bash` script run, and it owns its container', '**One monotonic deadline**', '**one shared 30 s deadline per phase**', '`CLOCK_MONOTONIC`', 'sweep || exit $?', 'rm -fv', 'residual uncertainty']),
+ ('C12.6', 'code', 'rail', None, ['Age alone never proves a container is orphaned', 'owning script process gone', 'Never run\n   `docker system prune`', 'os.kill(int(pid), 0)']),
+ ('P1', 'pr', 'FM', None, ['argument-hint: "<PR# or PR URL> [--deep | --super] [--no-docker]"']),
+ ('P2', 'pr', 'iso', 'Isolation (required', ['[Container Safety Rail](../review-code-xyz/SKILL.md#container-safety-rail) applies before any `docker`', '`--no-docker` is honored first and travels with the review', "(that recipe's step 2)", 'never add it to the driver command']),
+ ('P3', 'pr', 'p1', 'Omission', ['| **Omission** (implicit in every PR) | A control, handler or behavior silently gone |', 'name the lost entry path', 'is a `[Blocker]`']),
+ ('P4', 'pr', 'rules', 'Disposable clone for everything that runs', ['A\n   disposable probe container is local throwaway execution like the disposable clone', 'adds no PR,\n   branch or label write authority']),
+ ('P5', 'pr', 'rcpt', 'Receipt gate', ['**Receipt gate:** never post a `SHA-Bound Slow Path Receipt`, on any route, while a gating `Unknown`', 'is unresolved', 'is not evidence that the check ran', 'Marker line, `Head SHA:` line and route\n  rules are unchanged']),
+ ('P5b', 'pr', 'super', 'Human Baseline / Control route', ['which posts a SHA-bound receipt only as', '(none while a gating `Unknown`', 'is unresolved) and hands off to a human for landing']),
+ ('P6', 'pr', 'super', 'defined there once', ['[§5 default-on DB probes and degrade rules]', 'are defined there once and not copied here']),
+]
+
+def heading_level(l):
+    m = re.match(r'(#{1,6}) ', l)
+    return len(m.group(1)) if m else 0
+
+def section(text, start):
+    lines = text.split('\n'); out = None; lvl = None; infence = False; buf = []
+    for l in lines:
+        if l.lstrip().startswith('```'):
+            infence = not infence
+        if out is None:
+            if l.startswith(start):
+                out = True; lvl = heading_level(l) or 7; buf.append(l)
+            continue
+        if not infence:
+            h = heading_level(l)
+            if h and h <= lvl: break
+            if lvl == 7 and l.startswith('## '): break  # bold-paragraph anchors end at next H2
+            if lvl == 7 and l.strip() == '---': break
+        buf.append(l)
+    return '\n'.join(buf)
+
+def frontmatter(text):
+    m = re.match(r'---\n(.*?)\n---\n', text, re.S)
+    return m.group(1) if m else ''
+
+def paras(sec):
+    return re.split(r'\n\s*\n', sec)
+
+def check(entry, texts):
+    cid, f, key, anchor, phrases = entry
+    t = texts[f]
+    if key == 'FM':
+        sec = frontmatter(t)
+    else:
+        sec = section(t, (CODE_H if f == 'code' else PR_H)[key])
+    if not sec.strip():
+        return False, 'empty section %s' % key
+    if anchor:
+        # the unit is the paragraph/list-item block containing the anchor (blank-line separated)
+        units = [p for p in paras(sec) if anchor in p]
+        if not units:
+            # list items with no blank lines: take the whole section lines around anchor
+            return False, 'anchor %r absent from section %s' % (anchor, key)
+        sec = '\n\n'.join(units)
+    missing = [p for p in phrases if p not in sec]
+    if missing:
+        return False, 'missing in %s: %r' % (key, missing)
+    return True, 'ok (%s, %d chars, %d phrases)' % (key, len(sec), len(phrases))
+
+def links_ok(texts):
+    """every in-diff link target must resolve to an existing heading slug"""
+    def slug(h):
+        h = re.sub(r'^#+\s*', '', h).strip().lower()
+        h = re.sub(r'[^\w\- ]', '', h, flags=re.U)
+        return h.replace(' ', '-')
+    slugs = {}
+    for k, t in texts.items():
+        infence = False; s = set()
+        for l in t.split('\n'):
+            if l.lstrip().startswith('```'): infence = not infence
+            if not infence and heading_level(l): s.add(slug(l))
+        slugs[k] = s
+    wanted = []
+    for k, t in texts.items():
+        for m in re.finditer(r'\]\((#[^)\s]+|\.\./review-(?:code|pr)-xyz/SKILL\.md#[^)\s]+)\)', t):
+            wanted.append((k, m.group(1)))
+    bad = []
+    for k, tgt in wanted:
+        frag = tgt.split('#', 1)[1]
+        which = k if tgt.startswith('#') else ('code' if 'review-code-xyz' in tgt else 'pr')
+        if frag not in slugs[which]:
+            bad.append((k, tgt))
+    return bad, len(wanted)
+
+def run(texts, label):
+    fails = []
+    for e in CHECKS:
+        ok, msg = check(e, texts)
+        print('%s %-6s %s' % ('PASS' if ok else 'FAIL', e[0], msg if not ok or label != 'quiet' else ''))
+        if not ok: fails.append(e[0])
+    return fails
+
+if __name__ == '__main__':
+    code = open(sys.argv[1], encoding='utf-8').read(); pr = open(sys.argv[2], encoding='utf-8').read()
+    texts = {'code': code, 'pr': pr}
+    assert len(CHECKS) >= 32 and all(e[4] for e in CHECKS)
+    if '--red' in sys.argv:
+        rid = sys.argv[sys.argv.index('--red') + 1]
+        e = next(x for x in CHECKS if x[0] == rid)
+        t = texts[e[1]]
+        # move the first phrase (and the whole line it is on) out of its section to EOF
+        ph = e[4][0]
+        i = t.index(ph)
+        ls = t.rfind('\n', 0, i) + 1; le = t.find('\n', i)
+        moved = t[ls:le]
+        rest = t[:ls] + t[le + 1:]
+        fm_end = rest.index('\n---\n', 3) + 5
+        t2 = rest[:fm_end] + moved + '\n' + rest[fm_end:]
+        texts2 = dict(texts); texts2[e[1]] = t2
+        ok, msg = check(e, texts2)
+        others = [x[0] for x in CHECKS if x[0] != rid and x[1] == e[1] and not check(x, texts2)[0]]
+        print('RED %s: target check %s (%s); collateral failures: %s' % (rid, 'FAILED as required' if not ok else 'DID NOT FAIL', msg[:100], others))
+        sys.exit(0 if not ok else 1)
+    fails = run(texts, 'loud')
+    bad, n = links_ok(texts)
+    print('links checked: %d, unresolved: %s' % (n, bad))
+    sys.exit(1 if (fails or bad) else 0)

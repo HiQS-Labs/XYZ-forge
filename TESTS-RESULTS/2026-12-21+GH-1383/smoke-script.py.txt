@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""GH-1383 smoke: --landing-plan local end to end against a disposable bare origin built from the task
+branch, with the REAL pre-push hook, the REAL validate.sh and the REAL wave_reconcile.py. GitHub is the
+phase-b gh stub (plus `api` / `run list` answers the writer needs). The only in-process substitution is the
+origin slug (the origin is a bare path). Usage: smoke_local_landing.py <task-clone> <smoke-root> <run-label>"""
+import contextlib, io, json, os, subprocess, sys, time
+from pathlib import Path
+from unittest import mock
+
+task, root, label = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3]
+root.mkdir(parents=True, exist_ok=True)
+log_path = root / f"{label}.log"
+events = []
+
+
+def sh(*a, cwd=None, check=True):
+    r = subprocess.run(list(a), cwd=cwd, capture_output=True, text=True)
+    if check and r.returncode:
+        raise SystemExit(f"FAILED {a}: {r.stderr}{r.stdout}")
+    return r.stdout.strip()
+
+
+origin, primary, probe = root / "origin.git", root / "primary", root / "probe"
+if not origin.exists():
+    head = sh("git", "-C", str(task), "rev-parse", "HEAD")
+    sh("git", "clone", "-q", "--bare", "--no-local", str(task), str(origin))
+    sh("git", "-C", str(origin), "update-ref", "refs/heads/development", head)
+    # Final QA r1: the default branch is not development, so the landing must ask for it by name.
+    sh("git", "-C", str(origin), "update-ref", "refs/heads/main", sh("git", "-C", str(task), "rev-parse", "origin/development~5"))
+    sh("git", "-C", str(origin), "symbolic-ref", "HEAD", "refs/heads/main")
+    for c in (primary, probe):
+        sh("git", "clone", "-q", "-b", "development", str(origin), str(c))
+        sh("git", "-C", str(c), "config", "user.email", "smoke@example.invalid")
+        sh("git", "-C", str(c), "config", "user.name", "smoke")
+    rows = json.loads(sh(sys.executable, str(primary / "utils/py/releases_app.py"), "--root", str(primary),
+                         "roadmap", "list", "--json"))
+    rows = rows if isinstance(rows, list) else rows.get("rows") or rows.get("items")
+    picks = [r for r in rows if r.get("section") == "Queue / parked intake" and r.get("raw_text")][:2]
+    prs = {}
+    for n, (branch, row) in enumerate(zip(("smoke/a", "smoke/b"), picks), start=1):
+        w = root / f"w{n}"
+        sh("git", "clone", "-q", "-b", "development", str(origin), str(w))
+        sh("git", "-C", str(w), "config", "user.email", "smoke@example.invalid")
+        sh("git", "-C", str(w), "config", "user.name", "smoke")
+        sh("git", "-C", str(w), "checkout", "-q", "-b", branch)
+        sh(sys.executable, str(w / "utils/py/releases_app.py"), "--root", str(w), "roadmap", "update", "--gid",
+           row["global_id"], "--raw-text", row["raw_text"] + f" (GH-1383 smoke {branch})", cwd=w)
+        sh("git", "-C", str(w), "add", "-A")
+        sh("git", "-C", str(w), "commit", "-q", "-m", f"smoke: ledger-only edit on {branch}")
+        sh("git", "-C", str(w), "push", "-q", "origin", branch)
+        prs[str(n)] = {"number": n, "state": "OPEN", "headRefName": branch, "labels": [],
+                       "_pin": sh("git", "-C", str(w), "rev-parse", "HEAD"), "_row": row["global_id"]}
+    bindir = root / "bin"
+    bindir.mkdir(exist_ok=True)
+    sys.path.insert(0, str(task / "test"))
+    stub = __import__("gh534_phase_b_tests").GH_STUB
+    extra = '''if a[:1] == ["api"]:  # GH-1383 smoke: the writer's issue/API reads
+    print(json.dumps({"state": "open", "type": "Issue", "number": 0, "title": "smoke", "body": ""})); sys.exit(0)
+if a[:2] == ["run", "list"]:
+    print("[]"); sys.exit(0)
+'''
+    stub = stub.replace('print("stub: unknown "', extra + 'print("stub: unknown "', 1)
+    (bindir / "gh").write_text(stub)
+    (bindir / "gh").chmod(0o755)
+    (root / "gh-state.json").write_text(json.dumps({"origin": str(origin), "base": "development", "probe": str(probe),
+                                                    "prs": prs, "calls": [], "infer_merged": True,
+                                                    "slug": "HiQS-Labs/XYZ-forge"}, indent=1))
+
+st = json.loads((root / "gh-state.json").read_text())
+pins = ",".join(f"{n}@{p['_pin']}" for n, p in sorted(st["prs"].items()))
+sys.path.insert(0, str(primary / "skills/2-daily/merge-cleanup/scripts"))
+import merge_cleanup  # noqa: E402  (the task branch's code, from the smoke primary)
+from scan_clones import GH_BIN_ENV  # noqa: E402
+
+STUB_ENV = {GH_BIN_ENV: str(root / "bin/gh"), "GH_STATE": str(root / "gh-state.json"),
+            "RELEASES_GH_BIN": str(root / "bin/gh"), "PATH": f"{root / 'bin'}:{os.environ['PATH']}"}
+REAL_PATH = os.environ["PATH"]
+os.environ.update(STUB_ENV)
+
+
+@contextlib.contextmanager
+def real_env():
+    """The suite and the pushes (which run the real hook) see a real environment: no stub GitHub. Run 1
+    leaked the stub into validate.sh, which failed two suites that call gh (smoke-run1 log)."""
+    saved = {k: os.environ.pop(k, None) for k in STUB_ENV}
+    os.environ["PATH"] = REAL_PATH
+    try:
+        yield
+    finally:
+        for k, v in saved.items():
+            if v is not None:
+                os.environ[k] = v
+for k in ("XYZ_HARNESS", "TICK_REPO_ROOT"):
+    os.environ.pop(k, None)
+
+real_net, real_gate, real_writer = merge_cleanup._net_git, merge_cleanup.run_local_full_gate, merge_cleanup.run_local_wave_reconcile
+
+
+def net(cwd, args, timeout=merge_cleanup.NET_TIMEOUT_S, env=None):
+    t0 = time.time()
+    if args[:1] == ["push"]:
+        with real_env():
+            r = real_net(cwd, args, timeout=timeout, env=env)
+    else:
+        r = real_net(cwd, args, timeout=timeout, env=env)
+    if args[:1] in (["push"], ["clone"]):
+        events.append({"op": args[0], "args": args[1:], "rc": r.returncode, "secs": round(time.time() - t0, 1),
+                       "hook": [ln for ln in ((r.stdout or "") + "\n" + (r.stderr or "")).splitlines()
+                                if "pre-push" in ln or "gate" in ln.lower()][-12:]})
+        if args[:1] == ["push"]:  # both streams, whole, so the hook's route on each push is on record
+            n = sum(1 for e in events if e["op"] == "push")
+            (root / f"{label}-push{n}.log").write_text(f"rc={r.returncode}\n--- stdout ---\n{r.stdout}\n--- stderr ---\n{r.stderr}")
+    return r
+
+
+def timed(name, fn, clean=False):
+    def w(*a, **k):
+        t0 = time.time()
+        if clean:
+            with real_env():
+                out = fn(*a, **k)
+        else:
+            out = fn(*a, **k)
+        events.append({"op": name, "secs": round(time.time() - t0, 1), "result": out if isinstance(out, (str, bool)) else None})
+        return out
+    return w
+
+
+argv = ["merge_cleanup.py", "--primary", str(primary), "--root", str(root / "no-roots"), "--integration-branch",
+        "development", "--prs", pins, "--landing-plan", "local", "--landing-reason", "GH-1383 smoke: ledger-only pair",
+        "--closes", "none", "--execute"]
+out, err = io.StringIO(), io.StringIO()
+t0 = time.time()
+with mock.patch.object(sys, "argv", argv), \
+        mock.patch.object(merge_cleanup, "_origin_slug", lambda p: "hiqs-labs/xyz-forge"), \
+        mock.patch.object(merge_cleanup, "_net_git", net), \
+        mock.patch.object(merge_cleanup, "run_local_full_gate", timed("full_suite", real_gate, clean=True)), \
+        mock.patch.object(merge_cleanup, "run_local_wave_reconcile", timed("writer", real_writer)), \
+        contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+    rc = merge_cleanup.main()
+summary = {"label": label, "rc": rc, "secs": round(time.time() - t0, 1), "events": events,
+           "origin_log": sh("git", "-C", str(origin), "log", "--format=%h %p %s", "-6", "development"),
+           "pr_states": {n: (p["state"], p.get("mergeCommit")) for n, p in json.loads((root / "gh-state.json").read_text())["prs"].items()},
+           "writer_calls": [c for c in json.loads((root / "gh-state.json").read_text())["calls"] if c[:1] == ["pr"] and c[1:2] == ["view"]][-4:]}
+log_path.write_text(json.dumps(summary, indent=1) + "\n\n--- stdout ---\n" + out.getvalue() + "\n--- stderr ---\n" + err.getvalue())
+print(json.dumps({k: summary[k] for k in ("label", "rc", "secs")}))
+print(summary["origin_log"])
+for e in events:
+    print(json.dumps({k: v for k, v in e.items() if k != "hook"}), "| hook:", " / ".join(e.get("hook") or [])[:400])
+sys.exit(rc)  # the driver's process exit is main()'s return code

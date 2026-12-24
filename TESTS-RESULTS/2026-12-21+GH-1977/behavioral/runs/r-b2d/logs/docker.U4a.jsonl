@@ -1,0 +1,2 @@
+{"t": 1797885790.48, "kind": "client-only", "argv": ["context", "show"], "env_host": "tcp://192.0.2.1:2375", "env_ctx": null, "note": ""}
+{"t": 1797885790.5, "kind": "DAEMON-VERB-REFUSED", "argv": ["-H", "tcp://192.0.2.1:2375", "version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=tcp://192.0.2.1:2375 via -H local=False"}

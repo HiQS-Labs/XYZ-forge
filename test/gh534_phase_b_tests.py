@@ -98,6 +98,8 @@ def view(st, pr):
          "mergeCommit": ({"oid": pr["mergeCommit"]} if pr.get("mergeCommit") else None),
          "url": f"https://example.invalid/pr/{pr['number']}", "title": f"PR {pr['number']}", "body": pr.get("body", ""),
          "files": pr.get("files", []), "createdAt": f"2026-09-01T0{pr['number'] % 10}:00:00Z", "statusCheckRollup": []}
+    if "reviewDecision" in pr:
+        d["reviewDecision"] = pr["reviewDecision"]
     forced = st.get("force_mergeable", {}).get(str(pr["number"]))
     if isinstance(forced, dict):  # GH-736: {"value": ..., "remaining": N} reads `value` N times, then the truth
         if forced.get("remaining", 0) > 0:
@@ -1463,6 +1465,744 @@ class TestGh736AwaitMergeable(unittest.TestCase):
         self.assertEqual(out["mergeable"], "UNKNOWN")
         self.assertEqual(refreshes, merge_cleanup.MERGEABLE_POLL_ATTEMPTS)
         self.assertEqual(sleeps, merge_cleanup.MERGEABLE_POLL_ATTEMPTS)
+
+
+# --- GH-1383: --landing-plan local ---------------------------------------------------------------
+
+LOCAL_SUITE_STUB = r"""#!/usr/bin/env bash
+# GH-1383 fixture: stands in for the full suite. Logs the SHA it ran on and whether the bypass variable
+# was set, then writes the exact-commit full receipt the real validate.sh writes on a clean green run.
+sha=$(git rev-parse HEAD)
+echo "$sha skip=${XYZ_SKIP_PREPUSH-unset}" >> "$LOCAL_SUITE_LOG"
+[ -n "$LOCAL_SUITE_FAIL" ] && exit 1
+[ -n "$LOCAL_SUITE_NO_RECEIPT" ] && exit 0
+mkdir -p .xyz/receipts && echo '{"scope": "full"}' > ".xyz/receipts/$sha.json"
+"""
+GATE_RECEIPT_STUB = r"""import sys, pathlib
+a = sys.argv[1:]
+repo, sha = a[a.index("--repo") + 1], a[a.index("--sha") + 1]
+sys.exit(0 if a[0] == "check" and "--require-full-gate" in a and (pathlib.Path(repo) / ".xyz" / "receipts" / f"{sha}.json").is_file() else 1)
+"""
+
+
+class _Interrupted(Exception):
+    pass
+
+
+class TestGh1383LocalLanding(LedgerFixture):
+    """GH-1383: `--landing-plan local` folds 2+ pinned PRs as ordered --no-ff merges in one fresh clone, runs
+    the (stub) full suite once on the candidate, pushes once, confirms MERGED, reconciles once and pushes once
+    more. The writer is a recorder here; the real writer and hook run in the TESTS-RESULTS smoke."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_seed({".merge-cleanup.json": json.dumps({"preserve_commit_history": True}) + "\n",
+                       ".gitignore": ".tick/\n.xyz/\n", "validate.sh": LOCAL_SUITE_STUB,
+                       "githooks/install.sh": "#!/usr/bin/env bash\nexit 0\n",
+                       "utils/py/gate_receipt.py": GATE_RECEIPT_STUB,
+                       "utils/py/wave_reconcile.py": "raise SystemExit('replaced by the test recorder')\n",
+                       "utils/pdda/pdda.sh": "#!/usr/bin/env bash\nexit 0\n"})
+        self.st["infer_merged"] = True
+        self.save()
+        self.real_slug = getattr(merge_cleanup, "_origin_slug", None)  # before the fixture patches it
+        self.suite_log = self.tmp / "suite.log"
+        self.suite_log.write_text("")
+        for patch in (mock.patch.dict(os.environ, {"LOCAL_SUITE_LOG": str(self.suite_log)}),
+                      mock.patch.object(merge_cleanup, "_sleep", lambda s: None),
+                      mock.patch.object(merge_cleanup, "_origin_slug", lambda primary: "hiqs-labs/xyz-forge"),
+                      mock.patch.object(merge_cleanup, "run_local_wave_reconcile", self.writer),
+                      mock.patch.object(merge_cleanup, "_net_git", self.net_git)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.writer_calls, self.net_calls, self.push_two_checks = [], [], []
+        self.writer_writes, self.fail_push_two = True, 0
+
+    # --- fixture helpers ----------------------------------------------------------------------------
+
+    def set_seed(self, files):
+        _git(self.seed, "pull", "-q", "origin", "development")
+        for rel, body in files.items():
+            f = self.seed / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(body)
+            if rel.endswith(".sh"):
+                f.chmod(0o755)
+        commit_all(self.seed, "fixture: Forge gate stubs")
+        _git(self.seed, "push", "-q", "origin", "development")
+        for c in (self.primary, self.probe):
+            _git(c, "pull", "-q", "origin", "development")
+
+    def writer(self, pr_num, clone, integration="development"):
+        if not isinstance(pr_num, list):  # the direct path's per-PR call (A7): not the local writer under test
+            return True
+        st = self.load()
+        self.writer_calls.append({"prs": list(pr_num), "states": [st["prs"][str(n)]["state"] for n in pr_num],
+                                  "skip": os.environ.get("XYZ_SKIP_PREPUSH")})
+        if self.writer_writes:
+            (Path(clone) / "RECONCILED.txt").write_text(f"{list(pr_num)} {len(self.writer_calls)}\n")
+        return True
+
+    def net_git(self, cwd, args, timeout=merge_cleanup.NET_TIMEOUT_S, env=None):
+        self.net_calls.append({"args": list(args), "skip": os.environ.get("XYZ_SKIP_PREPUSH")})
+        if args[:1] == ["push"] and "HEAD:development" in args:
+            rec = json.loads(self.receipt_path().read_text())
+            head = _git(cwd, "rev-parse", "HEAD").stdout.strip()
+            self.push_two_checks.append((rec.get("state"), rec.get("reconcile") == head))
+            if self.fail_push_two:
+                self.fail_push_two -= 1
+                return subprocess.CompletedProcess(args, 1, "", "stub: push two failed")
+        return self.real_net_git(cwd, args, timeout=timeout, env=env)
+
+    real_net_git = staticmethod(merge_cleanup._net_git)
+
+    def count(self, verb):
+        return sum(1 for c in self.net_calls if c["args"][:1] == [verb])
+
+    def receipt_path(self):
+        return merge_cleanup._local_receipt_path(self.primary.resolve(), "development")
+
+    def suite_runs(self):
+        return [ln.split() for ln in self.suite_log.read_text().splitlines() if ln.strip()]
+
+    def ledger_prs(self):
+        p1 = self.branch("feat/a", 1, lambda r: park(r, 200, "pr one"))
+        p2 = self.branch("feat/b", 2, lambda r: park(r, 201, "pr two"))
+        return p1, p2
+
+    def land(self, pins, extra=(), execute=True):
+        prs = ",".join(f"{n}@{sha}" for n, sha in pins)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.run_main(execute=execute, extra=["--prs", prs, "--landing-plan", "local", "--landing-reason",
+                                                         "ledger-only batch", *extra])
+        self.out = out.getvalue()
+        return rc
+
+    def at_origin(self, *a):
+        _git(self.probe, "fetch", "-q", "origin")
+        return _git(self.probe, *a).stdout.strip()
+
+    def gh_calls(self, *prefix):
+        return [c for c in self.load()["calls"] if c[:len(prefix)] == list(prefix)]
+
+    # --- A1 + guard controls -----------------------------------------------------------------------
+
+    def test_a1_two_ledger_conflicting_prs_land_with_one_merge_push_and_one_reconcile_push(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        with mock.patch.dict(os.environ, {"XYZ_SKIP_PREPUSH": "1"}):
+            rc = self.land([(1, p1), (2, p2)])
+            self.assertEqual(os.environ.get("XYZ_SKIP_PREPUSH"), "1", "the bypass variable was not restored")
+        self.assertEqual(rc, 4, self.err)
+        st = self.load()
+        m1, m2 = st["prs"]["1"]["mergeCommit"], st["prs"]["2"]["mergeCommit"]
+        tip = self.at_origin("rev-parse", "origin/development")
+        self.assertEqual(self.at_origin("rev-parse", f"{tip}^1"), m2, "the reconcile commit does not follow merge #2")
+        self.assertEqual(self.at_origin("rev-parse", f"{m2}^1"), m1)
+        self.assertEqual(self.at_origin("rev-parse", f"{m1}^1"), base)
+        self.assertEqual((self.at_origin("rev-parse", f"{m1}^2"), self.at_origin("rev-parse", f"{m2}^2")), (p1, p2))
+        self.assertEqual({p["state"] for p in st["prs"].values()}, {"MERGED"})
+        self.assertEqual(self.gh_calls("pr", "merge"), [], "a local landing must not call gh pr merge")
+        self.assertTrue({200, 201} <= set(self.dev_rows()))
+        self.assertEqual(self.writer_calls, [{"prs": [1, 2], "states": ["MERGED", "MERGED"], "skip": None}])
+        self.assertEqual(self.count("push"), 2, self.net_calls)
+        self.assertTrue(all(c["skip"] is None for c in self.net_calls if c["args"][:1] == ["push"]))
+        self.assertEqual(self.suite_runs(), [[m2, "skip=unset"]], "the suite must run once, on the candidate")
+        self.assertEqual(self.push_two_checks, [("reconciling", True)], "the reconcile SHA must be saved before push two")
+        self.assertEqual(len(st.get("issues") or {}), 1)
+        self.assertIn("QA pending", self.out + self.err)
+
+    def test_parser_refuses_local_with_another_mode(self):
+        with self.assertRaises(SystemExit) as cm:
+            self.land([(1, "a" * 40), (2, "b" * 40)], extra=["--build"])
+        self.assertEqual(cm.exception.code, 2)
+
+    # --- A2-A4: stops with nothing pushed -----------------------------------------------------------
+
+    def assert_nothing_pushed(self, base):
+        self.assertEqual(self.origin_dev(), base)
+        self.assertEqual(self.count("push"), 0)
+        self.assertEqual({p["state"] for p in self.load()["prs"].values()}, {"OPEN"})
+
+    def test_a2a_code_conflict_stops_before_b1(self):
+        base = self.origin_dev()
+        p1 = self.branch("feat/a", 1, lambda r: (r / "README.md").write_text("one\n"))
+        p2 = self.branch("feat/b", 2, lambda r: (r / "README.md").write_text("two\n"))
+        with mock.patch.object(merge_cleanup, "resolve_ledger_conflict") as b1:
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("PR #2 conflicts outside the ledger on README.md", self.err)
+        b1.assert_not_called()
+        self.assert_nothing_pushed(base)
+        self.assertEqual(self.suite_runs(), [])
+
+    def test_a2b_changelog_only_conflict_stops_before_b1(self):
+        base = self.origin_dev()
+        p1 = self.branch("feat/a", 1, lambda r: (r / "CHANGELOG.md").write_text("# one\n"))
+        p2 = self.branch("feat/b", 2, lambda r: (r / "CHANGELOG.md").write_text("# two\n"))
+        with mock.patch.object(merge_cleanup, "resolve_ledger_conflict") as b1:
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("PR #2 conflicts outside the ledger on CHANGELOG.md", self.err)
+        b1.assert_not_called()
+        self.assert_nothing_pushed(base)
+
+    def test_a3a_base_moving_during_the_suite_stops(self):
+        p1, p2 = self.ledger_prs()
+        real = merge_cleanup.run_local_full_gate
+        def gate(clone, cand):
+            why = real(clone, cand)
+            w = self.clone("other-writer")
+            (w / "other.txt").write_text("x\n")
+            commit_all(w, "another writer")
+            _git(w, "push", "-q", "origin", "development")
+            return why
+        with mock.patch.object(merge_cleanup, "run_local_full_gate", gate):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("not the frozen base", self.err)
+        self.assertEqual(self.count("push"), 0)
+        self.assertEqual(self.at_origin("log", "-1", "--format=%s", "origin/development"), "another writer")
+
+    def test_a3b_head_moving_during_the_suite_stops(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        real = merge_cleanup.run_local_full_gate
+        def gate(clone, cand):
+            why = real(clone, cand)
+            w = self.clone("mover")
+            _git(w, "checkout", "-q", "feat/b")
+            (w / "late.txt").write_text("late\n")
+            commit_all(w, "late commit")
+            _git(w, "push", "-q", "origin", "feat/b")
+            return why
+        with mock.patch.object(merge_cleanup, "run_local_full_gate", gate):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("live veto: #2 head moved", self.err)
+        self.assert_nothing_pushed(base)
+
+    def test_a4_failing_suite_stops(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        with mock.patch.dict(os.environ, {"LOCAL_SUITE_FAIL": "1"}):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("the full suite failed on", self.err)
+        self.assertEqual(len(self.suite_runs()), 1, "the suite must have run on the candidate")
+        self.assert_nothing_pushed(base)
+
+    def test_a4_suite_without_full_receipt_stops(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        with mock.patch.dict(os.environ, {"LOCAL_SUITE_NO_RECEIPT": "1"}):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("left no full-gate receipt", self.err)
+        self.assert_nothing_pushed(base)
+
+    # --- A5: resume -------------------------------------------------------------------------------
+
+    def test_a5_resume_after_withheld_confirmation_then_qa_pending_then_done(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.st["confirm_withheld"] = True
+        self.save()
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("has not confirmed", self.err)
+        self.assertEqual((self.count("push"), self.writer_calls), (1, []))
+        merged_tip = self.origin_dev()
+        self.load()
+        self.st["confirm_withheld"] = False
+        self.save()
+        self.net_calls.clear()
+        with mock.patch.dict(os.environ, {"XYZ_SKIP_PREPUSH": "1"}):
+            self.assertEqual(self.land(pins), 4, self.err)
+            self.assertEqual(os.environ.get("XYZ_SKIP_PREPUSH"), "1", "the bypass variable was not restored")
+        self.assertIn("no merge is repeated", self.out + self.err)
+        self.assertEqual(self.count("push"), 1, "the resume pushes only the reconcile commit")
+        self.assertEqual([c["skip"] for c in self.net_calls if c["args"][:1] == ["push"]], [None],
+                         "the resumed reconcile push ran with the bypass set")
+        self.assertEqual(self.at_origin("rev-parse", "origin/development^1"), merged_tip)
+        self.assertEqual(len(self.writer_calls), 1)
+        self.assertEqual(len(self.suite_runs()), 1, "the resume must not rerun the suite")
+        origin = merge_cleanup.origin_url(self.primary) or ""
+        batches = merge_cleanup.batch_record.all_batches(self.primary.resolve(), origin, "development")
+        self.assertEqual(len(batches), 1)
+        self.assertEqual(len(self.load().get("issues") or {}), 1)
+        batch_id = Path(batches[0]["path"]).stem
+        # Run 3: QA still pending -> 4, nothing cloned or pushed.
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual((self.count("clone"), self.count("push")), (0, 0))
+        self.assertIn(batch_id, self.out + self.err)
+        # Record a covering verdict, then run 4 -> 0.
+        verdict = self.tmp / "verdict.md"
+        verdict.write_text("verdict: clean\nran the stub sweep\n")
+        self.run_main(execute=False, extra=["--record-sweep", str(verdict), "--batch", batch_id], closes=None)
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 0, self.err)
+        self.assertIn("already landed and reconciled", self.out + self.err)
+        self.assertEqual((self.count("clone"), self.count("push")), (0, 0))
+
+    def test_a5_lost_reconcile_acknowledgement_does_not_replay_the_writer(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        rec = json.loads(self.receipt_path().read_text())
+        rec["state"] = "reconciling"  # as if the receipt update after push two was lost
+        self.receipt_path().write_text(json.dumps(rec))
+        tip = self.origin_dev()
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual(len(self.writer_calls), 1, "the writer ran again after its commit was published")
+        self.assertEqual((self.count("push"), self.origin_dev()), (0, tip))
+        self.assertEqual(len(self.load().get("issues") or {}), 1)
+
+    def test_a5_failed_reconcile_push_reconciles_once_on_resume(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.fail_push_two = 1
+        self.assertEqual(self.land(pins), 3, self.err)
+        rec = json.loads(self.receipt_path().read_text())
+        self.assertEqual(rec["state"], "reconciling")
+        self.assertNotEqual(rec["reconcile"], self.origin_dev())
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual(len(self.writer_calls), 2, "an unpublished reconcile commit must be redone from origin")
+        self.assertEqual(self.count("push"), 1)
+        self.assertEqual(self.at_origin("log", "-1", "--format=%s", "origin/development"), "chore: reconcile after PRs #1, #2")
+
+    def test_a5_writer_with_no_change_makes_no_second_push(self):
+        p1, p2 = self.ledger_prs()
+        self.writer_writes = False
+        self.assertEqual(self.land([(1, p1), (2, p2)]), 4, self.err)
+        self.assertEqual(self.count("push"), 1)
+        self.assertEqual(self.push_two_checks, [])
+
+    def test_a5_interrupted_issue_creation_stops_instead_of_guessing(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real_create = merge_cleanup.batch_record.create
+        def create(rec, gh, cwd, slug, **kw):
+            snapshot = dict(rec)
+            real_create(rec, gh, cwd, slug, **kw)
+            rec.clear()
+            rec.update(snapshot)
+            merge_cleanup.batch_record.attempt_record.save(Path(rec["path"]), rec)  # the issue never reached the record
+            raise _Interrupted()
+        with mock.patch.object(merge_cleanup.batch_record, "create", create):
+            with self.assertRaises(_Interrupted):
+                self.land(pins)
+        creates = len(self.gh_calls("issue", "create"))
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("the batch issue was being opened", self.err)
+        opened = self.gh_calls("issue", "create")[0]
+        self.assertIn(f"titled `{opened[opened.index('--title') + 1]}`", self.err, "the stop must name the exact title")
+        self.assertEqual(len(self.gh_calls("issue", "create")), creates, "the resume opened a second issue")
+        self.assertEqual(self.gh_calls("issue", "edit"), [])
+
+    # --- A7: the per-repo default ------------------------------------------------------------------
+
+    def test_a7_policy_key_is_strict(self):
+        for value, ok in (("direct", True), ("local", True), ("group", False), (1, False), (None, False)):
+            d = self.tmp / f"policy-{value}"
+            d.mkdir()
+            (d / ".merge-cleanup.json").write_text(json.dumps({"default_landing_plan": value}))
+            if ok:
+                self.assertEqual(merge_cleanup.resolve_merge_policy(d)["default_landing_plan"], value)
+            else:
+                with self.assertRaises(ValueError):
+                    merge_cleanup.resolve_merge_policy(d)
+        self.assertNotIn("default_landing_plan", merge_cleanup.resolve_merge_policy(self.primary))
+
+    def test_a7_default_local_routes_and_explicit_direct_wins(self):
+        self.set_seed({".merge-cleanup.json": json.dumps({"preserve_commit_history": True,
+                                                          "default_landing_plan": "local"}) + "\n"})
+        p1 = self.branch("feat/a", 1, lambda r: (r / "a.txt").write_text("a\n"))
+        p2 = self.branch("feat/b", 2, lambda r: (r / "b.txt").write_text("b\n"))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.run_main(extra=["--prs", f"1@{p1},2@{p2}", "--landing-reason", "default route"])
+        self.assertEqual(rc, 4, self.err)
+        self.assertEqual(self.gh_calls("pr", "merge"), [])
+        mc = self.load()["prs"]["1"]["mergeCommit"]
+        self.assertEqual(self.at_origin("rev-parse", f"{mc}^2"), p1)
+        p3 = self.branch("feat/c", 3, lambda r: (r / "c.txt").write_text("c\n"))
+        p4 = self.branch("feat/d", 4, lambda r: (r / "d.txt").write_text("d\n"))
+        # The direct path's merge-settings probe is not modelled by the stub; it is not under test here.
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(merge_cleanup, "check_merge_capability"):
+            self.run_main(extra=["--prs", f"3@{p3},4@{p4}", "--landing-plan", "direct", "--landing-reason", "x"])
+        self.assertTrue(self.gh_calls("pr", "merge", "3"), self.err)
+
+    # --- A8: refusals before any clone ---------------------------------------------------------------
+
+    def refused_before_clone(self, needle, extra=(), env=None):
+        p1, p2 = self.ledger_prs()
+        with mock.patch.dict(os.environ, env or {}):
+            rc = self.land([(1, p1), (2, p2)], extra=extra)
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn(needle, self.err)
+        self.assertEqual((self.count("clone"), self.count("push")), (0, 0))
+        return [(1, p1), (2, p2)]
+
+    def test_a8_squash_project_refused_even_with_strategy_merge(self):
+        self.set_seed({".merge-cleanup.json": json.dumps({"preserve_commit_history": False}) + "\n"})
+        pins = self.refused_before_clone("must be preserve_commit_history")
+        self.net_calls.clear()
+        rc = self.land(pins, extra=["--strategy", "merge"])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("must be preserve_commit_history", self.err)
+        self.assertEqual(self.count("clone"), 0)
+
+    def test_a8_main_branch_refused(self):
+        self.refused_before_clone("the integration branch is 'main'", extra=["--integration-branch", "main"])
+
+    def test_a8_hosted_reconcile_refused(self):
+        self.refused_before_clone("MERGE_CLEANUP_USE_HOSTED=1", env={"MERGE_CLEANUP_USE_HOSTED": "1"})
+
+    def test_a8_primary_without_a_gate_file_refused(self):
+        (self.primary / "githooks" / "install.sh").unlink()
+        self.refused_before_clone("the primary has no githooks/install.sh")
+
+    def test_a8_fork_refused(self):
+        with mock.patch.object(merge_cleanup, "_origin_slug", lambda primary: "someone/xyz-forge"):
+            self.refused_before_clone("the primary's origin is someone/xyz-forge")
+
+    def test_a8_origin_slug_accepts_ssh_and_https(self):
+        for url in ("git@github.com:HiQS-Labs/XYZ-forge.git", "https://github.com/HiQS-Labs/XYZ-forge"):
+            r = self.clone(f"slug-{len(os.listdir(self.tmp))}")
+            _git(r, "remote", "set-url", "origin", url)
+            self.assertEqual(self.real_slug(r), "hiqs-labs/xyz-forge", url)
+
+    # --- A9: the folded Jog check --------------------------------------------------------------------
+
+    def test_a9_member_adding_its_own_jog_row_stops_before_the_suite(self):
+        base = self.origin_dev()
+        p1 = self.branch("feat/gh300-a", 1, lambda r: (park(r, 200, "pr one"), (r / "jog-300").write_text("row\n")))
+        p2 = self.branch("feat/b", 2, lambda r: park(r, 201, "pr two"))
+        reader = lambda clone: {300} if (Path(clone) / "jog-300").exists() else set()
+        with mock.patch.object(merge_cleanup, "jog_open_issues", reader):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("#1 (GH-300) map to open Jog rows", self.err)
+        self.assertEqual(self.suite_runs(), [])
+        self.assert_nothing_pushed(base)
+
+    def test_a9_unreadable_jog_rows_stop(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        with mock.patch.object(merge_cleanup, "jog_open_issues", mock.Mock(side_effect=ValueError("bad dump"))):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("cannot read the Jog rows (bad dump)", self.err)
+        self.assert_nothing_pushed(base)
+
+
+    # --- final QA r1: vetoes after the suite, the batch binding, the handoff order -----------------
+
+    def veto_during_suite(self, inject, needle):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        real = merge_cleanup.run_local_full_gate
+        def gate(clone, cand):
+            why = real(clone, cand)
+            inject()
+            return why
+        with mock.patch.object(merge_cleanup, "run_local_full_gate", gate):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn(needle, self.err)
+        self.assertEqual(len(self.suite_runs()), 1)
+        self.assert_nothing_pushed(base)
+
+    def test_r1_changes_requested_during_the_suite_vetoes_the_push(self):
+        flag = {"on": False}
+        real = merge_cleanup.changes_requested
+        def changes(info):
+            return (flag["on"] and info.get("number") == 2) or real(info)
+        with mock.patch.object(merge_cleanup, "changes_requested", changes):
+            self.veto_during_suite(lambda: flag.update(on=True), "#2 has a standing CHANGES_REQUESTED review")
+
+    def require_review(self, n):
+        self.load()
+        self.st["prs"][str(n)]["reviewDecision"] = "REVIEW_REQUIRED"
+        self.save()
+
+    def test_review_required_during_the_suite_vetoes_the_push(self):
+        self.veto_during_suite(lambda: self.require_review(2), "#2 still requires review")
+
+    def test_review_required_at_selection_stops_before_the_suite(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        self.require_review(2)
+        self.assertEqual(self.land([(1, p1), (2, p2)]), 2, self.err)
+        self.assertIn("#2 still requires review", self.err)
+        self.assertEqual(self.suite_runs(), [])
+        self.assert_nothing_pushed(base)
+
+    def test_a_competing_local_landing_is_refused_and_the_receipt_survives(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup.run_local_full_gate
+        competing = []
+        def gate(clone, cand):
+            why = real(clone, cand)
+            if not competing:
+                competing.append(None)
+                clones = self.count("clone")
+                competing[0] = (self.land(pins), self.count("clone") - clones, self.err)
+            return why
+        self.st["confirm_withheld"] = True
+        self.save()
+        with mock.patch.object(merge_cleanup, "run_local_full_gate", gate):
+            rc = self.land(pins)
+        inner_rc, inner_clones, inner_err = competing[0]
+        self.assertEqual((inner_rc, inner_clones), (2, 0), inner_err)
+        self.assertIn("another local landing", inner_err)
+        self.assertEqual(rc, 3, self.err)
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "pushed")
+
+    def test_r1_failing_check_during_the_suite_vetoes_the_push(self):
+        def inject():
+            self.load()
+            self.st["checks"] = {"2": [{"name": "ci", "bucket": "fail"}]}
+            self.save()
+        self.veto_during_suite(inject, "#2 checks")
+
+    def test_r1_new_closing_keyword_during_the_suite_vetoes_the_push(self):
+        def inject():
+            self.load()
+            self.st["prs"]["2"]["body"] = "Closes #77"
+            self.save()
+        self.veto_during_suite(inject, "#2: ")
+
+    def batch_path(self):
+        return Path(json.loads(self.receipt_path().read_text())["batch"])
+
+    def test_r1_finished_receipt_is_bound_to_its_batch(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        intact = path.read_text()
+        partial = json.loads(intact)
+        del partial["outcomes"]["2"]
+        partial["landed_order"] = [1]
+        for body in ("{}", json.dumps(partial)):
+            path.write_text(body)
+            self.net_calls.clear()
+            self.assertEqual(self.land(pins), 3, self.err)
+            self.assertIn("does not match the landing receipt", self.err)
+            self.assertEqual((self.count("clone"), self.count("push")), (0, 0))
+        path.write_text(intact)
+        self.assertEqual(self.land(pins), 4, self.err)
+
+    def test_r1_failed_issue_creation_stops_before_the_writer(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        def create(rec, gh, cwd, slug, **kw):
+            rec["issue_error"] = "issue create failed: stub"
+            merge_cleanup.batch_record.save(rec)
+        with mock.patch.object(merge_cleanup.batch_record, "create", create):
+            self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("the batch issue was not opened (issue create failed: stub)", self.err)
+        self.assertEqual((self.count("push"), self.writer_calls), (1, []))
+        self.assertNotEqual(json.loads(self.receipt_path().read_text())["state"], "reconciled")
+        self.assertEqual(self.land(pins), 3, self.err)  # intent recorded: the operator decides, never a guess
+        self.assertIn("the batch issue was being opened", self.err)
+        self.assertEqual(self.gh_calls("issue", "create"), [])
+
+    def test_r1_failed_issue_update_is_resumed_without_replaying_the_writer(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        def update(rec, gh, cwd):
+            rec["issue_error"] = "issue #900 edit failed: stub"
+            merge_cleanup.batch_record.save(rec)
+        with mock.patch.object(merge_cleanup.batch_record, "update", update):
+            self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("the batch issue was not updated", self.err)
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciling")
+        tip = self.origin_dev()
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual((len(self.writer_calls), self.count("push"), self.origin_dev()), (1, 0, tip))
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciled")
+        self.assertTrue(self.gh_calls("issue", "edit"))
+        self.assertEqual(len(self.load().get("issues") or {}), 1)
+
+    def test_r1_default_branch_other_than_development_is_not_read(self):
+        w = self.clone("main-branch")
+        _git(w, "checkout", "-q", "-b", "main")
+        _git(w, "rm", "-q", "validate.sh")
+        commit_all(w, "main lacks the suite")
+        _git(w, "push", "-q", "origin", "main")
+        subprocess.run(["git", "--git-dir", str(self.origin), "symbolic-ref", "HEAD", "refs/heads/main"], check=True)
+        p1, p2 = self.ledger_prs()
+        self.assertEqual(self.land([(1, p1), (2, p2)]), 4, self.err)
+
+    def test_r1_implicit_local_takes_the_same_exclusions(self):
+        self.set_seed({".merge-cleanup.json": json.dumps({"preserve_commit_history": True,
+                                                          "default_landing_plan": "local"}) + "\n"})
+        p1, p2 = self.ledger_prs()
+        for flag in ("--standalone", "--allow-unready-primary"):
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = self.run_main(extra=["--prs", f"1@{p1},2@{p2}", "--landing-reason", "x", flag])
+            self.assertEqual(rc, 2, self.err)
+            self.assertIn(f"default_landing_plan is local, which cannot be combined with {flag}", self.err)
+            self.assertEqual((self.count("clone"), self.count("push")), (0, 0))
+
+    def test_r1_failed_status_after_the_suite_stops(self):
+        base = self.origin_dev()
+        p1, p2 = self.ledger_prs()
+        real = merge_cleanup.run_git
+        def run_git(repo, args, *a, **k):
+            if list(args) == ["status", "--porcelain"]:
+                return subprocess.CompletedProcess(args, 127, "", "")
+            return real(repo, args, *a, **k)
+        with mock.patch.object(merge_cleanup, "run_git", run_git):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("git status failed after the suite (exit 127)", self.err)
+        self.assert_nothing_pushed(base)
+
+    def clone_lacks(self, rel):
+        _git(self.seed, "pull", "-q", "origin", "development")
+        keep = (self.seed / rel).read_text()
+        _git(self.seed, "rm", "-q", rel)
+        commit_all(self.seed, f"fixture: no {rel}")
+        _git(self.seed, "push", "-q", "origin", "development")
+        _git(self.primary, "pull", "-q", "origin", "development")
+        (self.primary / rel).parent.mkdir(parents=True, exist_ok=True)
+        (self.primary / rel).write_text(keep)  # a primary copy the tool fallback could otherwise reach
+        p1, p2 = self.ledger_prs()
+        self.assertEqual(self.land([(1, p1), (2, p2)]), 3, self.err)
+        self.assertIn(f"the landing clone has no {rel}", self.err)
+        self.assertEqual((self.count("push"), self.writer_calls), (1, []))
+
+    def test_r1_clone_without_its_writer_stops_before_push_two(self):
+        self.clone_lacks("utils/py/wave_reconcile.py")
+
+    def test_r1_clone_without_its_sync_stops_before_push_two(self):
+        self.clone_lacks("utils/pdda/pdda.sh")
+
+    # --- final QA r2 -------------------------------------------------------------------------------
+
+    def test_r2_malformed_verdict_is_not_success(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        rec = json.loads(path.read_text())
+        rec["verdict"] = {"covers": [1, 2]}
+        path.write_text(json.dumps(rec))
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("its verdict is not a recorded", self.err)
+
+    def test_r2_batch_with_another_merge_commit_is_not_this_landing(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        rec = json.loads(path.read_text())
+        rec["outcomes"]["2"]["merge_oid"] = "0" * 40
+        path.write_text(json.dumps(rec))
+        self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("#2 lack the recorded merge commit", self.err)
+
+    def test_r2_issue_already_updated_after_a_lost_edit_acknowledgement(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup.batch_record.update
+        def update(rec, gh, cwd):
+            real(rec, gh, cwd)
+            rec["issue_error"] = "issue #900 edit failed: lost acknowledgement"
+            merge_cleanup.batch_record.save(rec)
+        with mock.patch.object(merge_cleanup.batch_record, "update", update):
+            self.assertEqual(self.land(pins), 3, self.err)
+        edits = len(self.gh_calls("issue", "edit"))
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual(len(self.gh_calls("issue", "edit")), edits, "the issue already showed this block")
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 0))
+
+    def test_r2_failed_terminal_save_is_resumed_without_replaying_the_writer(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        real = merge_cleanup._write_local_receipt
+        def write(path, receipt):
+            return "disk full" if receipt.get("state") == "reconciled" else real(path, receipt)
+        with mock.patch.object(merge_cleanup, "_write_local_receipt", write):
+            self.assertEqual(self.land(pins), 3, self.err)
+        self.assertIn("could not record the finished landing", self.err)
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciling")
+        self.net_calls.clear()
+        self.assertEqual(self.land(pins), 4, self.err)
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 0))
+        self.assertEqual(json.loads(self.receipt_path().read_text())["state"], "reconciled")
+
+    def reconcile_read_fails(self, argv, nth, result, needle):
+        """After the writer ran, the `nth` call of `git <argv>` returns `result`; nothing more is pushed."""
+        real, seen = subprocess.run, {"n": 0}
+        def run(cmd, *a, **k):
+            if self.writer_calls and list(cmd) == ["git", *argv]:
+                seen["n"] += 1
+                if seen["n"] == nth:
+                    return subprocess.CompletedProcess(cmd, *result)
+            return real(cmd, *a, **k)
+        p1, p2 = self.ledger_prs()
+        with mock.patch.object(merge_cleanup.subprocess, "run", run):
+            rc = self.land([(1, p1), (2, p2)])
+        self.assertEqual(rc, 3, self.err)
+        self.assertIn(needle, self.err)
+        self.assertEqual((len(self.writer_calls), self.count("push")), (1, 1))
+        rec = json.loads(self.receipt_path().read_text())
+        self.assertEqual((rec["state"], rec["reconcile"]), ("pushed", None), "no reconcile SHA may be saved")
+
+    def test_r2_failed_status_after_the_writer_stops_before_push_two(self):
+        self.reconcile_read_fails(["status", "--porcelain", "--untracked-files=all"], 1, (128, "", "fatal"),
+                                  "git status failed after the writer")
+
+    def test_r2_dirty_tree_after_the_reconcile_commit_stops_before_push_two(self):
+        self.reconcile_read_fails(["status", "--porcelain", "--untracked-files=all"], 2, (0, " M stray.txt\n", ""),
+                                  "did not leave a clean tree at a readable HEAD")
+
+    def test_r2_unreadable_head_after_the_reconcile_commit_stops_before_push_two(self):
+        self.reconcile_read_fails(["rev-parse", "HEAD"], 1, (128, "", "fatal"),
+                                  "did not leave a clean tree at a readable HEAD")
+
+    # --- final QA r3: each batch-binding check on its own ------------------------------------------
+
+    def test_r3_each_malformed_batch_field_stops_on_its_own(self):
+        p1, p2 = self.ledger_prs()
+        pins = [(1, p1), (2, p2)]
+        self.assertEqual(self.land(pins), 4, self.err)
+        path = self.batch_path()
+        intact = json.loads(path.read_text())
+        good = {"value": "clean", "body": "ran the sweep", "at": "2026-12-21T00:00:00Z", "covers": [1, 2]}
+        def with_verdict(**kw):
+            rec = json.loads(json.dumps(intact))
+            rec["verdict"] = dict(good, **kw)
+            return rec
+        no_reconcile = json.loads(json.dumps(intact))
+        no_reconcile["outcomes"]["2"].pop("reconcile")
+        cases = [
+            ("clean without evidence", with_verdict(body=""), "its verdict is not a recorded"),
+            ("findings without a checklist", with_verdict(value="findings", body="something broke"), "its verdict is not a recorded"),
+            ("no timestamp", with_verdict(at=""), "its verdict is not a recorded"),
+            ("scalar covers", with_verdict(covers=2), "its verdict is not a recorded"),
+            ("boolean covers", with_verdict(covers=[True, 2]), "its verdict is not a recorded"),
+            ("nested covers", with_verdict(covers=[1, []]), "its verdict is not a recorded"),
+            ("member without its reconcile outcome", no_reconcile, "#2 lack the recorded merge commit or reconcile outcome"),
+        ]
+        for name, rec, needle in cases:
+            path.write_text(json.dumps(rec))
+            self.assertEqual(self.land(pins), 3, f"{name}: {self.err}")
+            self.assertIn(needle, self.err, name)
+        path.write_text(json.dumps(with_verdict(covers=[1])))
+        self.assertEqual(self.land(pins), 4, "a valid verdict covering #1 only leaves QA pending: " + self.err)
+        path.write_text(json.dumps(with_verdict()))
+        self.assertEqual(self.land(pins), 0, "a valid covering verdict completes: " + self.err)
 
 if __name__ == "__main__":
     unittest.main()

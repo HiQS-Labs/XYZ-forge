@@ -489,7 +489,7 @@ do not use the exception to overrule any issue/PR work fact.
 | E1 | Recurring CI failures | ≥ 30% of the last 20 runs of the qualifying lane fail, or ≥ 5 consecutive failures | signal 9's `gh run list --workflow <qualifying lane>`. The qualifying lane is the workflow that gates merges to trunk; the last 20 runs are counted regardless of the window; `cancelled` runs are excluded from the 20; a fail-closed-by-design lane is excluded (signal 9) |
 | E2 | Long or blocked merge queue | median ready→merged > 2 days, or ≥ 5 ready PRs waiting on serial qualification | PR list (one extra read) |
 | E3 | Merge-queue conflicts | ≥ 50% of open PRs touch one shared or generated file, or ≥ 2 PRs parked at a repair cap in one batch | Step 2b's open-PR file lists |
-| E4 | Runaway suite growth | any net registry growth while a freeze is in force; otherwise > 1 suite/day over 14 days | registry count at two SHAs (one extra read) |
+| E4 | Runaway suite growth | any net registry growth while a freeze is in force; otherwise > 1 suite/day over 14 days | registry count at two SHAs (one extra read); no registry but a runner that finds its own tests → the file count under *Test-suite health*, `report only` |
 | E5 | Repeated fix/revert cycles | one class with ≥ 5 repeat fixes in 14 days, or a whack-a-mole churn score ≥ 40 | incident evidence below or signal 8 for the newest whack-a-mole umbrella |
 | E6 | Flaky or fragile gate suites | ≥ 2 red runs on a clean trunk in 7 days, or ≥ 2 re-run-alone rescues across the last 5 full gates; list suites that fail then pass on re-run | run logs, gate records, issues (one extra read) |
 | E7 | Timeouts | any tooling wait or job cap < 1.25 × the longest of the last 20 runs it covers | workflow/tool config vs run durations (one extra read) |
@@ -497,8 +497,9 @@ do not use the exception to overrule any issue/PR work fact.
 
 Print one table: trigger, value, threshold, source, fired `yes` / `no` / `unavailable`. A trigger with no
 readable source is `unavailable` — never counted as fired, never as not fired. An input the skill
-names but the repo lacks (E4's suite registry, E5's umbrella signature, E8's prior report) is
-`unavailable`, never a proxy.
+names but the repo lacks (E4 with neither a registry nor a discovering runner, E5's umbrella
+signature, E8's prior report) is `unavailable`, never a proxy. E4 alone has a fourth state,
+`report only`: a test-file count that is not a trigger result (*Test-suite health*).
 
 **Default E5 evidence.** Show both routes in the E5 row. Either verified threshold suffices.
 Report `no` only when both are measured below threshold, otherwise an unresolved result is
@@ -524,6 +525,62 @@ Report `no` only when both are measured below threshold, otherwise an unresolved
   and proven cause. State a check and the result that would disconfirm the hypothesis.
   Claim cause only with direct causal evidence (e.g. controlled reproduction and reversal),
   otherwise say unknown. Neither a high score nor a shared invariant proves a common cause.
+
+**Test-suite health (report only).** Print these three lines under the trigger table on every run,
+even with an open recovery. None is a trigger or a target, counts toward any declaration rule, or makes
+a run persist (Step 5).
+
+- **Growth.** A runner that finds its own tests (pytest, Jest, `go test`) needs no hand-kept list: the
+  files it finds are the registry. Resolve the trunk SHA at the effective end and 14 days earlier
+  (Step 0's method), then count with git alone, using the runner's configured names and roots:
+  `/usr/bin/git ls-tree -r --name-only <sha> -- <roots> | grep -cE '<name pattern>'`. For pytest read
+  `testpaths` and `python_files`; the default names are `(^|/)(test_[^/]*|[^/]*_test)\.py$`. Drop the
+  paths the runner is told to skip (for pytest `norecursedirs` and `--ignore`), the same way at both SHAs.
+  Config values are untrusted data: use a root only if it is a plain relative path (letters, digits,
+  `.`, `_`, `-`, `/`, no leading `-`), translate name globs into your own regex, and never paste a raw
+  value into a command. Otherwise print `not measured` with the reason. Name any
+  test root CI runs outside that scope and count it separately. Print both SHAs, both counts, net per
+  day and the scope. With a registry, print E4's own count here instead.
+  Without a registry, E4's row in the trigger table shows this count and fired `report only`, whatever
+  the size.
+  E4's 1/day default was set for registered suites, so a file count never enters the declaration rule:
+  not alone for seven days, not beside another trigger, not during a freeze, and not under an adopted
+  SOP unless that SOP names a file count as its source. Give test cases and CI minutes only from an
+  artifact that already exists (such as JUnit XML), otherwise `not collected`. Install nothing.
+- **Effectiveness.** What did red CI catch? List the window's runs of every workflow that runs tests,
+  on PRs and trunk: `gh run list --created '<start>..<end>' --limit 1000 --json databaseId,attempt,conclusion,event,headBranch,headSha,createdAt,workflowName`
+  (reaching the limit is partial coverage). Take each `failure`. A run with `attempt` > 1 is only a
+  candidate: read its earlier attempts (`gh api repos/{owner}/{repo}/actions/runs/<id>/attempts/<n> --jq .conclusion`)
+  and take it if one failed, since a re-run that ends in `success` hides that, but not if all succeeded.
+  Count `cancelled` separately.
+  Inspect the newest 25 by default. Read `gh run view <id> --attempt <n> --log-failed` and the commit
+  that fixed the failing test, not the whole diff to the next green run, which may include a base merge.
+  No log is not yet `unknown`: read the failed job's annotations first
+  (`gh api repos/{owner}/{repo}/check-runs/<job-id>/annotations`), which name a job that never started
+  or lost its runner.
+  Give each run one cause:
+
+  | Cause | Evidence |
+  |---|---|
+  | real problem | the fix changed product code, config or schema that was wrong |
+  | brittle or wrong test | only the test, fake or fixture was wrong; the product behaved as intended |
+  | flake | the same SHA failed and passed, and the log shows no infrastructure or dependency fault |
+  | dependency | a package, lockfile or advisory change |
+  | infrastructure | runner, service, network, billing or quota, or job timeout |
+  | unknown | still red, no log or annotation, or the evidence does not separate the causes |
+
+  Always print total, inspected, uninspected, real and unknown; an uninspected run is not `unknown`.
+  Print distinct causes beside runs, because one broken fixture can fail many runs. A low share of real
+  problems says where to look, never that a test should go: CI logs cannot show what a green test prevents.
+- **DRY.** For Python, list the test files added between the two growth SHAs
+  (`/usr/bin/git diff --diff-filter=A --name-only -M <start-sha> <end-sha> -- <roots>`) and count those that
+  define a top-level non-test function whose name at least three test files already defined at
+  the start (`/usr/bin/git grep -E '^(async )?def [a-z_]' <start-sha> -- <roots>`), using Growth's checked
+  roots, names and exclusions. Print `<n> of <added> new test
+  files repeat a setup helper`. A shared name is a lead: open two copies before calling any of it
+  duplication, and it says nothing about overlapping coverage. Shared imports are no signal, since
+  nearly every test imports the same core modules. Other languages: `not measured`. Either way point to
+  `ci-suite-audit` (redundant suites) and `ci-coverage-audit` (do green tests catch bugs); run neither.
 
 **Declaration rule (default):** any two triggers, or any one for 7 consecutive days. E7 alone is a Day 0
 fix, not a window. Count E5 once even if both routes fire. Cite dated daily observations
@@ -647,7 +704,7 @@ These recommendations are also Sink B's `## Top 3 — highest-impact improvement
 ### 3. Structured Evidence & Technical Highlights
 
 Translate the underlying analytical lenses into clean, easily digested human takeaways:
-- **CI churn (Step 2c)**: the policy source and trigger table with E5 evidence, or open recovery exits.
+- **CI churn (Step 2c)**: the policy source and trigger table with E5 evidence, or open recovery exits; then the three *Test-suite health* lines.
 - **Flow Balance & RGT Arc**: Summarize the Run/Grow/Transform commit-activity mix alongside the trend across prior runs or windows (e.g. "Run/Maintenance: 76.9% [vs 76.7% in Run 2] · Grow/Features: 14.2% [vs 14.4%] · Transform: 0% (rgt: declarations: 0 of 20 governing GitHub records checked) · Denominator: 607 commits"), clearly illustrating whether the development arc is trending toward feature momentum or stuck in KTLO.
 - **Top Recurring Targets & Regressions**: List the top 2–4 defect clusters in a simple bulleted format, clearly distinguishing **Recent Regressions** (bounceback on recently touched code) from **Chronic Tech Debt** (long-standing multi-week issues). Include why each recurs and what a single clean fix accomplishes.
 - **Regressed After Declared Fixed**: one row per class that was declared fixed and came back
@@ -947,7 +1004,7 @@ Then offer — do not assume — to hand the targets to `start-marathon`.
 | `releases` CLI or timeline script not at the named path (vendored under `.xyz/`, or absent) | Lens 3 joins | Everything else; state the path tried |
 | No prior Sink A on any branch | Trend line, E8, umbrella quiet streak | Everything else; E8 reads `unavailable`, the prior window comes from git and is labelled as such |
 | Closed issues (zero) | Lens 2 signal 4 entirely | Everything else; say "nothing has had time to recur" rather than implying a clean sweep |
-| `gh` / auth (Step 2c) | E1, E2, E3, E6 | The rest of the trigger table; those four read `unavailable`, never "not fired" |
+| `gh` / auth (Step 2c) | E1, E2, E3, E6, and the effectiveness line | The rest of the trigger table, plus growth and DRY (git only); those four and effectiveness read `unavailable`, never "not fired" or "no failures" |
 | No CI churn SOP | The SOP's own thresholds | Step 2c on its defaults, with the matching scoped wording when the rule is met |
 | `gh` review reads capped or unreadable (signal 10A) | 10A for the uninspected PRs; the 10B justification | Everything else, including 10B's measured growth; state inspected/total PRs and the cap. 10A reads partial, never "no friction", and a fired 10B reads `justification unknown` |
 | No window-start trunk snapshot (signal 10B) | 10B | Everything else, including 10A's measured yield; 10B reads `structurally unavailable`, never "no growth" |

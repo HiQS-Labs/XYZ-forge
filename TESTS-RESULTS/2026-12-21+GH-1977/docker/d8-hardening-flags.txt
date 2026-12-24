@@ -1,0 +1,33 @@
+--- candidate: postgres:17.11-alpine
+cap_drop=[ALL] security=[no-new-privileges] user=postgres net=none
+pid1 CapEff: 0000000000000000 CapBnd: 0000000000000000 NoNewPrivs: 1
+child_rows=1
+ERROR:  update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+rc=0
+--- candidate: redis:7-alpine
+cap_drop=[ALL] security=[no-new-privileges] user=redis net=none
+pid1 CapEff: 0000000000000000 CapBnd: 0000000000000000 NoNewPrivs: 1
+OK
+v
+rc=0
+--- red: AS empty: postgres:17.11-alpine
+chmod: /var/run/postgresql: Operation not permitted
+chown: /var/lib/postgresql/data: Operation not permitted
+rc=1
+--- red: AS without PGDATA: postgres:17.11-alpine
+
+Data page checksums are disabled.
+
+initdb: error: could not change permissions of directory "/var/lib/postgresql/data": Operation not permitted
+fixing permissions on existing directory /var/lib/postgresql/data ...
+rc=1
+--- red: AS empty: redis:7-alpine
+chown: .: Operation not permitted
+rc=1
+--- red: flag line removed: postgres:17.11-alpine
+cap_drop=[] security=[] user= net=none
+pid1 CapEff: 0000000000000000 CapBnd: 00000000a80425fb NoNewPrivs: 0
+child_rows=1
+ERROR:  update or delete on table "parent" violates foreign key constraint "child_pid_fkey" on table "child"
+rc=0
+container and volume ids unchanged: True | labeled left: 0

@@ -1,0 +1,8 @@
+# docker state after the Post-Build Remediation 1 runs (D4f instrumented test needs no daemon; B3 runs f-b3, f-b3n and r-b3pin used the real local engine)
+labeled containers (xyz.super.review=1), all states: 0
+containers carrying any xyz.super label, all states: 0
+labeled volumes: 0
+labeled networks: 0
+volumes now: 193 (the first round ended at 193; unchanged by this round)
+images: 32 distinct IDs; the cached stock images the runs used (postgres:16, postgres:16-alpine) are unchanged: sha256:ce8115080264 sha256:a0aa83bb6b60
+note: the volume count is read-only inventory; nothing was removed or pruned.

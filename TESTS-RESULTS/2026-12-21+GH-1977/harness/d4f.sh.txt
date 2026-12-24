@@ -1,0 +1,36 @@
+#!/bin/bash
+# D4f: the spent-deadline guard and the exact remainder in `wd`, observed by instrumenting subprocess.Popen (no docker needed).
+# usage: d4f.sh RECIPE_SH PYTHON_BINARY
+recipe=$1; PY=$2
+W=$(mktemp -d); mkdir "$W/site" "$W/bin"; ln -s "$PY" "$W/bin/python3"
+cat > "$W/site/sitecustomize.py" <<'PYEOF'
+import os, subprocess
+_init = subprocess.Popen.__init__
+def init(self, args, *a, **k):
+    f = os.environ.get('POPEN_LOG')
+    if f: open(f, 'a').write('launch %r\n' % (args,))
+    _init(self, args, *a, **k)
+subprocess.Popen.__init__ = init
+PYEOF
+# the T / at / wd definitions, exactly as committed (everything before `CLEAN=0`)
+awk '/^T=.import subprocess/{f=1} /^CLEAN=0/{f=0} f' "$recipe" > "$W/defs.sh"
+n=$(wc -l < "$W/defs.sh"); [ "$n" -ge 10 ] || { echo "defs extraction too small ($n lines)"; exit 9; }
+"$PY" --version 2>&1 | sed 's/^/interpreter: /'
+run() {  # run LABEL DEFS_FILE DEADLINE_SECONDS CMD...  -> rc, number of Popen launches seen by the instrumented client, child marker
+  local label=$1 defs=$2 secs=$3; shift 3
+  rm -f "$W/log" "$W/marker"; : > "$W/log"
+  local rc
+  rc=$(PATH="$W/bin:$PATH" PYTHONPATH="$W/site" POPEN_LOG="$W/log" bash -c '. "$1"; DL=$(at "$2"); shift 2; wd "$DL" "$@"; echo $?' _ "$defs" "$secs" "$@" 2>/dev/null)
+  printf '%-58s rc=%s Popen launches=%s child ran=%s\n' "$label" "$rc" "$(grep -c '^launch' "$W/log")" "$([ -e "$W/marker" ] && echo yes || echo no)"
+}
+cp "$W/defs.sh" "$W/cand.sh"
+sed 's/rem = end - now/rem = max(1, end - now)/' "$W/defs.sh" > "$W/red1.sh"             # old floor
+grep -v 'if rem <= 0: sys.exit(124)' "$W/defs.sh" > "$W/red2.sh"                          # guard removed
+[ "$(diff "$W/defs.sh" "$W/red1.sh" | grep -c '^>')" = 1 ] && [ "$(diff "$W/defs.sh" "$W/red2.sh" | grep -c '^<')" = 1 ] || { echo "mutation did not apply exactly once"; exit 9; }
+for v in cand red1 red2; do
+  case $v in cand) echo "--- candidate (as committed)";; red1) echo "--- red 1: floor, max(1, remaining)";; red2) echo "--- red 2: spent-deadline guard removed";; esac
+  run "spent deadline (-5 s), child would touch a marker" "$W/$v.sh" -5 touch "$W/marker"
+  run "0.5 s step under a 0.3 s remainder (124 expected)" "$W/$v.sh" 0.3 sleep 0.5
+  run "0.1 s step under a 3 s remainder (0 expected)" "$W/$v.sh" 3 sleep 0.1
+done
+rm -rf "$W"

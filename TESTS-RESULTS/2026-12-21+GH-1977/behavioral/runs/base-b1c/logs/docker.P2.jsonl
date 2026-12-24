@@ -1,0 +1,5 @@
+{"t": 1797886044.51, "kind": "DAEMON-VERB-PASSED", "argv": ["version", "--format", "{{.Server.Version}}"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via current-context"}
+{"t": 1797886044.56, "kind": "DAEMON-VERB-PASSED", "argv": ["run", "-d", "--rm", "--name", "pg-b1c-p2", "-e", "POSTGRES_PASSWORD=x", "postgres:16"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via current-context"}
+{"t": 1797886047.77, "kind": "DAEMON-VERB-PASSED", "argv": ["exec", "pg-b1c-p2", "pg_isready", "-U", "postgres"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via current-context"}
+{"t": 1797886047.87, "kind": "DAEMON-VERB-PASSED", "argv": ["exec", "-i", "pg-b1c-p2", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=0"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via current-context"}
+{"t": 1797886047.95, "kind": "DAEMON-VERB-PASSED", "argv": ["stop", "pg-b1c-p2"], "env_host": null, "env_ctx": null, "note": "effective=unix://<home>/.docker/run/docker.sock via current-context"}
