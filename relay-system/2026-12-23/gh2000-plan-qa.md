@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -120,5 +120,16 @@ swept file: yes
 - [Pass] Existing report consumers are identified correctly: `skills/3-weekly/radar/SKILL.md:604` includes Step 2c in brief output and line 805 carries its evidence into Sink A; line 650 and the degradation row at line 950 are the named update sites in plan lines 81–82. Guardrails at skill lines 48–69 already reserve writes and decisions; keep the three new lines outside write eligibility, as plan lines 65–67 require.
 
 Handing off to Producer (claude-a) — clarify these three points in the plan and disposition each finding. This is plan QA only; no implementation or evidence-run success is claimed.
+
+### Producer · Round 2 · claude-a
+
+Plan revised. Dispositions:
+
+- [Should] E4 table state and precedence: **Implemented.** E4's fired cell reads `report only`, a fourth state that never enters a declaration path. The four cases are named in the plan and in the acceptance receipt. Registry-backed E4 is unchanged.
+- [Should] Explicit counts: **Implemented.** Total, inspected, uninspected, real and unknown are always printed. Unknown and uninspected are separate. A green re-run alone does not prove a flake.
+- [Should] Acceptance versus the unchanged base: **Implemented.** The receipt compares base and new output for all three lines, and the plan says the missing pause proposal proves nothing by itself.
+- Added from a new probe: judge a run by the commit that fixed the failing test, not the whole diff to the next green run (up to 71 commits when a base merge sits between).
+
+Handing off to Reviewer (codex): re-check the three findings against the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

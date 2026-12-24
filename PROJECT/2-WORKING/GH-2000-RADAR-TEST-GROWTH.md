@@ -47,6 +47,7 @@ Read-only probes, consumer pytest repo, 14 days ending 2026-12-23 00:00 local:
 | Belief | Probe result | Effect on the plan |
 |---|---|---|
 | File counting needs only a name pattern | 328→369 repo-wide, but 297→334 inside pytest's `testpaths` | Print the scope with the count; use the configured roots |
+| The diff to the next green run shows the cause | Often one commit, but up to 71 commits when a base merge sits between; 4 of 24 runs had expired logs | Judge by the commit that fixed the failing test; no evidence means `unknown` |
 | Failed runs show all failures | 21 of 414 runs ended `failure`; 3 more ended `success` after a failed attempt, 2 of them on trunk | Also read runs with `attempt` > 1 |
 | A new test importing an already-tested module suggests overlap | True for 31 of 37 new files | Rejected: it is true of almost everything |
 | A new test re-defining a setup helper that several test files already define suggests repetition | True for 15 of 37 new files | Use it, labelled as a lead |
@@ -67,14 +68,19 @@ One file, `skills/3-weekly/radar/SKILL.md`, body only.
    rule, or makes a run persist.
    - *Growth.* At the effective end and 14 days earlier (trunk SHAs resolved as in Step 0), count files
      matching the runner's configured names and roots with `git ls-tree`. Print both SHAs, both counts,
-     net per day and the scope. E4 shows this value, marked `report only`: E4's 1/day default was set
-     for registered suites, so a file count never helps meet the declaration rule. Test cases and CI
-     minutes only from an existing artifact, otherwise `not collected`.
+     net per day and the scope. In the trigger table E4's value cell carries the count and its fired cell
+     reads `report only`, a fourth state used only here: not fired, not below threshold, not missing. It
+     never enters any declaration path: alone for seven days, beside another trigger, during a suite
+     freeze, or under an adopted SOP, unless that SOP itself names a file count as its source. The reason
+     is that E4's 1/day default was set for registered suites. A registry-backed E4 is unchanged. Test
+     cases and CI minutes only from an existing artifact, otherwise `not collected`.
    - *Effectiveness.* List the window's test runs on PRs and trunk; take `failure` plus any run with
-     `attempt` > 1; count `cancelled` separately. Give each run one cause by what turned it green: real
-     problem, brittle or wrong test, flake, dependency, infrastructure, or unknown. Newest 25 by
-     default, with inspected/total shown. Print runs and distinct causes, because one broken fixture
-     can fail many runs. A low share is not a reason to delete a test.
+     `attempt` > 1; count `cancelled` separately. Give each inspected run one cause, from the log and the
+     commit that fixed the failing test: real problem, brittle or wrong test, flake, dependency or
+     infrastructure. Still red, expired log or no evidence of cause is `unknown`; a green re-run alone
+     does not prove a flake. Newest 25 by default. Always print total, inspected, uninspected, real and
+     unknown; an uninspected run is never called unknown. Print distinct causes too, because one broken
+     fixture can fail many runs. A low share is not a reason to delete a test.
    - *DRY.* For Python, count new test files that define a top-level helper whose name three or more
      test files already defined at the start. It is a lead until two copies are opened and compared.
      Otherwise `not measured`. Always point to `ci-suite-audit` and `ci-coverage-audit`; never run them.
@@ -83,8 +89,17 @@ One file, `skills/3-weekly/radar/SKILL.md`, body only.
 
 Acceptance is a manual run of the new steps on the consumer pytest repo (main path) and on XYZ Forge
 (adjacent path: a repo with a registry, where E4 must still use the registry), with a redacted receipt
-under `TESTS-RESULTS/2026-12-23+GH-2000/`. The receipt must show E4 above its threshold producing no
-pause proposal. Existing `test/gh779-radar-ci-health.sh` runs once by hand. No new suite (GH-831).
+under `TESTS-RESULTS/2026-12-23+GH-2000/`. The receipt must show, side by side:
+
+- Base text: no test count, no failure causes, no DRY line. This is the red control; the base also gives
+  no pause proposal, so that alone proves nothing.
+- New text: both counts, both SHAs, rate and scope; total, inspected, uninspected, real, unknown and each
+  cause, including a rescued attempt; and the DRY lead with both audit pointers.
+- A paper walkthrough of a count above 1/day in four cases (seven days alone, beside one fired trigger,
+  under an adopted SOP, during a freeze) that adds nothing to the declaration rule, and registry growth
+  above 1/day on XYZ Forge's own route that still fires.
+
+Existing `test/gh779-radar-ci-health.sh` runs once by hand. No new suite (GH-831).
 
 ## Alternatives rejected
 
