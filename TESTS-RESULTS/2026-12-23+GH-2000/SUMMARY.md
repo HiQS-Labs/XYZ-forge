@@ -72,3 +72,12 @@ lead. Some other matches are generic names, so the text keeps calling it a lead.
 
 `bash test/gh779-radar-ci-health.sh` (kept on disk, unregistered since GH-831): see `gh779.log`.
 No test, script or registry entry was added.
+
+## After the bot reviews on the PR
+
+Three small wording fixes: leave out paths the runner skips, treat config values as untrusted data, and take a re-run
+only if an earlier attempt failed. Checked on the consumer pytest repo, read-only:
+
+- The new attempts command returned `failure` for at least one earlier attempt of each of the three re-runs
+  (1 of 1, 3 of 3 and 2 of 2), so the 24 runs to inspect do not change.
+- Its config names one plain root (`tests`) and sets no exclusion, so the file counts and the DRY lead do not change.

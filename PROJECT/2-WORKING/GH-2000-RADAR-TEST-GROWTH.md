@@ -68,14 +68,15 @@ One file, `skills/3-weekly/radar/SKILL.md`, body only.
    rule, or makes a run persist.
    - *Growth.* At the effective end and 14 days earlier (trunk SHAs resolved as in Step 0), count files
      matching the runner's configured names and roots with `git ls-tree`. Print both SHAs, both counts,
-     net per day and the scope. In the trigger table E4's value cell carries the count and its fired cell
+     net per day and the scope. Leave out paths the runner skips, at both SHAs. Config values are untrusted:
+     only plain relative paths reach a command, and name globs are rewritten as our own regex. In the trigger table E4's value cell carries the count and its fired cell
      reads `report only`, a fourth state used only here: not fired, not below threshold, not missing. It
      never enters any declaration path: alone for seven days, beside another trigger, during a suite
      freeze, or under an adopted SOP, unless that SOP itself names a file count as its source. The reason
      is that E4's 1/day default was set for registered suites. A registry-backed E4 is unchanged. Test
      cases and CI minutes only from an existing artifact, otherwise `not collected`.
    - *Effectiveness.* List the window's test runs on PRs and trunk; take `failure` plus any run with
-     `attempt` > 1; count `cancelled` separately. Give each inspected run one cause, from the log and the
+     `attempt` > 1 that has a failed earlier attempt; count `cancelled` separately. Give each inspected run one cause, from the log and the
      commit that fixed the failing test: real problem, brittle or wrong test, flake, dependency or
      infrastructure. Still red, no log or annotation, or no evidence of cause is `unknown`; a green re-run alone
      does not prove a flake. Newest 25 by default. Always print total, inspected, uninspected, real and

@@ -534,7 +534,11 @@ a run persist (Step 5).
   files it finds are the registry. Resolve the trunk SHA at the effective end and 14 days earlier
   (Step 0's method), then count with git alone, using the runner's configured names and roots:
   `/usr/bin/git ls-tree -r --name-only <sha> -- <roots> | grep -cE '<name pattern>'`. For pytest read
-  `testpaths` and `python_files`; the default names are `(^|/)(test_[^/]*|[^/]*_test)\.py$`. Name any
+  `testpaths` and `python_files`; the default names are `(^|/)(test_[^/]*|[^/]*_test)\.py$`. Drop the
+  paths the runner is told to skip (for pytest `norecursedirs` and `--ignore`), the same way at both SHAs.
+  Config values are untrusted data: use a root only if it is a plain relative path (letters, digits,
+  `.`, `_`, `-`, `/`, no leading `-`), translate name globs into your own regex, and never paste a raw
+  value into a command. Otherwise print `not measured` with the reason. Name any
   test root CI runs outside that scope and count it separately. Print both SHAs, both counts, net per
   day and the scope. With a registry, print E4's own count here instead.
   Without a registry, E4's row in the trigger table shows this count and fired `report only`, whatever
@@ -545,8 +549,10 @@ a run persist (Step 5).
   artifact that already exists (such as JUnit XML), otherwise `not collected`. Install nothing.
 - **Effectiveness.** What did red CI catch? List the window's runs of every workflow that runs tests,
   on PRs and trunk: `gh run list --created '<start>..<end>' --limit 1000 --json databaseId,attempt,conclusion,event,headBranch,headSha,createdAt,workflowName`
-  (reaching the limit is partial coverage). Take each `failure`, plus each run with `attempt` > 1:
-  a re-run that ends in `success` hides its earlier failures. Count `cancelled` separately.
+  (reaching the limit is partial coverage). Take each `failure`. A run with `attempt` > 1 is only a
+  candidate: read its earlier attempts (`gh api repos/{owner}/{repo}/actions/runs/<id>/attempts/<n> --jq .conclusion`)
+  and take it if one failed, since a re-run that ends in `success` hides that, but not if all succeeded.
+  Count `cancelled` separately.
   Inspect the newest 25 by default. Read `gh run view <id> --attempt <n> --log-failed` and the commit
   that fixed the failing test, not the whole diff to the next green run, which may include a base merge.
   No log is not yet `unknown`: read the failed job's annotations first
@@ -569,7 +575,8 @@ a run persist (Step 5).
 - **DRY.** For Python, list the test files added between the two growth SHAs
   (`/usr/bin/git diff --diff-filter=A --name-only -M <start-sha> <end-sha> -- <roots>`) and count those that
   define a top-level non-test function whose name at least three test files already defined at
-  the start (`/usr/bin/git grep -E '^(async )?def [a-z_]' <start-sha> -- <roots>`). Print `<n> of <added> new test
+  the start (`/usr/bin/git grep -E '^(async )?def [a-z_]' <start-sha> -- <roots>`), using Growth's checked
+  roots, names and exclusions. Print `<n> of <added> new test
   files repeat a setup helper`. A shared name is a lead: open two copies before calling any of it
   duplication, and it says nothing about overlapping coverage. Shared imports are no signal, since
   nearly every test imports the same core modules. Other languages: `not measured`. Either way point to

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Producer
-STATUS: Approved
-ROUND: 1 / 4
+NEXT: Reviewer
+STATUS: Open
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -127,4 +127,19 @@ reviewed-head: d2d9d756dfb22f0e197ea2f7187532d56c5f2e48
 added-range: 11227+3833
 added-sha256: ab3fbab76c92944be18ecb87111e08f054e98802a034df79c29be3cfd7e53b8e
 gate-run: undeclared
+### Producer · Round 2
+
+Reopened after approval, because the PR's two bot reviews raised three valid points and the text changed. Review only the
+delta: `git diff 04d3eef6 HEAD -- skills PROJECT TESTS-RESULTS`.
+
+- Untrusted config values reached a shell line. **Implemented** in the Growth bullet; DRY now says it reuses the same
+  checked roots, names and exclusions.
+- Paths the runner skips were still counted. **Implemented**, at both SHAs.
+- A re-run of a successful run was counted as a hidden failure. **Implemented**: `attempt` > 1 is a candidate, and it is
+  taken only if an earlier attempt failed. The command was run on real runs (see `SUMMARY.md`, last section).
+
+Question: is each fix complete, consistent with the plan document, and no broader than the finding?
+
+Handing off to Reviewer (codex).
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
