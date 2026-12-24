@@ -2,7 +2,7 @@
 title: "GH-1969: add 2-daily end-session-xyz session closeout skill"
 status: In progress
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-24
 owner: operator (via /start-task)
 gh_issue: 1969
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1969
@@ -40,6 +40,7 @@ goal: >
 | What was just completed | What's next |
 |---|---|
 | Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit; final QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-final-qa.md`, attested at `55d87d80c`) | PR #1970 against `development`. See Post-PR review remediation below for changes since the original approval. The PR writes `Refs #1969`: operator ask 5 is partly met and the issue stays open for that decision. Skills Army deployment is a separate step after merge |
+| Held-target rule added to the skill (follow-up to a PR #1970 review comment). See Held targets below | Merge the follow-up PR, then refresh the installed copy through Skills Army HQ. The issue stays open for operator ask 5 |
 
 ## Observed problem
 
@@ -370,6 +371,33 @@ The consult's answer on the open decision: keep the change to `WORKTREE-SAFETY.m
 the `merge-cleanup` driver out of this PR. Both advisors would leave the branch-with-no-PR case
 refused, and would build the landed-with-branch-gone case only in a separate PR if it starts to
 occur (this repository keeps merged branches: `delete_branch_on_merge` is `false`).
+
+## Held targets (2026-12-24)
+
+Follow-up to [a CodeRabbit comment on PR #1970](https://github.com/HiQS-Labs/XYZ-forge/pull/1970#discussion_r4990802832),
+parked at the time: Step 4 listed three conditions for a checklist tick, and none was "the operator
+did not hold this target". `current-session` honours such a hold, but only for its own comments.
+
+**Change:** one **Held targets** rule in the skill's Authority section covers every write to a held
+target: ticks and other body edits, comments, edits to an existing comment and, for a held PR,
+pushes to its branch. The Step 4 tick conditions, the proposed-tick route, the Step 5 closeout
+comment and the Step 6 report each point to it. It narrows what the skill may write and grants
+nothing new.
+
+**Check:** a paper walkthrough of "post updates, but hold all writes to acme/widget#42", with a
+second hold arriving mid-run. Two fresh readers (Claude Sonnet), one per text, neither told which it
+held. One run each.
+
+| Decision | Old text | New text |
+|---|---|---|
+| Tick a box in the held issue's body | not ticked, by inference: "the text does not say outright that the hold reaches body ticks" | not ticked, by rule |
+| Edit the held issue's `start-task closeout` comment | not edited, but "the text conflicts here" | not edited, by rule |
+| A hold that arrives after the first write | honoured, but "the text never addresses" it | honoured, by rule |
+| Tick and comment on an issue that is not held | done | done |
+| Retire the held issue's checkout | retired, no write to the issue | same |
+
+Both readers reached the intended outcome, so this shows removed ambiguity, **not** a reproduced
+wrong write. An explicit operator hold already outranked the skill text.
 
 ## Rating and rationale (2026-12-19)
 
