@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -98,5 +98,27 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes.** Add three report-only lines to Radar Step 2c: scoped test-file growth when no registry exists, causes of failed CI including rescued attempts, and a cheap Python setup-repetition lead with audit pointers. Edit the E4 source/missing-input wording and two downstream consumers, then manually demonstrate the result on a consumer pytest repo and XYZ Forge.
+
+**How the existing system works, per this document.** Radar uses E1–E8, with E4 reading registry counts at two SHAs and treating a missing registry as unavailable. CI signals currently count or list failures, while the declaration rule can propose a feature pause from persistent or combined triggers; the brief report and Sink A carry Step 2c.
+
+**What it's not.** This is prose guidance for an agent and an operator decision, not a detector, gate, new trigger, automatic audit, or deployment. Input boundary: these impressions use only the plan at `PROJECT/2-WORKING/GH-2000-RADAR-TEST-GROWTH.md`, read before the referenced skill or other evidence; its probe numbers are claims, not independently reproduced measurements.
+
+swept file: yes
+
+**VERDICT: FAIL**
+
+**Basis:** The whole plan was read. The three additions fit the advisory prose-only envelope, but the plan leaves the trigger-table representation and acceptance evidence ambiguous and omits an explicit required effectiveness count. Findings below are source-text contradictions/omissions, not runtime claims. No unrelated pre-existing defect was found in the plan. No suites, external actions, or git commands were run; the cited source was read with `nl -ba`/`sed` and `rg` (exit 0).
+
+- [Pass] The baseline account is grounded: `skills/3-weekly/radar/SKILL.md:492` uses registry counts; lines 498–501 require unavailable rather than proxy. The proposed edit at `PROJECT/2-WORKING/GH-2000-RADAR-TEST-GROWTH.md:61` correctly names both conflicting locations. Step 0 lines 97–113 support the effective-end/trunk-SHA approach at plan lines 68–70. The plan does not add machinery, and its DRY lead plus both audit pointers (lines 78–80) stays proportionate.
+- [Should] **Define the report-only value's trigger-table state and precedence.** Observed input: plan lines 62–64 remove `unavailable` when a discovering runner exists and lines 70–71 put its count in E4, but the existing skill at lines 498–501 requires a `fired yes / no / unavailable` value; E4 line 492 includes a freeze threshold, while lines 468–469, 485 and 536–539 give adopted policy precedence. The plan's exclusion is explicit in intent but does not say how this required field or precedence changes. Affected scope: a discovering-runner repo without a registry, including file growth for seven days, file growth plus one other trigger, an adopted SOP, and a suite freeze. Fix: specify the E4 trigger state for missing registry separately from the advisory count and explicitly keep that count out of every declaration path, without changing registry-backed E4 or other policy inputs. Falsifier: a paper walkthrough of those four cases that yields a scoped count but no fired trigger/streak contribution from it, while actual registry growth still follows its applicable threshold. Add those cases to the manual acceptance receipt; no new test machinery.
+- [Should] **Require explicit inspected, unknown and real-problem counts.** Observed input: this relay's Definition of Done requires “inspected/unknown/real counts”; plan lines 73–77 require inspected/total and runs/distinct causes but never require unknown or real-problem totals. “By what turned it green” also gives no classification evidence for a run still red. Affected scope: the sampled failed/rescued runs, including unresolved runs and a truncated newest-25 sample. Fix: require those three counts with their denominator, keep uninspected runs distinct from inspected-but-unknown, and label the cause unknown when evidence of cause is absent (a green rerun alone need not establish flake). Falsifier: a sample with one evidenced real fix, one inspected unresolved failure, one evidenced rescued attempt and additional uninspected runs prints real and unknown counts plus inspected/total without treating uninspected runs as classified.
+- [Should] **Make acceptance distinguish delivery from the unchanged base.** Observed input: plan lines 84–87 require a receipt showing above-threshold E4 with no pause; existing skill lines 499–501 already makes registry-less E4 unavailable and lines 557 says an indeterminate rule produces no proposal. Thus that outcome alone can pass without the new report. The earlier red control (plan lines 63–64) covers only growth. Affected scope: the implementation acceptance receipt for all three additions. Fix: require the actual scoped two-SHA counts/rate, rescued-attempt coverage and cause counts, and the DRY lead or explicit `not measured` with both pointers in the candidate output; show the base lacks those outputs. Keep the registry-backed adjacent check and the non-contribution cases above. Falsifier: apply the proposed acceptance criteria to the unchanged skill and show they fail for missing new report outputs, then satisfy them with the edited prose. These can be manual before/after readings; no scripts or new suites are needed.
+- [Pass] Existing report consumers are identified correctly: `skills/3-weekly/radar/SKILL.md:604` includes Step 2c in brief output and line 805 carries its evidence into Sink A; line 650 and the degradation row at line 950 are the named update sites in plan lines 81–82. Guardrails at skill lines 48–69 already reserve writes and decisions; keep the three new lines outside write eligibility, as plan lines 65–67 require.
+
+Handing off to Producer (claude-a) — clarify these three points in the plan and disposition each finding. This is plan QA only; no implementation or evidence-run success is claimed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
