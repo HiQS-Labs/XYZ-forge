@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,19 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: PASS
+Basis: Reviewed all of register.tsx and its SKILL.md, the companion manifest/state/config, both landing-policy references, and all seven evidence receipts. The requested wording is correct; no blocking defect found. This approves the wording review, not a live Claude UI or full-suite qualification.
+
+1. [Pass] `hooks/register.tsx:38–41` now says “land the next batch from the open merge plan (one PR alone only if the repo has no merge plan)”. This directly addresses the request and preserves the no-plan case. The mod recommends a prompt; it does not itself land anything (`register.tsx:112–114`).
+2. [Pass] Consistent with `skills/2-daily/start-day/SKILL.md:76` (“No piecemeal merges”) and `skills/2-daily/merge-prepare/SKILL.md:21–22` (landing through merge-cleanup after operator acceptance). The recommendation does not grant execution authority; `register.tsx:44–45` reserves listed steps for operator decisions/outside-request/follow-up work.
+3. [Nit, optional] Pre-existing ambiguity: `register.tsx:47` asks for “the Next: line first and last”, while `:35` permits subsequent Also: lines. Concrete clarification: “the Next: line first, with the block last in the answer.” This is outside the three-line wording fix. Otherwise the full-file sweep found no additional defect established by the available evidence; SKILL.md's described buttons, hide state, slash command and main-loop parsing agree with the implementation (`SKILL.md:18–30`, `register.tsx:75–152`). Live engine compatibility was not re-tested.
+4. [Pass] Evidence supports the bounded claim: README.md:48–53 records three old single-PR recommendations for prompt C; :59–64 records three new batch recommendations; :85–90 preserves single-PR recommendations without a plan. Thus C is a discriminating recorded red control; A alone is not (both versions already recommend a batch). The seven nonempty JSON receipts parse and record exit 0, including C-old's explicit `RED (control)`. These are Producer-recorded runs, not independently replayed model experiments. README.md:11 appropriately limits generalization. The recipes use project settings and do not establish a context-free session, so they do not isolate the policy as the sole influence. No full gate or later gate is assumed.
+5. [Pass] Narrow read-only probe: command `node` with an inline script reading register.tsx, extracting POLICY and LINE, evaluating a type-stripped copy of parse, and asserting batch/single-PR results plus JSON receipt integrity; exit 0; decisive output: `PASS: POLICY extracted; no interpolation; batch/no-plan clauses present; Next/Also parser accepts batch and single PR; 7 nonempty JSON receipts parse.` POLICY remains a closed template literal with no interpolation (`register.tsx:28–47`); parser logic is separate (`:51–69`). This is a source-level/parser probe, not a TypeScript compilation or engine integration run. No forbidden suites or executable fixtures were run; no git commands were used.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
