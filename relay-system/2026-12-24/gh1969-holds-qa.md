@@ -129,4 +129,13 @@ Verification limits: No Git commands were run, as explicitly required by the dri
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-24T17:28:05Z
+task: RELAY-gh1969-holds-qa
+reviewer: codex
+status: Approved
+reviewed-head: 79e56f4c117b4f2ee7dc2c3cd8dbd7ab5f0131f5
+added-range: 10736+2808
+added-sha256: 23a441080cca92d9cac99ef3e856401a464bac25338527a34f041fbbb6be4831
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
