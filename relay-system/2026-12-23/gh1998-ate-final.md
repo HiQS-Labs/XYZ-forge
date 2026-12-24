@@ -1,6 +1,6 @@
 # RELAY · GH-1998 final QA
 NEXT: Producer
-STATUS: Approved
+STATUS: Open
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN
@@ -16,7 +16,7 @@ swept file: yes
 VERDICT: FAIL
 Basis: The example and retained smoke support the local plan, but the required final requirements input is absent; whole-issue coverage cannot be certified against that input.
 
-1. Review-input gap — relay-system/2026-12-23/gh1998-ate-final.md:7 names a missing requirements file. Observed input: `test -f relay-system/2026-12-23/gh1998-ate-plan-requirements.md` exited 1 (no output). Affected scope: authoritative whole-of-#1998 acceptance and final approval. Falsifier: supply that file, or explicitly correct line 7 to the existing plan requirements if those remain the complete operator request. Proposed fix: restore or correct the input, then re-review; do not infer completeness from the plan alone.
+1. Review-input gap — relay-system/2026-12-23/gh1998-ate-final.md:7 names a missing requirements file. Observed input: `test -f relay-system/2026-12-23/gh1998-ate-final-requirements.md` exited 1 (no output). Affected scope: authoritative whole-of-#1998 acceptance and final approval. Falsifier: supply that file, or explicitly correct line 7 to the existing plan requirements if those remain the complete operator request. Proposed fix: restore or correct the input, then re-review; do not infer completeness from the plan alone.
 
 The existing gh1998-ate-plan-requirements.md request is substantively covered: docs/ATE-CLI-EXAMPLE.md supplies the synthetic CLI, pairwise grid, seeded argument variations, byte oracle and replay. The skill links it. Source inspection shows apply checks expected JSON and preview compares original bytes; the deliberate duplicate-label defect is rejected despite successful target execution, and the clean counterpart uses cmp. Recorded evidence shows four passing matrix cases, 12 pairs, two passing fuzz cases and one semantic failure, followed by matching replay and explicit broken/clean controls. A read-only Python JSON/hash/pair-count check exited 0: `5 nonempty artifacts: provenance bytes/hash match; 4 passing cases; 12 distinct pairs`.
 

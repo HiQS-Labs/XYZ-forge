@@ -5,6 +5,7 @@ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1998
 created: 2026-12-23
 updated: 2026-12-23
 doc_type: feedback
+goal: Show how a separate settings CLI can detect and replay an unexpected preview write with ATE.
 status: In progress
 effort: 1
 complexity: 1
