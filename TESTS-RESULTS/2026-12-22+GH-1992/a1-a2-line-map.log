@@ -1,0 +1,21 @@
+tested_rev=e140e5da8b569f7fd90473055e80170f086b2761
+== base c8531ce5c
+fatal: path 'skills/2-daily/start-day/SKILL.md' exists on disk, but not in 'c8531ce5c'
+== candidate
+name: [2]
+triggers: [6]
+R1 ledger: [35]
+R2a haiku: [39]
+R2b sharpen: [44]
+R3 slack: [48]
+R4 theme: [31]
+R5a free: [61]
+R5b reuse: [62]
+R6 no piecemeal: [64]
+R6b suite: [72]
+R7 advance: [79]
+R7b 8min: [80]
+exit 0
+== red control: theme step removed
+R4 theme: MISSING
+exit 1

@@ -1,0 +1,26 @@
+tested_rev=332b15b1d (PR review fixes; author text walk)
+one ledger date: candidate=pass broken-text=rejected
+same ledger issue passed on: candidate=pass broken-text=rejected
+publish bound to inspected plan: candidate=pass broken-text=rejected
+refusal stops: candidate=pass broken-text=rejected
+flat layout: candidate=pass broken-text=rejected
+exit 0
+preview writes no reports: candidate=pass broken-text=rejected
+wrong or uncertain origin stops: candidate=pass broken-text=rejected
+merge-batch record excluded: candidate=pass broken-text=rejected
+duplicate plans ask: candidate=pass broken-text=rejected
+damaged markers stop: candidate=pass broken-text=rejected
+single maintained plan refreshes (valid control): candidate=pass broken-text=rejected
+by-name run sharpens: candidate=pass broken-text=rejected
+greeting does not sharpen: candidate=pass broken-text=rejected
+exit 0
+  path-integrity: 3 pass, 0 fail
+gh589-skill-viewer: 8 passed, 0 failed
+PDDA run complete: no errors, 143 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+post-approval round 2 walk
+refresh is not implied: candidate=pass broken-text=rejected
+closure effect needs a yes: candidate=pass broken-text=rejected
+missing target stops: candidate=pass broken-text=rejected
+rerun at 542c4f58a
+  path-integrity: 3 pass, 0 fail
+PDDA run complete: no errors, 143 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
