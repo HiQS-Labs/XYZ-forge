@@ -196,4 +196,13 @@ Unknowns: all git commands are prohibited by the live instruction, so historical
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-24T05:02:15Z
+task: RELAY-gh2000-final-qa-r2
+reviewer: codex
+status: Approved
+reviewed-head: a0f96be2b1b0f090dd9b052dfb7c8324e26249e3
+added-range: 22043+4159
+added-sha256: da2535f8d877b178f804fe1f73ba4106fe522f6b8f72ea2563daf899acc0daeb
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
