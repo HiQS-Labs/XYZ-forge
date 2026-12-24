@@ -1,0 +1,1 @@
+{"kind":"manual_smoke","command":"merge_cleanup.py --primary <fresh clone> --plan","sha":"c8531ce5c4cabf6f65265323cffa4b56658186f4","platform":"macOS darwin","exit_code":0,"verdict":"PASS","evidence":"TESTS-RESULTS/2026-12-22+GH-1995/SUMMARY.md","log":"smoke-live-facts.md","qualification":"read-only; step 3a walked by the producer; exit 6 not re-triggered"}
