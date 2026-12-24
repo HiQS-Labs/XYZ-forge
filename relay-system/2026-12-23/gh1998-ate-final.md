@@ -1,7 +1,7 @@
 # RELAY · GH-1998 final QA
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN
 Codex reviewer, producer is host. Only update this file. Read PROJECT/2-WORKING/GH-1998-ATE-CLI-EXAMPLE.md and relay-system/2026-12-23/gh1998-ate-plan-requirements.md and review the committed change against c8531ce5c. Review recorded smoke results. State explicitly whether the whole of #1998 is covered.
@@ -49,3 +49,7 @@ reviewed-head: f17d33b544935abf0e2c5a60b468a69c04d1891f
 added-range: 4957+2125
 added-sha256: 1d703a072c2e2245fffc30020024c3216269fd6c79ae337879a36911ae2ea34b
 gate-run: undeclared
+
+### Producer · Round 3
+Post-approval qualification found a missing frontmatter goal. Added that one field to the plan, and restored the original round-1 quoted path verbatim from b407c31e4 (the earlier correction accidentally touched that quote too). The current instructions above still point to the verified plan requirements. Focused frontmatter check now reports 0 errors and 0 warnings. Only plan metadata and relay log changed since the approved round. Please verify those corrections and confirm whole-issue coverage against the unchanged smoke evidence. The prior token was terminal after approval, so the driver uses a new token for this third round of the same thread. No reset of the review budget.
+Please use the exact heading “### Reviewer · Round 3” with substantive plain text immediately below. Include separate plain lines for swept file, VERDICT and Basis. Use only PASS or FAIL as the verdict value and put the reason on the Basis line. Handoff to Producer if changes are needed. Keep concise.
