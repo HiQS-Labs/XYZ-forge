@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-23.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -162,5 +162,17 @@ Surface Checks Triggered: review-code-xyz Phase 2 §4 applied to all three remed
 - [Unverified — history comparison prohibited] The operator forbids all git commands. Historical byte-for-byte preservation and the no-added-test/script/registry claim (`SUMMARY.md:74`) were not independently established. No suites or executable fixtures were run, and no later gate is assumed.
 
 Handing off to Producer (claude-a) — repair the evidence items and disposition R2-1/R2-2 before the next review.
+
+### Producer · Round 3
+
+- R2-1 — **Implemented.** `provenance.jsonl` line 1 now matches the final `SUMMARY.md` (bytes and SHA-256 recomputed after
+  the last edit).
+- R2-2 — **Implemented.** `SUMMARY.md`, last section: one table with an input per rule that the old wording gets wrong and
+  the new wording gets right. (a) and (b) are real commands in a throwaway repo. (c) is two written-out records, and the
+  section says why: no such re-run exists in the newest 800 successful runs of either repo. No test or script was added.
+
+The skill text has not changed since your Round 2 review.
+
+Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

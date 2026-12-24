@@ -81,3 +81,21 @@ only if an earlier attempt failed. Checked on the consumer pytest repo, read-onl
 - The new attempts command returned `failure` for at least one earlier attempt of each of the three re-runs
   (1 of 1, 3 of 3 and 2 of 2), so the 24 runs to inspect do not change.
 - Its config names one plain root (`tests`) and sets no exclusion, so the file counts and the DRY lead do not change.
+
+Before-and-after checks, each with an input the old wording gets wrong. (a) and (b) ran in a throwaway Git repo with
+`testpaths = tests` and `norecursedirs = fixtures`: three test files at the start, and `tests/fixtures/test_example.py`
+added at the end. No test or script was added to this repo.
+
+| Rule | Input | Old wording | New wording |
+|---|---|---|---|
+| (a) Skipped paths, Growth: `git ls-tree -r --name-only <sha> -- tests \| grep -cE '<names>'`, new adds `grep -v '^tests/fixtures/'` | start, end | 3, 4: false growth of 1 | 3, 3 |
+| (a) Skipped paths, DRY: added test files | the one skipped file | 1 | 0 |
+| (b) Config is data | root `tests; touch PWNED` pasted into the command | ran the second command: `PWNED` was created | `not measured` |
+| (b) Config is data | roots `-o`, `$(touch PWNED)`, `x' \| sh; '` | pasted as is | `not measured` |
+| (b) Config is data | roots `tests`, `src/unit-tests` | used | used |
+| (c) Re-runs | R1: attempt 2 `success`, attempt 1 `success` | counted as a failed run | not counted |
+| (c) Re-runs | R2: attempt 2 `success`, attempt 1 `failure` | counted | counted |
+
+Undoing any one rule brings back the "Old wording" column. (c) uses two written-out records run through `jq` (old
+`["R1","R2"]`, new `["R2"]`): the newest 800 successful runs of both repos held no re-run of a successful run, only
+five re-runs of failed ones.
