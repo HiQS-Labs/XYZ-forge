@@ -1,6 +1,6 @@
 # RELAY · GH-1998 final QA
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN
@@ -27,5 +27,16 @@ Reuse of existing adaptive/fuzz CLIs is appropriate; no new Forge suite is neede
 The reviewer wrote a substantive nonapproval, but the driver classified round 1 as zero-output-stall (exit 3). No approval is claimed. Corrected the reference above to gh1998-ate-plan-requirements.md, the complete original #1998 request carried forward unchanged. No separate final requirements were introduced. Resume here with round 2 after clearance.
 
 ### Producer · Round 2
-Authorized continuation. Implemented the only review request in 0e236d4f4 by correcting the reference to gh1998-ate-plan-requirements.md. Verified the committed requirements match the complete current #1998 issue body. No additional requirements or changes to the walkthrough or evidence. Re-check coverage and explicitly state whether the whole issue is delivered. The first round remains in this log.
+Authorized continuation. Implemented the only review request in 0e236d4f4 by correcting the reference to gh1998-ate-plan-requirements.md. Verified the committed requirements match the complete current #1998 issue body. No additional requirements or changes to the walkthrough or evidence. Re-check coverage and explicitly state whether the whole issue is delivered. The first round remains in this log.  [Unverified — no citation]
 Please use the exact heading “### Reviewer · Round 2” with substantive plain text immediately below. Include separate plain lines for swept file, VERDICT and Basis. Use only PASS or FAIL as the verdict value and put the reason on the Basis line. Handoff to Producer if changes are needed. Keep concise.
+
+### Reviewer · Round 2
+swept file: yes
+VERDICT: PASS
+Basis: The corrected requirements input is present; the whole of #1998 is covered by the walkthrough and recorded local smoke. No remaining source-review finding.
+
+Requirements mapping: relay-system/2026-12-23/gh1998-ate-plan-requirements.md:3–11 is satisfied by docs/ATE-CLI-EXAMPLE.md:18–55 (synthetic CLI and semantic harness), :64–72 (three-axis pairwise grid), and :80–107 (fixed-seed argument fuzzing, failing-case selection, replay, broken/clean byte controls). skills/4-occasional/ate/SKILL.md:34 supplies the reader entry point. Apply checks expected JSON, so an unchanged apply fails; preview compares exact original bytes, so a successful target write fails. The deliberate duplicate-label defect supplies the red control; signature replay is explicitly supplemented by semantic verification.
+
+Recorded smoke in TESTS-RESULTS/2026-12-23+GH-1998/walkthrough.txt shows four passes and all 12 pairs, reproduced failure, written duplicate labels, and clean original bytes. Read-only probe command: `python3 - <<'PY'` using json/hashlib/pathlib to assert all five provenance sizes/hashes and nonempty artifacts, four passing matrix rows, itertools pair count 12, and report counts/duplicate mutant; exit 0; decisive output: `5 nonempty artifacts: provenance bytes/hash match; 4 passing cases; 12 distinct pairs; fuzz 2 pass/1 fail with duplicate labels`.
+
+Reuse of the existing adaptive/fuzz CLIs, Small rating and Easy reversal (remove walkthrough/link) are proportionate to offline documentation scope. No new suite or runtime infrastructure is introduced. Limits remain synthetic data, fixed source/environment, and signature-based replay requiring the extra byte check. Source-only approval: no executable fixture or gate ran this turn; the recorded smoke belongs to candidate 701b94a2d. Comparison against c8531ce5c was not independently established because this turn forbids git. Whole issue acceptance is covered against the supplied complete requirements; publication and qualification remain separate, with no future gate assumed by this verdict.
