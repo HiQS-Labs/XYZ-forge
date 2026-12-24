@@ -118,4 +118,13 @@ Reviewer probe: `python3` read the literal default-name regex from the skill and
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-24T04:28:10Z
+task: RELAY-gh2000-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: d2d9d756dfb22f0e197ea2f7187532d56c5f2e48
+added-range: 11227+3833
+added-sha256: ab3fbab76c92944be18ecb87111e08f054e98802a034df79c29be3cfd7e53b8e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
