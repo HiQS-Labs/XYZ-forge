@@ -242,4 +242,13 @@ Basis: Both round-two findings are resolved in the plan. The shared check covers
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-29T01:05:23Z
+task: RELAY-gh2011-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 4c7a3e9d576e236d525a69fa7634290f7d635d35
+added-range: 23952+3349
+added-sha256: 864052fb82029d343bb511eb89cf60acac29955af0a5f8175502fb866cf9df13
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
