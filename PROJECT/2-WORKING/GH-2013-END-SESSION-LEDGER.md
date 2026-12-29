@@ -112,3 +112,11 @@ Opus reported preliminary observations for two Pacific days. Treat counts as hyp
 - Timeline-only reviews for Dec 22: returns 0 of 6, so the comparison must fail.
 - Copy without the ledger self-exclusion: the rerun scenario must produce a second write.
 - Copy that treats a failed lookup as absence: the reader creates a duplicate ledger.
+
+## PR review follow-up
+
+Greptile P2 on #2014 identified that the earliest exact title can belong to an outsider.
+Keep the planner's canonical number, but require the operator, an explicitly authorized
+planner bot or a verified repo writer as author before using it. Unknown trust holds writes
+and reports the match. Choosing another issue would split the day's record. Verify again
+after creation and before commenting. No change to the planner itself.

@@ -28,3 +28,15 @@ On 2026-12-28, used gh api on HiQS-Labs/XYZ-forge, authenticated User account fr
 - GET repos/{repo}/issues?state=all&since=2026-12-22T08:00:00Z plus pulls/comments since that time. Paginated 34 issues and PRs, 10 PRs. For each item read issues/N/timeline, for PRs also pulls/N/reviews. Matched account and timestamps on individual events, using submitted_at for reviews. Compared issue comment IDs, review IDs and merged PR numbers. Dec 22 had 18 comments and 6 reviews, Dec 24 had 3 comments and 2 merges (#1999 and #2006). All three sets matched the event feed on both days.
 - Negative controls. Timeline-only review extraction found 0 of 6 on Dec 22. GET search/issues with q=repo:HiQS-Labs/XYZ-forge is:pr merged-by:noelsaw1 merged:2026-12-24T08:00:00Z..2026-12-25T07:59:59Z returned total_count 0, incomplete_results false, missing both merges.
 - gh api graphql, repository.refs(refPrefix:"refs/heads/", first:50, after:cursor) over 561 branches. Each target Commit.history(first:100, author:{id:accountNodeId}, since:start, until:lastSecond) returned oid, authoredDate and pageInfo. Checked every nested hasNextPage was false for these single-day reads, filtered author timestamps again, deduplicated by oid. Dec 22 had 384 rows / 64 distinct, Dec 24 had 22 / 8, Dec 28 had 24 / 24. This sample can miss commits whose commit and author dates cross the window. No claim of exhaustive history or manual authorship.
+
+## PR #2014 author check, manual red control
+
+At fd549a22, walk item 2 with two exact dated titles, lower number 11 opened by an outsider
+and 12 by the operator. Both open, unlocked, no comments. The first issue wins and item 8
+allows posting to 11. With the revised instructions, a read-only outsider or failed permission
+read stops before comment ingestion and produces drafts only. No replacement or post to 12.
+A newly discovered lower untrusted match after creation has the same effect.
+With the operator as author of 11, proceed to read comments. A mismatched user ID on the
+permission response or changed author on recheck holds the write. Live read-only field check
+using gh api user, repos/HiQS-Labs/XYZ-forge/issues/2013 and collaborators/noelsaw1/permission
+returned matching IDs and admin permission. No issue or comment was created for the exercise.
