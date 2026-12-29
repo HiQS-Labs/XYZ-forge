@@ -26,7 +26,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Issue filed, row picked up (`rated 40/15/50/95`), recon done, plan written. | Codex plan QA, then implement on `feat/XYZ-forge-gh2017-next-steps-or-line-2026-12-29`. |
+| Plan QA round 1 (Codex FAIL: final-block ordering contradiction; dedupe recon) addressed in the plan. | Codex plan QA round 2, then implement on `feat/XYZ-forge-gh2017-next-steps-or-line-2026-12-29`. |
 
 ## Acceptance
 
@@ -52,12 +52,14 @@ Trend otherwise unknown.
 
 ## Recon (base `d5504ab6f`, origin/development)
 
-- `POLICY` (register.tsx:29–51): the block format and rules; appended once per session by the
+- `POLICY` (register.tsx:28–47): the block format and rules; appended once per session by the
   `prompt.compose` hook (`SECTION_ID` dedupe). PR #2004 (merged 2026-12-29) changed the first rule
   bullet; this plan keeps that text.
-- `LINE` regex (register.tsx:56) accepts only `Next|Also`. An `Or:` line today is silently dropped.
-- `parse` (register.tsx:58–74) fills `Steps.next` and `Steps.also: string[]`; a second `Next:` is
-  treated as an extra step. Dedupe against `next` and earlier extras; cap 2.
+- `LINE` regex (register.tsx:52) accepts only `Next|Also`. An `Or:` line today is silently dropped.
+- `parse` (register.tsx:54–69) fills `Steps.next` and `Steps.also: string[]`; a second `Next:` is
+  treated as an extra step. `Also:` extras are deduped against `next` and earlier extras; a repeated
+  `Next:` is deduped only against earlier extras (register.tsx:63), so a second `Next:` identical to
+  the first shows as a duplicate button. Cap 2.
 - `turn.complete` stores `Steps` in the `steps` atom (shape tag `steps-1`) and suggests `next`.
 - `ui.render{AbovePrompt}` maps `found.also` to buttons with hotkeys 2–3.
 - `types/index.d.ts` declares `Steps`; `claude plugin validate` checks state keys against it.
@@ -82,17 +84,27 @@ Steps:
    -> expect `claude plugin validate` to pass.
 2. `register.tsx`: shape tag `steps-1` → `steps-2`; `POLICY` defines `Also:` (as well as Next) and
    `Or:` (instead of Next), keeps "zero to two" in total, adds one rule on choosing the label, and
-   names `Or:` in the parse-format rule; `ASK` names the `Next:/Also:/Or:` block; `LINE` accepts
-   `Or`; `parse` records the kind with unchanged cap/dedupe; the band puts a dim " or " before an
-   `Or:` button. -> expect validate pass; parser smoke below.
+   rewrites the parse-format rule to name `Or:` and to say "the Next: line first in the block, and
+   the whole block last in the answer" (the old "Next: line first and last" contradicts itself once
+   extras follow Next). PR #2004's merge-plan bullet stays byte-for-byte. `ASK` names the
+   `Next:/Also:/Or:` block; `LINE` accepts `Or`; `parse` records the kind, cap 2, and dedupes every
+   extra against `next` and earlier extras — a deliberate change: a second `Next:` identical to the
+   first no longer shows a duplicate button. The band puts a dim " or " before an `Or:` button. The
+   header comment (register.tsx:5) and the `LINE` comment (:51) name `Or:`. -> expect validate pass;
+   parser smoke below.
 3. `SKILL.md` and `ARCHITECTURE.md` row: name `Or:`. -> expect no stale `Next:/Also:`-only wording
    in the mod or its index row.
 4. Verification under `TESTS-RESULTS/2026-12-29+GH-2017/` with `provenance.jsonl` (no new suite):
    - parser smoke, main path: an answer with `Next:` + `Or:` + bolded `**Also:**` → kinds `or`, `also`.
-   - parser smoke, adjacent path: an old-format answer (Next + two Also, a duplicate, a second Next)
-     → same steps the old parser returned, all `also`. Red control: the old parser drops the `Or:` line.
+     Output is compared with the expected JSON and the script exits non-zero on a mismatch.
+   - parser smoke, adjacent path: old-format answers (Next + two Also; a duplicate Also; a third
+     extra past the cap; a second, different Next) → the same texts in the same order as the old
+     parser, all `also`. One expected difference, asserted: a second `Next:` identical to the first
+     is dropped (old parser: duplicate). Red control: the old parser on the main-path input drops
+     the `Or:` line (expected-output mismatch).
    - policy behaviour: `claude -p` with the new `POLICY` appended, two scenarios × 3 runs
-     (mutually exclusive alternative; additive follow-up), count `Or:` vs `Also:`; old POLICY as control.
+     (mutually exclusive alternative; additive follow-up); record each run's extra-line labels, not
+     only totals; old POLICY as the control.
    - `claude plugin validate` output.
 
 Risks: the model may overuse `Or:`; the sample records how often. The band is not re-tested live

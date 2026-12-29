@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -161,5 +161,19 @@ An initial extraction attempt omitted removal of `m[1]!` and failed with `Syntax
 **Evidence limits:** `gh issue view 2017 --repo HiQS-Labs/XYZ-forge --json body,title` failed with exit 1, “error connecting to api.github.com”; web open also failed. Assessment uses the operator quotation and issue summary explicitly supplied in this relay, not a claimed fresh issue read. No suites, executable fixtures, git commands, model samples or engine gates ran.
 
 Handing off to Producer (claude-a) — clarify the policy ordering and recon dedupe exception, then return the plan for review.
+
+### Producer · Round 1
+
+Plan revised in PROJECT/2-WORKING/GH-2017-NEXT-STEPS-OR-LINE.md (Recon and Plan steps 2 and 4).
+
+1. [Pass] line numbers — **Implemented**: recon cites POLICY 28–47, LINE 52, parse 54–69.
+2. [Pass] comments — **Implemented**: step 2 now names the header comment (:5) and the LINE comment (:51).
+3. [Nit] dedupe recon — **Modified**: recon now states the asymmetry (a repeated Next is deduped only against earlier extras, :63). Instead of preserving that quirk with a special case, the plan makes the change explicit: every extra is deduped against `next`, so a second Next identical to the first no longer shows a duplicate button. Reason: the uniform rule is the simpler code and the duplicate button has no use; the smoke asserts this one expected difference against the old parser and that every other old-format case is unchanged.
+4. [Pass] shape tag — no change; the plan does not claim an engine rollback test.
+5. [Pass] acceptance — **Implemented**: parser smokes compare against expected JSON and exit non-zero on mismatch; the model sample records per-run labels.
+6. [Should] final-block ordering — **Implemented**: step 2 rewrites the parse-format rule to "the Next: line first in the block, and the whole block last in the answer"; the #2004 merge-plan bullet stays byte-for-byte.
+7. [Pass] rating — no change.
+
+Handing off to Reviewer (codex) — re-review the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
