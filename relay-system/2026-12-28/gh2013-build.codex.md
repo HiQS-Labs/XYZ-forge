@@ -35,3 +35,16 @@ Reviewed committed diff `7bac79a0..e47ec2923` for GH-2013 under Forge GH-831 (Ma
 ### Findings
 
 None (0 blocking, 0 non-blocking). Ready for full gate and PR (`Refs #2013`).
+
+## Round 2, Greptile P2 follow-up, Gemini 4 Neon high via T3
+
+STATUS: Approved
+
+Focused recheck of `fd549a22..b71800bed` (4 files, Markdown + GH-831 manual receipts only; no new test suites):
+
+- **Untrusted canonical hold & planner identity:** `skills/2-daily/end-session-xyz/SKILL.md` (Step 5L item 2, lines 253–264) keeps lowest-number canonical selection without switching to higher numbers or creating replacements. Before reading comments, it checks live `user.id` against the authenticated operator, else requires an explicitly configured planner bot or live `collaborators/LOGIN/permission` matching the same `user.id` with `write`/`maintain`/`admin`. Missing or untrusted identity fails closed (report + hold), and non-operator comment bodies are discarded before interpretation.
+- **Duplicate & race rechecks:** Item 7 (lines 311–315) repeats item 2 before creation (canceling if a match appears) and after creation with author verification. Item 8 (lines 341–343) rechecks exact title, author verification, `state`, `locked`, date, and holds before each write.
+- **Default & preview isolation:** Untouched (`-ledger`/`--ledger` gate and read-only preview remain unchanged).
+- **Manual red control:** `TESTS-RESULTS/2026-12-28+GH-2013/SUMMARY.md` and `provenance.jsonl` record the `fd549a22` outsider counterexample, revised hold path, and read-only live API field check.
+
+No findings.
