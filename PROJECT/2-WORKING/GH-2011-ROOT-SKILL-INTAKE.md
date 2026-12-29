@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved by Codex in round 3; all earlier findings accepted. | Build, verify, final review. |
+| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review, full gate, PR. |
 
 ## Problem
 
@@ -168,9 +168,9 @@ by `add` and by `init`.
 
 ## Acceptance
 
-- [ ] The example repository can be added, updated and listed in a temporary collection under the name `wp-plugin-updates`
-- [ ] No `.git`, untracked or ignored file reaches the collection, and the left-out paths are named on stderr
-- [ ] `update` with no source change reports `Unchanged`
-- [ ] An ordinary nested skill produces the same digest as before the change
-- [ ] The existing link and projection refusals still refuse
-- [ ] `sync.py` links the copy, and `--migrate` / `--migrate-from` accept such a source
+- [x] The example repository can be added, updated and listed in a temporary collection under the name `wp-plugin-updates`
+- [x] No `.git`, untracked or ignored file reaches the collection, and the left-out paths are named on stderr
+- [x] `update` with no source change reports `Unchanged`
+- [x] An ordinary nested skill produces the same digest as before the change
+- [x] The existing link and projection refusals still refuse
+- [x] `sync.py` links the copy, and `--migrate` / `--migrate-from` accept such a source
