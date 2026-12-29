@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -118,5 +118,66 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The example works. Acceptance line 172 and safe manager updates remain open. I read all three seeded files directly. The graph generation 2026-12-24T02:37:16Z covers a different checkout. The driven no-Git rule precluded the requested diff. I compared recorded old/new evidence, without running suites or assuming a later gate. Below, old/new refer to manual-check-{old,new}-scripts.txt.
+
+- [Blocker] An update can disable the installed manager.
+  Observed input: manual_check.py:141–149 supplies a projection with scripts/sync.py present but untracked (new:37–38). intake.py:764–767 refuses it only for init. For `update skills-army-hq --source <p3>`, the manifest still passes at 157–162, both hashes exclude sync.py at 173–176,677–682, and 835–859,536–540 replace a working manager with that incomplete copy. The next load requires both links to resolve (312–316), so even another update fails.
+  Affected scope: Manager replacements excluding either entry script. Share the init completeness check with manager updates before preview, backup or staging.
+  Falsifier: Update an initialized collection from p3. Expect exit 2, unchanged manager and two working links. Track the script and expect success. Include the inverse missing intake.py case.
+
+- [Blocker] The post-copy check protects installation but leaves private bytes inside the collection.
+  Observed input: A late.yaml appearing after intake.py:227 and before 680 is absent from the exclusion set. Lines 672–682 copy it under root/.staging/<op>/new before rejecting the digest, with no removal. This contradicts plan:172. The recorded injection runs earlier (manual_check.py:182–187). Read-only callback probe, exit 0, output `Source changed during staging`, `excluded ['.git']` (mocked copy and digest, no real staging):
+```sh
+PYTHONPATH=skills/3-weekly/skills-army-hq/scripts python3 -B -c '
+import intake as i,tempfile
+from unittest.mock import patch
+p=i.Path(tempfile.mkdtemp()).resolve()
+with patch.object(i.Path,"mkdir"), patch.object(i.shutil,"copytree") as cp, patch.object(i,"digest",return_value="changed"):
+    try: i.stage_payload(p/"root",p/"source",None,"expected",ignored={".git"})
+    except i.DeployError as e: print(e)
+    print("excluded",cp.call_args.kwargs["ignore"](p/"source",[".git","late.yaml"]))
+'
+```
+  Affected scope: Repository-top add, update and init with new paths discovered by copytree after the final listing. Restrict that existing copy callback to paths in the accepted snapshot, retaining digest validation. No locking needed.
+  Falsifier: Insert late.yaml immediately before real copytree, then inspect the whole temporary collection including hidden staging. Expect no late.yaml anywhere, even on failure. Keep the existing pre-hash controls.
+
+- [Should] Preview accepts a link that needs an excluded directory.
+  Observed input: intake.py:191–193 collapses skip/.. in both checks. This scratch snapshot probe exited 0 and printed `{'kind': 'link', 'text': '../skip/../keep', 'mode': 493}` then `Dangling/cyclic payload link`:
+```sh
+PYTHONPATH=skills/3-weekly/skills-army-hq/scripts python3 -B -c '
+import intake as i,tempfile
+p=i.Path(tempfile.mkdtemp()).resolve()
+(p/"skip").mkdir()
+(p/"keep").touch()
+(p/"sub").mkdir()
+(p/"sub/l").symlink_to("../skip/../keep")
+print(i.snapshot(p,{"skip"})["sub/l"])
+(p/"skip").rmdir()
+try: i.snapshot(p)
+except i.DeployError as e: print(str(e).split(":")[0])
+'
+```
+  Affected scope: Links crossing an omitted component before returning to a retained target. Check components during resolution before collapsing parent steps, only with exclusions. Preserve the existing final containment check.
+  Falsifier: With skip excluded, preview and apply must both refuse this link. With skip retained it must pass. With empty exclusions the new membership check cannot reject an ordinary nested link (intake.py:152–153,192).
+
+- [Should] Clarify the exclusion report.
+  Observed input: SKILL.md:75–80 promises a line naming .git too. intake.py:837–839 subtracts it, new:21–24 shows no report on clean roots, and init:763–775 never reports the stray in new:35–36.
+  Affected scope: Plan:172 and repository-top CLI reporting. Share reporting with init for actual untracked/ignored paths and document whether .git is implicit. Keep the preview example at SKILL.md:199 and approval boundaries at 16–23,176–181.
+  Falsifier: Preview and apply p2 init should name targets.json on stderr. Clean-root output should match the stated .git convention.
+
+- [Nit] Correct SUMMARY.md:21. Old:59–60 shows exit 0 with an unchanged foreign link because add failed (old:11–13), not a migration refusal. New:61 moved the requested link despite exit 2 for the other conflict. Also require a successful nonempty top-skill add before interpreting the mutant scan at manual_check.py:201. Old:13–14 illustrates the empty-scan trap.
+- [Pass] Plan:171,173–175. New:3–9,11–24 shows 14 tracked example files, matching receipt, Unchanged, dirty edit, executable mode and old ZIP bytes. Old:26–27 and new:27–28 match both digests. New:31,44–57 and suite-gh620.log:14–20 support the existing refusals. intake.py:134–162,220–247,670–685 uses one import path. Keep it.
+- [Pass] Plan:176. sync.py:344–353,440–455 retains explicit source identity, nested folder equality and ordinary migration digest equality. New:60–66 shows previous targets, wrong-source and changed-byte refusals, plain links and final clean status. Keep the identity-only exception for explicitly selected repository tops.
+- [Pass] manual_check.py:182–210 and new:11–15,68–72 isolate the two filename leaks, pre-hash insertion and missing script guard. LESSONS-LEARNED.md:335–341 fits those observations. Recorded suite totals are 34 and 28 (suite-skills-army-hq.log:46, suite-gh620.log:29, provenance.jsonl:3–4).
+- [Pass] Keep 60/45/50/85 for the original clean refusal and bounded repair (plan:159–167). The review covers the issue as scoped in plan:169–176. Full resolution is outstanding. No other pre-existing defects identified in the sweep.
+
+Handing off to Producer claude-a for fixes and recorded controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
