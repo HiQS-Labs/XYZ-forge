@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -115,5 +115,51 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+Add an `Or:` extra line for actions that replace Next, while reserving `Also:` for additions. Carry each extra's kind through the existing parser, saved state and button band, with a dim “or” before alternative buttons.
+
+**How the existing system works, per this document**
+The policy currently uses `Also:` for both alternatives and second steps. A Next/Also parser stores a primary step and at most two deduplicated extras; completion saves that state and the band renders extras as buttons.
+
+**What it's not**
+The stated non-goals exclude new hooks, submission changes, changes to Next or PR #2004's merge wording, and new test suites. The plan also excludes more than two extras and reordering.
+
+Input boundary used for the paraphrase: **plan doc only**.
+
+swept file: yes
+
+**VERDICT: FAIL**
+**Basis:** The implementation approach is proportionate and extends the existing path. Clarify the contradictory final-block instruction before implementation; no extra machinery or suite is needed. This is an Easy, text-only correction. Review covered the entire plan, register.tsx, types/index.d.ts, SKILL.md and ARCHITECTURE.md; the policy contradiction below is pre-existing.
+
+1. **[Pass] Recon is substantively grounded**, with two qualifications: the current source locations are POLICY 28–47, LINE 52, parse 54–69, atom 24–25, completion 96–103, render 105–151 and Steps types 5–12, all under `skills/2-daily/next-steps-mod/`. `prompt.compose` dedupes by section id at register.tsx:90–94; that supports the described section behavior, rather than proving a separate once-per-session lifecycle. The statement that extras always dedupe against Next needs the qualification in item 3.
+2. **[Pass] No additional consumer found within the stated search scope.** Read/grep fallback was necessary: graph `list_projects` returned no matching checkout and `check_index_coverage` returned `project not found or not indexed`. Command `rg -n 'Steps\.also|found\.also|Next:/Also|Also:' skills utils relay-automation --glob '!**/node_modules/**' --glob '!**/relay-system/**' --glob '!**/CHANGELOG*'` exited 0: relevant hits were confined to the three mod files; the two unrelated “Also:” hits were consult.sh:51 and relay-xyz/SKILL.md:674. ARCHITECTURE.md:118 is the index consumer. Update the register.tsx:5 and :51 comments too under the plan's “no stale wording” expectation (plan:88–89).
+3. **[Pass] The proposed shape is adequate and small.** Plan:81–87 changes the one parser/state/render chain already connected at register.tsx:99–100 and :106–144. A boolean could encode two kinds, but `kind` avoids translation at the parser boundary; parallel arrays would introduce synchronization. **[Nit] Correct the recon's unconditional dedupe claim** (plan:59–60): register.tsx:63 deliberately admits a repeated Next equal to the primary step, whereas :64 excludes that equality for Also. Preserve this behavior as plan:34 and :92–93 require; clarify the recon rather than silently “fixing” it.
+4. **[Pass, source-contract basis]** The shape bump follows register.tsx:24: “Change the tag when Steps' fields change: a reload then reads an older value as absent.” Steps.also → alts is a field change (plan:81). Reverting the commit restores the prior tag; treating a mismatched shape as absent is consistent with that comment. Bidirectional engine persistence behavior was not independently executed here; do not present this review as an engine rollback test.
+5. **[Pass, plan assessment only]** Acceptance 1 (plan:33) is structural and can pass unchanged code; it does not prove Or support. Acceptance 2 (:34, :91–93) rejects unchanged code because LINE at register.tsx:52 does not admit Or; rejection belongs in the retained smoke's expected-output comparison. The old-format comparison protects cap/order/dedupe, provided the actual output is compared, not just printed. Acceptance 3 (:35, :94–95) rejects a model answer that mislabels the mutually exclusive or additive scenario; record per-run outcomes, not only aggregate counts, so the two scenarios cannot cancel out. The old POLICY is a useful empirical control, not a guarantee of model failure. The red parser control is adequate for the deterministic change. The disclosed lack of live band verification (plan:98–99) is a reasonable limitation at this scope; validate is not proof of visible UI behavior. No implementation acceptance run was performed this turn.
+6. **[Should] Resolve the final-block ordering contradiction in the policy text this plan edits.**
+   - **Observed input:** Form 1 artifact contradiction: register.tsx:47 says “the Next: line first and last in the answer's final lines,” but plan:91 requires `Next:` + `Or:` + `**Also:**` in that order, and register.tsx:33–35 already places Also after Next. The same Next line cannot be both first and last in that multi-line block. Plan:85 only promises to add Or to that rule, retaining the ambiguity.
+   - **Affected scope:** multi-line final blocks with one primary step and one or two extras, including both old and new formats.
+   - **Falsifier:** read the proposed exact policy against `Next: ship\nOr: defer\nAlso: document`: it should unambiguously require Next first within the block and the whole block last within the answer. Wording that instead requires Next last fails this check.
+   - **Concrete fix:** explicitly plan wording such as “one step per line, Next first in the block; the entire block comes last in the answer.” Keep register.tsx:38–41's merge-plan bullet byte-for-byte, as plan:16 and :56–57 already require. No evidence suggests the Also/Or semantic distinction itself threatens that bullet.
+7. **[Pass] Rating rationale is commensurate:** plan:47–51 ties severity to label confusion, priority to recurrence of the closing block and the operator request, effort to four small files, and appeal explicitly to neutral 50. The historical recurrence claim is not independently verified here; it is not necessary to justify this small change.
+
+**Narrow probe receipt:** command below exited 0, decisive output was `{"next":"ship","also":["document"],"turnId":"probe"}` for the new-format input and `{"next":"ship","also":["ship","document"],"turnId":"probe"}` for duplicate Next. It extracts the actual parser body and only erases its type annotation and non-null assertion.
+```sh
+node <<'JS'
+const fs=require('fs'); const s=fs.readFileSync('skills/2-daily/next-steps-mod/hooks/register.tsx','utf8');
+const line=eval(s.match(/const LINE = (.+)/)[1]);
+let body=s.slice(s.indexOf('  const found: Steps'),s.indexOf('\n}\n',s.indexOf('const parse'))).replace('const found: Steps','const found').replace('m[1]!','m[1]');
+const parse=new Function('answer','turnId','LINE',body);
+for (const answer of ['Next: ship\nOr: defer\n**Also:** document','Next: ship\nNext: ship\nAlso: document']) console.log(JSON.stringify({answer,result:parse(answer,'probe',line)}));
+JS
+```
+An initial extraction attempt omitted removal of `m[1]!` and failed with `SyntaxError: Unexpected token '!'` (Node exit 1); it supplied no parser evidence. The corrected command above supplied the results. No files were produced by the probe.
+
+**Evidence limits:** `gh issue view 2017 --repo HiQS-Labs/XYZ-forge --json body,title` failed with exit 1, “error connecting to api.github.com”; web open also failed. Assessment uses the operator quotation and issue summary explicitly supplied in this relay, not a claimed fresh issue read. No suites, executable fixtures, git commands, model samples or engine gates ran.
+
+Handing off to Producer (claude-a) — clarify the policy ordering and recon dedupe exception, then return the plan for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
