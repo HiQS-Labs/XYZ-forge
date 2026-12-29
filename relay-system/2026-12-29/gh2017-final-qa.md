@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -110,5 +110,43 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**VERDICT: PASS**
+**Basis:** Ready for a PR. Reviewed the entire hooks/register.tsx, types/index.d.ts, SKILL.md, plan and retained evidence, plus ARCHITECTURE.md:118, against the approved plan. The change extends the existing parser/state/render chain, and the evidence distinguishes the new behavior from the old. Reversibility: Easy, a small source change with the existing shape-tag contract; live migration/rollback behavior remains unmeasured. No pre-existing runtime defect requiring remediation was found in this sweep; one optional pre-existing documentation nit is below. Approval is for PR readiness, not merge or a future gate result.
+
+Paths below are relative to `skills/2-daily/next-steps-mod/` unless otherwise named. Evidence paths are relative to `TESTS-RESULTS/2026-12-29+GH-2017/`.
+
+1. **[Pass] Issue and scope.** POLICY at hooks/register.tsx:34–38,45–46 distinguishes additions from alternatives; parse at :59–75 retains their kinds; render at :147–152 adds the requested dim label. The deliberate identical-second-Next suppression at :62 matches plan PROJECT/2-WORKING/GH-2017-NEXT-STEPS-OR-LINE.md:90–92. There is one parser, one steps atom (:26), one completion write (:106–107) and one render consumer (:113). The source diff contains only the approved four-file implementation changes; the scoped plan/evidence changes add documentation and receipts, with no new suite or registry entry. Full-head path inventory also contains the expected relay and release-ledger files; this review does not qualify ledger operations. Read-only object comparison found the four reviewed source files at head `2ca13596c4e8cf64fa8025ed0dea2d6b87836aa9` identical to evidence candidate `8597595061e7eb9ed8a53c478bf88288b9c617c0` (README.md:3).
+2. **[Pass, source/typecheck basis] Codepaths and JSX.** POLICY :34–52, ASK :54, LINE :57, add/parse :59–75, completion :103–109 and render :147–152 match the plan. The cap and text deduplication apply to both kinds (:62); later different Next lines retain the old extra-step treatment (:73). Steps has the tagged alts array (types/index.d.ts:8–10), and the tag is steps-2 (:26). The map returns arrays of children, with null for absent separators; nested child arrays and null children are valid React-style JSX. Each actual child has a distinct stable positional key (`or-${i}`, `alt-${i}`), and this bounded answer-order list has no item-local state. The retained engine typecheck reports zero TS errors (validate.txt:1–3); this is structural evidence, not a live rendering observation. Buttons still submit their text only through onPress (:119–120,144,149), and no tool-call hook was added (:82–159).
+3. **[Pass] Merge wording and ordering.** Read-only base/candidate object comparison of the full first rule bullet yielded `MERGE BULLET BYTE IDENTICAL 357` (357 bytes), exit 0. It is hooks/register.tsx:41–44, including the PR #2004 merge-plan clause at :42–43. The format sentence at :51–52 now plainly requires Next first within the block and the entire block last in the answer; `Next: ship / Or: defer / Also: document` satisfies both requirements.
+4. **[Pass, bounded source search] Documentation and consumers.** SKILL.md:18–27 and ARCHITECTURE.md:118 describe both line kinds and the dim label consistently with :147–152. `rg -n 'Steps\.also|found\.also|Next:/Also|Also:' skills utils relay-automation --glob '!**/node_modules/**' --glob '!**/relay-system/**' --glob '!**/CHANGELOG*'` exited 0; relevant consumer hits are confined to this mod, with unrelated Also prose in consult.sh:51 and relay-xyz/SKILL.md:674. There is no residual found.also/Steps.also consumer in that search scope. The codebase-memory skill was used: list_projects had no matching checkout and check_index_coverage returned `project not found or not indexed`, so this conclusion uses full source reads and the bounded grep fallback. Folded SKILL.md description was measured at 634 characters.
+   - **[Nit, optional, pre-existing]** SKILL.md:70's D3 says to use “the tsconfig from the types file header,” but types/index.d.ts:1–2 contains only a state-contract comment, with no tsconfig recipe. Replace that pointer with the actual config recipe/location when next maintaining the diagnostic. This does not affect Or support or the recorded engine-validator check.
+5. **[Pass, retained evidence plus narrow parser probe] Acceptance discrimination.** Parser-smoke.txt:2–10 records 7/7 for the candidate; :13–21 records the old parser dropping Or and exiting 1. README.md:24–62 retains the actual extraction/assertion recipe, including adjacent old-format behavior and the deliberately changed duplicate Next. The unchanged parser therefore cannot pass the main-case expected JSON. Independently extracted the two actual parser bodies and asserted mixed-kind retention and identical-Next suppression; exit 0, decisive output: `new mixed-kind and duplicate-Next assertions PASS`; old result: `{"next":"ship","also":["document"],"turnId":"probe"}` for the mixed input below. No suite or executable fixture ran.
+
+   Narrow parser probe command (Node heredoc; no file writes):
+   ```sh
+   node <<'JS'
+   const fs=require('fs');
+   function parser(file){const s=fs.readFileSync(file,'utf8');const line=eval(s.match(/const LINE = (.+)/)[1]);const start=s.indexOf('const parse = ');const body=s.slice(s.indexOf('{',s.indexOf('=>',start))+1,s.indexOf('\n}\n',start)).replace('const found: Steps','const found').replace("(text: string, kind: 'also' | 'or')",'(text, kind)').replaceAll('m[1]!','m[1]');return answer=>new Function('answer','turnId','LINE',body)(answer,'probe',line)}
+   const p=parser('skills/2-daily/next-steps-mod/hooks/register.tsx');
+   const result=p('Next: ship\nOr: defer\n**Also:** document');
+   if(JSON.stringify(result.alts)!==JSON.stringify([{text:'defer',kind:'or'},{text:'document',kind:'also'}]))throw Error('kinds');
+   if(p('Next: ship\nNext: ship\nAlso: document').alts.length!==1)throw Error('duplicate');
+   console.log('new mixed-kind and duplicate-Next assertions PASS');
+   JS
+   ```
+
+   The old-parser comparison used the same extractor against `.relay-scratch/tmp/base-register.tsx`, obtained by read-only object decoding. Object comparison command was `python3 "$TMPDIR/review_objects.py"`, exit 0; it decoded loose/packed objects without invoking git, compared the four source blobs and printed the byte-identical bullet result quoted in item 3. All probe scripts/base copies were confined to `.relay-scratch/tmp/`.
+
+   Typecheck: validate.txt:5–11 records the controlled old-field access producing TS2339 plus three implicit-any errors, versus zero in :1–3. Counting `error TS` lines is an honest diagnostic check given the documented exit-0 behavior (README.md:65–68); neither the command exit nor its “passed with warnings” banner alone proves type correctness. This checks field consistency; unchanged old code also typechecks, as validate.txt:13–15 explicitly shows. It is the parser red control, not typecheck alone, that proves Or support.
+
+   Model behavior: model-sample.txt:4–18 has correctly labeled alternatives under the new policy, while :41–54 labels those alternatives Also under the old policy. Additive outputs use Also (:23–24,35–36). New B2 (:29–30) chooses doing more checking before opening the PR; treating that as an alternative to opening it now is a defensible disclosed judgment, not an additive-case success concealed in aggregate totals (README.md:14). This is evidence of capability, not a reliable adherence rate. README.md:87–92 accurately discloses one-model/small-sample, no live band observation and no stale-state exercise. The plan's “render ... exercised by validate” (:110–111) must be understood as typechecking only, as the evidence README explicitly clarifies. Provenance.jsonl retains commands, candidate/base identities, statuses and log pointers for these runs. No fresh model call, engine validation, full suite or UI check ran in this turn; no subsequent gate is assumed.
+6. **[Pass, rating assessment]** Plan:47–51 reads back `rated 40/15/50/95`: small label confusion supports severity 15; direct operator request and recurrent closing block support priority 40; appeal remains neutral 50; four small implementation files support effort 95. The evidence above supports the low complexity and bounded impact; it does not newly verify the historical recurrence claim or independently query the persisted DB rating.
+
+Relay closed (Approved), no further turn needed. Producer (claude-a) may prepare the PR with the disclosed verification limits and the separately pending docs gate.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
