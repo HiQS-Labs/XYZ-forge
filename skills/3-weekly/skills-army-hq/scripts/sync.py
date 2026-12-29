@@ -347,7 +347,8 @@ def reconcile(root, state, config, found, adopt=(), migrate=(), migrate_from=Non
                     shared.require(source and path.resolve(strict=True) == Path(source).resolve(strict=True),
                                    f"Migration must match the explicitly selected local source: {path}")
                     if name not in migrate_from:
-                        shared.require(shared.digest(path.resolve()) == found[name]["digest"],
+                        linked = path.resolve()
+                        shared.require(shared.digest(linked, shared.package_info(linked)[1]) == found[name]["digest"],
                                        f"Migration source differs from copied payload: {path}")
                     changes.append({"migrate": key, "previous": current})
             if current != wanted:
@@ -441,14 +442,16 @@ def main(argv=None):
             shared.require(separator and raw, "--migrate-from requires SKILL=LOCAL_SOURCE")
             shared.safe_name(name)
             source = Path(raw).expanduser().resolve(strict=True)
-            shared.require(name not in migrate_from and shared.skill_info(source)["name"] == name,
+            shared.require(name not in migrate_from
+                           and shared.skill_info(source, require_folder_name=False)["name"] == name,
                            "Duplicate or mismatched alternative source")
             # The prior instructions may differ from the new copy. Only inspect its
             # identity here: explicit selection retires a link, never copies its payload.
             run = shared.subprocess.run(["git", "--no-optional-locks", "-C", str(source),
                                          "rev-parse", "--show-toplevel"], text=True, capture_output=True)
-            shared.require(run.returncode == 0 and shared.within(source, Path(run.stdout.strip()).resolve()),
-                           "Alternative source must be a skill folder inside a local Git repo")
+            top = Path(run.stdout.strip()).resolve() if run.returncode == 0 else None
+            shared.require(top and (source == top or source.name == name and shared.within(source, top)),
+                           "Alternative source must be a skill folder inside a local Git repo, or its top folder")
             migrate_from[name] = str(source)
         shared.load(root)
         with shared.locked(root) if apply else contextlib.nullcontext():

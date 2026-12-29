@@ -72,6 +72,13 @@ mismatch the audit then reports.
 - **Copy, then link.** `intake.py add|update` copies the source skill folder into
   `Deployed Skills/<name>/`, a real folder and not a link. Apps read it through symlinks
   (`~/.claude/skills/<name>` → `Deployed Skills/<name>`). Nothing links back to the source.
+- **A repository that is one skill works too (GH-2011).** When `SKILL.md` is at the top of a repository,
+  pass the repository folder. The copy takes the skill's `name`, whatever the clone is called. Only files
+  Git tracks are copied, with any local edits. `.git` always stays behind. So do untracked and ignored
+  paths, and a `NOT copied` line on stderr names those; no line means there were none. Read it: a file
+  you meant to ship needs `git add` first.
+  Submodules, an untracked `SKILL.md` and links to a path that stays behind are refused. A nested skill
+  folder is still copied whole, untracked files included.
 - **Provenance is recorded per copy.** `intake.py list` and `sync.py --status` print, on stderr,
   `<name>: copy at <path> (recorded source <source> @ <rev>); linked from: <targets>`;
   `catalog.md` also records provenance and enabled-target link status.
@@ -190,6 +197,7 @@ ROOT="${XYZ_SKILLS_ROOT:-$HOME/git-pulse-sync/Deployed Skills}"   # this device'
 python3 "$ROOT/intake.py" --root "$ROOT" list
 python3 "$ROOT/intake.py" --root "$ROOT" add /path/to/local-repo/skills/example
 python3 "$ROOT/intake.py" --root "$ROOT" --apply add /path/to/local-repo/skills/example
+python3 "$ROOT/intake.py" --root "$ROOT" add /path/to/one-skill-repo              # SKILL.md at the top of the repository
 python3 "$ROOT/intake.py" --root "$ROOT" --apply update example
 python3 "$ROOT/intake.py" --root "$ROOT" --apply update example --source /new/repo/skills/example
 python3 "$ROOT/intake.py" --root "$ROOT" --apply remove example

@@ -331,3 +331,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: gate
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1383
 - **date**: 2026-12-21
+
+## Match Git's file list to names on disk as raw bytes, with composition off
+- **cue**: using `git ls-files -z` (or `git status -z`) output to decide which files on disk to copy, hash or leave out, on macOS
+- **lesson**: read the output as bytes, decode it with `os.fsdecode`, and pass `-c core.precomposeunicode=false`. Python's text mode turns a carriage return in a name into a line feed, and Git's macOS default returns a decomposed accent composed. In both cases the name no longer matches the one on disk, so an exclusion silently misses the file and it is copied.
+- **evidence**: `TESTS-RESULTS/2026-12-28+GH-2011/manual-check-new-scripts.txt`, section 7: the unmodified script copies no private file, the "normalised names" mutant copies the accented one and the "text-mode names" mutant copies the carriage-return one.
+- **confidence**: medium. Edit verdicts: composition off `helped` and raw bytes `helped` (each removed alone in its own mutant, with a clean control). One machine, one task.
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/2011
+- **date**: 2026-12-28

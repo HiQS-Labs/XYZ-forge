@@ -1,0 +1,118 @@
+init: exit=0 | {"operation": "init", "root": "<work>/collection", "manager": "<work>/forge/skills/skills-army-hq", "apply": true}
+== 1 real repository
+preview add: exit=2 collection has it: False | skills-army-hq: Expected regular file: <real>/.xyz-forge-revision
+apply add: exit=2 | skills-army-hq: Expected regular file: <real>/.xyz-forge-revision
+copied files == tracked files: False 14 tracked
+receipt: {'source': 'None', 'repository': 'None', 'dirty': 'None'} digest matches: False
+status line: []
+sync --status line: []
+update, no change: exit=2  | skills-army-hq: No source receipt; provide --source
+== 2 fixture top with private and stray files
+exit 2
+stderr: ['skills-army-hq: Expected regular file: <work>/some-clone/.xyz-forge-revision']
+copied: None
+PRIVATE bytes in copy: []
+folders in copy: []
+dirty with only untracked files: None
+tracked edit, update: exit 2 new bytes: False mode: None backup: 0 dirty: None
+clean copy dirty: None -> after a tracked edit: None
+== 3 clone folder already named like the skill; linked worktree
+add: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/x/same-name
+copied: None
+worktree add: exit=2 | skills-army-hq: Expected regular file: <work>/wt-linked/.xyz-forge-revision
+copied: None
+== 4 nested skill keeps its rule and digest
+add: exit=0 | {
+copied: ['SKILL.md', 'a/b.txt', 'untracked.txt'] digest: 944e115316b0808e11b4e71dbc162c6851e1e5877983cba0a09c151bd01c8d00
+clean projection (compatibility control): exit=0 | 932a9eaa2887bf2b90dffd27db6a2fdf7d7d60a2a5fccb0ff2f002928e53e823 ['.git', '.gitignore', '.xyz-forge-revision', 'LICENSE', 'LICENSE-COMMERCIAL.md', 'MANIFEST.txt']
+projection with a stray file: exit=0 | 875d21b047fb8d1d4951543861565f3cbfa6f0aa046b936cacc9a5bacd6e0512 ['.git', '.gitignore', '.xyz-forge-revision', 'LICENSE', 'LICENSE-COMMERCIAL.md', 'MANIFEST.txt']
+   copied: ['README.md', 'SKILL.md', 'scripts/LICENSE', 'scripts/intake.py', 'scripts/sync.py', 'targets.json']
+projection with a bad manifest: exit=2 | skills-army-hq: Folder/name mismatch: some-mini != fixed-mini
+== 4b init
+clean projection clone: exit=0 | {"operation": "init", "root": "<work>/c-clean projection clone", "manager": "<work>/p1", "apply": true}
+   created: True stray: False .git: False entries resolve: [True, True]
+stray file: exit=0 | {"operation": "init", "root": "<work>/c-stray file", "manager": "<work>/p2", "apply": true}
+   created: True stray: True .git: False entries resolve: [True, True]
+untracked scripts/sync.py: exit=0 | {"operation": "init", "root": "<work>/c-untracked scripts-sync.py", "manager": "<work>/p3", "apply": true}
+   created: True stray: False .git: False entries resolve: [True, True]
+projection clone named like the skill: exit=0 | {"operation": "init", "root": "<work>/c-projection clone named like the skill", "manager": "<work>/named/skills-army-hq", "apply": true}
+   created: True stray: False .git: True entries resolve: [True, True]
+declared name differs, sync.py absent, preview: exit=2 | skills-army-hq: Expected regular file: <work>/renamed-False/.xyz-forge-revision
+   apply: exit=2 created: False entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/renamed-False/.xyz-forge-revision
+declared name differs, both scripts, preview: exit=2 | skills-army-hq: Expected regular file: <work>/renamed-True/.xyz-forge-revision
+   apply: exit=2 created: False entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/renamed-True/.xyz-forge-revision
+declared name right, other folder name, plain repository: exit=2 entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/any-folder/.xyz-forge-revision
+   report on init: []
+== 4c update the installed manager from a projection clone
+before: ('386933a5ceab', [True, True])
+update, sync.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, sync.py untracked, apply: exit=0 | {
+   manager: ('5c44c2331b25', [True, True])
+update, intake.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p4 @ febe175c7249 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, intake.py untracked, apply: exit=0 | {
+   manager: ('408ef456aae8', [True, True])
+update, script tracked again: exit=0 | {
+   manager: ('5c44c2331b25', [True, True])
+update, projection, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+   apply: exit=0 | {
+   manager unchanged: False
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, projection, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+   apply: exit=0 | {
+   manager unchanged: False
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, plain repository, intake.py deleted, preview: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   apply: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   manager unchanged: True
+   restored, apply: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   manager works: True [True, True]
+update, plain repository, sync.py deleted, preview: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   apply: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   manager unchanged: True
+   restored, apply: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
+   manager works: True [True, True]
+update, nested folder, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 1d196d421cac into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+   apply: exit=0 | {
+   manager unchanged: False
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, nested folder, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 1d196d421cac into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+   apply: exit=0 | {
+   manager unchanged: False
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+no Git, name matches: exit=0 | {"operation": "init", "root": "<work>/c-n1", "manager": "<work>/nogit/skills-army-hq", "apply": true}
+no Git, projection archive: exit=0 | {"operation": "init", "root": "<work>/c-n2", "manager": "<work>/nogit/mini-main", "apply": true}
+== 5 refusals at a repository top (preview, then apply leaves nothing)
+absolute: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/bad-absolute
+   apply exit 2 copied: False
+external: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/bad-external
+   apply exit 2 copied: False
+dangling: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/bad-dangling
+   apply exit 2 copied: False
+cyclic: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/bad-cyclic
+   apply exit 2 copied: False
+untracked SKILL.md: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/no-md
+submodule: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/has-sub
+link to ignored file: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-out
+link through an ignored link: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-hop
+link through an ignored folder: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-via
+same link, folder tracked: exit=2 copied link: False | skills-army-hq: Select a skill folder inside the repository: <work>/link-ok
+link that leaves the clone folder and returns: exit=2 | skills-army-hq: Expected regular file: <work>/link-back/.xyz-forge-revision
+link through an alias and an ignored folder, preview: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-alias
+   apply: exit=2 copied: False | skills-army-hq: Select a skill folder inside the repository: <work>/link-alias
+same link, folder tracked: exit=2 copied link: False | skills-army-hq: Select a skill folder inside the repository: <work>/link-alias-ok
+mismatched folder, no Git: exit=2 | skills-army-hq: Expected regular file: <work>/no-git-mismatch/.xyz-forge-revision
+nested name mismatch: exit=2 | skills-army-hq: Expected regular file: <work>/many/skills/wrong/.xyz-forge-revision
+== 6 sync
+target: exit=0 | {
+--migrate, source bytes differ: exit=0 link -> <work>/some-clone previous=None []
+--migrate, source matches: exit=0 link -> <work>/some-clone previous=None []
+--migrate-from, another source: exit=2 link -> <work>/x/same-name previous=None ['skills-army-hq sync: Folder/name mismatch: other != same-name']
+--migrate-from, right source: exit=2 link -> <work>/x/same-name previous=None ['skills-army-hq sync: Alternative source must be a skill folder inside a local Git repo']
+plain sync link wp-plugin-updates -> None
+plain sync link nested -> <work>/collection/nested
+status exit 0 errors []
+work: gh2011 removed
