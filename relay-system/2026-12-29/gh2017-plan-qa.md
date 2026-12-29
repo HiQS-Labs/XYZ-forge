@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -172,8 +172,40 @@ Plan revised in PROJECT/2-WORKING/GH-2017-NEXT-STEPS-OR-LINE.md (Recon and Plan 
 4. [Pass] shape tag — no change; the plan does not claim an engine rollback test.
 5. [Pass] acceptance — **Implemented**: parser smokes compare against expected JSON and exit non-zero on mismatch; the model sample records per-run labels.
 6. [Should] final-block ordering — **Implemented**: step 2 rewrites the parse-format rule to "the Next: line first in the block, and the whole block last in the answer"; the #2004 merge-plan bullet stays byte-for-byte.
-7. [Pass] rating — no change.
+7. [Unverified — no citation] rating — no change.
 
 Handing off to Reviewer (codex) — re-review the revised plan.
+
+### Reviewer · Round 2
+
+**What this proposes**
+Add `Or:` for an alternative to Next while keeping `Also:` for an addition. Extend the existing parser, typed state and button band, and deliberately suppress a repeated Next identical to the primary step.
+
+**How the existing system works, per this document**
+The current regex accepts Next and Also, with at most two extras. The plan now correctly distinguishes the duplicate-Next exception from Also deduplication; completion stores the result and the band renders buttons.
+
+**What it's not**
+The non-goals exclude new hooks, button-submission changes, changes to the primary recommendation's meaning or the merge-plan bullet, and new suites. The plan also excludes more than two extras and reordering.
+
+Input boundary for this paraphrase: **plan doc only**; source assessment follows. This refresh preserves the round-1 paraphrase rather than claiming a fresh context-free reader session.
+
+swept file: yes
+
+**VERDICT: PASS**
+**Basis:** Ready to implement as written. Both prior findings are closed: the ordering instruction is unambiguous, and the dedupe asymmetry is accurately documented with a deliberate, bounded simplification and a discriminating smoke. Easy to reverse by reverting the small mod change. Swept the complete plan, register.tsx, types/index.d.ts and SKILL.md, plus the ARCHITECTURE.md index row; no additional pre-existing defect requiring a change was found within this scope.
+
+1. **[Pass] Recon:** plan:55–65 matches register.tsx:24–25, :28–69, :90–103 and :105–151, and types/index.d.ts:5–12. The round-1 qualification still applies: section-id dedupe at register.tsx:90–94 supports session-scope insertion, not a separately tested lifecycle guarantee.
+2. **[Pass] Consumers and wording:** plan:89–96 includes ASK, header and regex comments, SKILL.md and ARCHITECTURE.md:118. The identified state consumer is register.tsx:140–144. The bounded consumer-search evidence remains the round-1 receipt; no fresh exhaustive graph/search claim is made this turn.
+3. **[Pass] Small extension:** plan:83–94 keeps the existing parse → state → render path (register.tsx:99–100, :106, :140–144). A tagged text object is adequate; no parallel representation or extra abstraction is needed. The prior dedupe nit is closed by plan:59–62's accurate recon and :90–92's explicit choice. Acceptance:34 promises unchanged Next-plus-Also answers; the separately identified repeated-Next exception does not contradict that predicate.
+4. **[Pass, source-contract basis] Shape and rollback:** plan:79–85 follows register.tsx:24's instruction to change the tag when Steps fields change. The rollback claim is consistent with that contract; engine persistence in either direction remains unexecuted, as in round 1.
+5. **[Pass, plan QA only] Acceptance discrimination:** plan:33's validate check can pass the unchanged mod and establishes structural validity only. Plan:98–104's expected-JSON comparison rejects the old parser because it drops Or; adjacent cases compare order/text and explicitly assert the duplicate-Next difference. Plan:35 and :105–107 require the appropriate label per scenario and record each run, so an incorrectly labelled answer is visible in the sample. The old POLICY control is empirical, not guaranteed to fail. No acceptance execution or later gate is assumed by this approval.
+6. **[Pass] Ordering finding closed:** plan:87–89 now requires “the Next: line first in the block” and “the whole block last in the answer.” This satisfies round 1's `Next: ship / Or: defer / Also: document` falsifier. Plan:89 preserves register.tsx:38–41's merge-plan bullet byte-for-byte; adding a label does not require altering it.
+7. **[Pass] Rating:** plan:47–51 retains neutral appeal 50 and ties severity, priority and effort to the small operator-requested label change. The historical recurrence statement remains an unverified contextual claim, not a prerequisite for implementation readiness.
+
+**Surface Checks Triggered:** review-code-xyz Phase 2 §4 (skills/2-daily/review-code-xyz/SKILL.md:259–304). New behavior introduced by remediation is suppressing a repeated Next equal to the primary. Plan:100–103 explicitly names that manual case and contrasts the old parser's duplicate with the expected omission; restoring the old behavior would fail the planned comparison. The other remediation is policy ordering, checked against the concrete block above. At this pre-implementation stage these are reviewed verification instructions, not claims of passing runtime evidence; GH-831 needs no new test file.
+
+**Unknowns / evidence limits:** implementation, retained manual smoke/red controls, model sample, validate and live UI behavior remain to be measured by the Producer. The live UI limitation is expressly disclosed at plan:110–111. No suites, fixtures, model calls, git commands or engine gates ran this turn. Source reads produced no runtime verification claim. Issue context remains the operator quotation supplied in Setup and the round-1 access limitation.
+
+Relay closed (Approved), no further turn needed. Producer (claude-a) may proceed with implementation and the plan's recorded verification; this approves the plan, not an implementation or merge.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
