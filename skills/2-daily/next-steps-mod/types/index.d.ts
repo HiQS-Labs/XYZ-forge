@@ -5,8 +5,9 @@
 export type Steps = {
   /** The one recommended step (the answer's `Next:` line), or null when it had none. */
   next: string | null
-  /** Up to two alternatives (the answer's `Also:` lines). */
-  also: string[]
+  /** Up to two more steps, in answer order: `also` = do as well as Next (`Also:` line),
+   *  `or` = do instead of Next (`Or:` line). */
+  alts: { text: string; kind: 'also' | 'or' }[]
   /** The turn the steps came from. */
   turnId: string
 }
