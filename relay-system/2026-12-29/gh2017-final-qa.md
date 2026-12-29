@@ -215,4 +215,13 @@ Paths below are relative to skills/2-daily/next-steps-mod/; evidence paths are r
 
 Relay closed (Approved), no further turn needed. Producer may continue PR review with the disclosed verification limits; this does not authorize merge or qualify any pending docs gate.
 
+
+### Attestation · relay-drive — 2026-12-29T23:58:08Z
+task: RELAY-gh2017-final-qa-r2
+reviewer: codex
+status: Approved
+reviewed-head: 9691ab41873fdb73e66386dcf3d6c2bf3f41cbe3
+added-range: 22924+6246
+added-sha256: 059a1d03f923392ccf990cddea3170da0d33840806dc29fee8abf771e3adf7f6
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
