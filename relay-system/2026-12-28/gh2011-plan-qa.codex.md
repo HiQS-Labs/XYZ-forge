@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -208,8 +208,38 @@ Handing off to Producer claude-a to cover both Git-backed init cases in the plan
 
 - [Blocker] second listing for Git-backed init — **Implemented.** Step 3 now puts the digest and the repeat check in one helper that `source_record` and `init` both call. Without `.git` it runs no Git command. The insertion control covers both callers.
 - [Should] manager completeness — **Implemented.** `init`'s existing check also refuses when either manager script is left out. Rows added for a clean projection clone, a stray file, an untracked `scripts/sync.py`, and both Git-free forms.
-- [Pass] items — noted. The bytes change stays local to the listing. Red controls are planned here and will be run and recorded before final review.
+- [Unverified — no citation] items — noted. The bytes change stays local to the listing. Red controls are planned here and will be run and recorded before final review.
 
 Handing off to Reviewer codex: verify these two dispositions, then give a verdict.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Install tracked working files under the declared skill name. Share a post-digest membership check across intake and manager initialization, and allow both migration modes to recognize a repository root.
+
+**How the existing system works, per this document**
+
+Recon describes a name check followed by a repository boundary check. Projection exclusions already travel through hashing and copying. Automatic migration compares bytes while explicit migration checks identity.
+
+**What it's not**
+
+Non-goals exclude nested cleanup, submodules, downloads, deployment and new suites. Step 3 omits locking. I infer a stable index during import, as concurrent index changes are unspecified.
+
+Written before opening implementation sources this round, with the relay and router excerpt already visible.
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Both round-two findings are resolved in the plan. The shared check covers both copy paths without adding a second importer. This approves the plan only. I read the seeded sources directly because the graph covers another checkout. No suites, fixtures or implementation mutations ran this turn.
+
+- [Pass] Plan:116–121,148–149,155–157 covers the two initial hashes (intake.py:216,733), the manager entries (731–732,750–753) and both offline forms. Keep the separate insertion controls for add and init. A persistent addition before hashing changes the second listing. After hashing, changed payload bytes fail staging (646–650). This assumes a stable index, with no locking guarantee.
+- [Nit] Correct the old result at plan:148 when recording evidence. An on-disk untracked scripts/sync.py passes intake.py:732 and is copied by 646–648 because it is outside the six exclusions (26–28,134–144). The broken link describes a partially fixed candidate with filtering enabled and the completeness check removed. Use that mutation for the red control, then require refusal before creation and two resolving links after tracking the scripts. No other pre-existing plan defects found.
+- [Pass] Recon and caller coverage fit intake.py:134–159,200–216,253–264,327,496–504,687,801–822 and sync.py:296,344–352,374–395,444–452. Plan:109–128 keeps nested keys and clean projection exclusions intact. Match directory listings without their trailing slash and check excluded link hops as well as the final resolved path (intake.py:165–170). Keep the two refusal diagnostics pinned at test/gh620-skills-army-mini-sync.sh:167–181.
+- [Pass] Plan:135–153 distinguishes installed files, stderr and receipt provenance (intake.py:384–389, sync.py:474–475), backup contents, link diagnostics and fresh migration targets. Nested, clean projection, bad manifest and offline controls can pass unchanged. Plain sync can pass on a preinstalled copy, so retain the add prerequisite. The changed-source and wrong-selection checks exercise distinct branches (sync.py:347–352). Record actual red controls and provenance as planned at 130,155–157 before implementation sign-off.
+- [Pass] Easy rollback and the priority rationale fit the clean refusal and ordinary installed copies (plan:35–37,85–87,159–167). The limited search supports leaving the trend unknown. I did not independently repeat it.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
