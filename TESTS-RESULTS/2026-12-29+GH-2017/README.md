@@ -33,7 +33,7 @@ B2 or · B3 also); typecheck still shows 0 `error TS` lines ([validate.txt](vali
 ## How it was run
 
 **Parser smoke.** `parser-smoke.js` reads a `register.tsx`, pulls out the real `LINE` regex and the
-`parse` body (strips only the two type annotations and the `!` assertion), runs seven inputs, compares
+`parse` body (strips only the two type annotations and the `!` assertion), runs nine inputs, compares
 each with the expected JSON, and exits 1 on any mismatch. Old and new results are normalised to
 `{next, extras: [{text, kind}]}` (old `also` strings count as kind `also`).
 
