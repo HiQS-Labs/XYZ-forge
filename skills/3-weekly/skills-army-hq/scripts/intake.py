@@ -147,11 +147,12 @@ def package_info(folder):
     """Recognize a normal skill folder, a skill at the top of its repository, or a generated projection."""
     info = skill_info(folder, require_folder_name=False)
     at_top = os.path.lexists(folder / ".git")
+    untracked = root_ignores(folder) if at_top else frozenset()
+    needed = ["SKILL.md"] + (["scripts/intake.py", "scripts/sync.py"] if info["name"] == "skills-army-hq" else [])
+    lacking = [rel for rel in needed if not (folder / rel).is_file() or not untracked.isdisjoint({rel, os.path.dirname(rel)})]
+    require(not lacking, f"The copy would lack a needed file (missing, or not tracked by Git): {lacking} in {folder}")
     if folder.name == info["name"] and not at_top:
         return info, frozenset()
-    untracked = root_ignores(folder) if at_top else frozenset()
-    needed = {"SKILL.md"} | ({"scripts", "scripts/intake.py", "scripts/sync.py"} if info["name"] == "skills-army-hq" else set())
-    require(needed.isdisjoint(untracked), f"Not tracked by Git, so the copy would lack it: {sorted(needed & untracked)} in {folder}")
     if at_top and not os.path.lexists(folder / ".xyz-forge-revision"):
         return info, untracked
     revision = regular_bytes(folder / ".xyz-forge-revision").decode("utf-8")
@@ -188,13 +189,15 @@ def snapshot(folder, ignored=()):
                     raise DeployError(f"Dangling/cyclic payload link: {path}") from exc
                 require(within(resolved, folder.resolve()) and resolved not in path.parents,
                         f"External/cyclic payload link: {path}")
-                end, step = resolved.relative_to(folder.resolve()), Path(rel).parent
-                passed = {end, *end.parents}
-                for part in Path(target).parts:
-                    step = Path(os.path.normpath(step / part))
-                    passed.add(step)
-                require(not any(stop.as_posix() in ignored for stop in passed),
-                        f"Payload link to a path that is not copied: {path}")
+                if ignored:
+                    top, step, passed = folder.resolve(), path.parent.resolve(), [resolved]
+                    for part in Path(target).parts:
+                        passed.append(Path(os.path.normpath(step / part)))
+                        step = passed[-1].resolve()
+                    for stop in passed:
+                        inside = stop.relative_to(top) if stop == top or within(stop, top) else None
+                        require(inside is not None and not any(p.as_posix() in ignored for p in (inside, *inside.parents)),
+                                f"Payload link to a path that is not copied: {path}")
                 entries[rel] = {"kind": "link", "text": target, "mode": stat.S_IMODE(mode)}
                 if resolved.is_dir():
                     directory_edges[Path(base).resolve()].append(resolved)
@@ -221,8 +224,12 @@ def snapshot(folder, ignored=()):
     return entries
 
 
+def entries_digest(entries):
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
+
+
 def digest(folder, ignored=()):
-    return hashlib.sha256(json.dumps(snapshot(folder, ignored), sort_keys=True).encode()).hexdigest()
+    return entries_digest(snapshot(folder, ignored))
 
 
 def source_digest(folder, ignored):
@@ -685,7 +692,8 @@ def stage_payload(root, source, before, after, name=None, ignored=()):
     stage.mkdir(parents=True)
     if source is not None:
         source = Path(source)
-        accepted = snapshot(source, ignored)  # copy these paths only: a file that appears now must not be staged
+        accepted = snapshot(source, ignored)  # copy these paths only: a file that appears later must not be staged
+        require(entries_digest(accepted) == after, "Source changed before staging")
         def exclude(current, names):
             above = Path(current).relative_to(source)
             return [item for item in names if (above / item).as_posix() not in accepted]
@@ -773,7 +781,6 @@ def main(argv=None):
                 return 0
             source = Path(__file__).resolve().parent.parent
             info, ignored = package_info(source)
-            require((source / "scripts" / "sync.py").is_file(), "Manager is incomplete: missing scripts/sync.py")
             initial_digest = source_digest(source, ignored)
             require(not within(root, source) and not within(source, root) and root != source, "Source/collection overlap")
             if (root / STATE).exists():
