@@ -63,43 +63,46 @@ Opus reported preliminary observations for two Pacific days. Treat counts as hyp
 
 1. **Trigger.** Only a literal `-ledger` or `--ledger`. Run after Step 5, reading GitHub only. Without the flag: no lookup, no write, and Steps 0–5 unchanged.
 2. **Day.** Zone is the operator's stated zone, else `XYZ_LEDGER_TZ`, else `America/Los_Angeles`. Fix the date once and convert local midnight to next local midnight into a UTC range, start included and end excluded. Record an "as of" time. If the date has changed before a write, stop this step.
-3. **Find the ledger.** Match the exact title `Daily Work Ledger — YYYY-MM-DD` in any state, using title search **and** the paged REST issue list since day start, because search can lag. The lowest number wins. Before concluding absence, paginate all issues in all states without a since filter, excluding PRs. A ledger can be created in advance.
-4. **Outcomes.** Only work this session observed done, dated today, each with a link or SHA and the state reached: implemented, tested, PR open, merged or released. Earlier-day, claimed or inferred work stays out.
+3. **Find the ledger.** Match the exact title `Daily Work Ledger — YYYY-MM-DD` in any state, using title search **and** the paged REST issue list since day start, because search can lag. The lowest number wins. Follow daily-planner's full all-state fallback on a saturated search page. Exclude PRs. Repeat search and non-indexed REST since day start immediately before and after creation. A result missed by both sources can race with creation.
+   Limit discovery and duplicate comment reads to 40 pages total, activity to 80 requests including pagination, with a 60-second total step budget and finite request timeouts. Stop on caps, rate limits or timeouts. Incomplete discovery or comment reads forbid writes. Activity gaps permit verified subsets only.
+4. **Outcomes.** Only current-repo work this session observed done, dated today, each with a link or SHA and the state reached: implemented, tested, PR open, merged or released. Earlier-day, claimed or inferred work stays out.
 5. **Activity.** The account is `gh api user` and must be type `User`; otherwise skip activity and say so. Sources, all paged:
    - items: `issues?state=all&since=<start>`, plus any PR named by `pulls/comments?since=<start>`;
    - opened, closed, reopened, merged and commented: item author and timeline actor;
    - reviews and inline replies: `pulls/N/reviews` and `pulls/comments`;
    - commits: GraphQL branch history by account ID, with author timestamps inside the day (history filters may use commit time, report any gaps), one entry per SHA.
 
-   Match on login or account ID, never display name. Write one line per issue, PR or branch. Leave out the ledger issue itself, or every rerun would add its own comment as new activity.
-6. **Coverage line.** Always name failed or partial reads and the fixed limits: unpushed commits, deleted branches and commits whose email is not linked to the account. A failed read is never shown as zero.
-7. **Create.** Only if absence is proven, there is something to record, the repo is the current one and permission to open an issue is established. Recheck just before creating and list again after. Never close a duplicate. A held, closed or locked ledger gets a draft only, never a replacement.
+   Match on login or account ID, never display name. Use REST user.node_id for GraphQL CommitAuthor.id. Filter created_at for creation, timeline actions and inline comments, submitted_at for reviews and authoredDate for commits against the half-open local day through the as-of instant. Check nested pageInfo.hasNextPage. Since filters on updates alone are insufficient. Write one line per issue, PR or branch. Exclude all same-day ledgers and held items, or every rerun would add its own comment as new activity.
+6. **Coverage line.** Always name failed or partial reads and the fixed limits: commit-time windows that miss different author dates, fork heads, unpushed commits, deleted branches and commits whose email is not linked to the account. A failed read is never shown as zero.
+7. **Create.** Only if absence is proven, at least one publishable entry exists (coverage alone never qualifies), the repo is the current one and permission to open an issue is established. Confirm GraphQL Repository.viewerCanCreateIssues, hasIssuesEnabled, isArchived and visibility, Issue.locked/state and Part 2 comment permission separately. Unknown access or visibility holds the affected write. Use a neutral date/zone description with no labels, claims or checklist. Recheck just before creating and list again after. Never close a duplicate. A held, closed or locked ledger gets a draft only, never a replacement.
 8. **Two comments, both written under Part 2's authorization, disclosure and read-back rules.** This is the one exception to Step 4's single-writer rule.
    - Outcomes: `<!-- end-session-ledger: <session-key>:YYYY-MM-DD -->`, one per session. Skip an entry whose link and state already appear in this account's marked comments on any same-date ledger.
    - Activity: `<!-- end-session-activity: <login>:YYYY-MM-DD -->`, one per account per day, headed "Participation, not outcomes". Merge new entries into the old list so a partial read never shrinks it. If two exist, update the lowest ID and report the other.
-   - A marker counts only on line 1 of a comment by this account. If nothing but the "as of" time changed, write nothing.
+   - A marker counts only on line 1 of a comment by this account. With no new facts make no write, even if coverage deteriorates. Report gaps locally.
 9. **Disclosure.** This repo's activity only. No comment text, local paths, device names or bare @mentions. Work from a private repo stays out of a public ledger.
 10. **Preview, holds, failure.** Preview runs the same reads and shows drafts, including the proposed issue. Recheck holds before each write. After an uncertain write, read back once, report `unknown` and do not retry. Activity never creates owed work, ticks or questions.
 
 ## Risks and rollback
 
-- **Easy to undo:** revert the two Markdown files. Comments already posted stay, and the planner ignores them because their markers are not claim markers.
+- **Easy to undo:** revert the two Markdown files and re-sync the reverted skill via skills-army-hq. Comments already posted stay, and the planner ignores them because their markers are not claim markers.
 - **Accepted:** GitHub edits are not atomic, so two sessions can overwrite the activity comment; the next run rebuilds it. Two sessions can also create two ledgers; the lowest number wins. Links add cross-references on the linked items.
 
 ## Prerequisites
 
-- Move the prototype edit from the primary checkout to the task branch. The deployed skill already holds the prototype text, so refresh it through `skills-army-hq` after merge, never by hand.
+- Implement directly against the task branch base. The prototype is historical context only. The deployed skill already holds the prototype text, so refresh it through `skills-army-hq` after merge, never by hand.
 - The operator’s wider request is recorded in #2013. Checkout manifest GH-2013 is private.
 - T3 confirmed Opus 5.6 and Neon 4 at high effort. Use T3 for model dispatch and retain relay-format reviews.
 
 ## Ordered work and acceptance
 
-1. Rewrite Step 5L and align the description, Authority, Step 0 and Step 6 text. → expect a diff limited to `-ledger` wording, and a description within 1,024 characters and 150 words (prototype: 926 and 143).
+1. Add Step 5L and align description, steps table, Authority, Steps 0/4.3/5/6 and both single-writer statements. Explicitly override Part 2 rows 1 and 6 for dated creation and closed-ledger holds, and substitute the two markers in its comment mechanics. → expect a diff limited to `-ledger` wording, and a description within 1,024 characters and 150 words (prototype: 926 and 143).
 2. Update the `ARCHITECTURE.md` row. → expect `utils/pdda/pdda.sh run` to report no new errors.
 3. Paper walkthrough by a fresh reader who has only the skill text and scenarios: no flag, preview, existing ledger, missing ledger, failed lookup, held ledger, second session, rerun, date change, and private work with a public ledger. → expect the decision above, with the sentence quoted, for each.
 4. Run the reads against Dec 22 and Dec 24 and compare with the event feed. → expect matching merges, comments and reviews, and non-empty input on both sides.
 5. Run one live `--preview -ledger`. → expect both drafts and a coverage line, with issue and comment counts unchanged. A real post needs the operator's go-ahead; until then report live posting as untested.
 6. Save results and `provenance.jsonl` under `TESTS-RESULTS/2026-12-28+GH-2013/`, replacing the prototype's review. Then get Neon 4 build review on the final commit before the PR. → expect approval of that exact commit.
+
+7. Use Refs #2013 while deployed-copy acceptance is outstanding. After merge the orchestrator syncs just this skill via skills-army-hq and checks byte equality against the merged source.
 
 **Red controls, recorded manually with no new suite:**
 
