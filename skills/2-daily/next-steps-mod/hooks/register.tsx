@@ -70,7 +70,8 @@ const parse = (answer: string, turnId: string): Steps => {
     if (!text) continue
     const tag = m[1]!.toLowerCase()
     if (tag === 'next' && found.next === null) found.next = text
-    else add(text, tag === 'or' ? 'or' : 'also')
+    // Extra steps count only after the Next: line: an earlier Also:/Or: is prose, not the block.
+    else if (found.next !== null) add(text, tag === 'or' ? 'or' : 'also')
   }
   return found
 }

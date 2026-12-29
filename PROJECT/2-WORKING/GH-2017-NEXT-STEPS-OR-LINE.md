@@ -26,7 +26,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved by Codex (round 2); implemented; manual checks pass (TESTS-RESULTS/2026-12-29+GH-2017/); final QA approved by Codex (round 1). | Docs gate and PR to `development`; after the merge, Skills Army HQ sync, then check the dim "or" in a new session. |
+| Plan QA approved by Codex (round 2); implemented; final QA approved by Codex (round 1); PR #2018 opened. CodeRabbit review: parser now ignores Also:/Or: lines before Next:; render-check wording corrected; ledger row text carries its rated token again. | Docs gate and PR to `development`; after the merge, Skills Army HQ sync, then check the dim "or" in a new session. |
 
 ## Acceptance
 
@@ -107,5 +107,5 @@ Steps:
      only totals; old POLICY as the control.
    - `claude plugin validate` output.
 
-Risks: the model may overuse `Or:`; the sample records how often. The band is not re-tested live
-(engine render only exercised by validate); recorded as a limitation.
+Risks: the model may overuse `Or:`; the sample records how often. The band is not re-tested live:
+`claude plugin validate` typechecks the render code but does not run it; recorded as a limitation.
