@@ -120,3 +120,7 @@ Keep the planner's canonical number, but require the operator, an explicitly aut
 planner bot or a verified repo writer as author before using it. Unknown trust holds writes
 and reports the match. Choosing another issue would split the day's record. Verify again
 after creation and before commenting. No change to the planner itself.
+
+## Merge evidence
+
+- PR #2014 merged 2026-12-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
