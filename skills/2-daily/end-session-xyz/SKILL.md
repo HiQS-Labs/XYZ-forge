@@ -7,8 +7,10 @@ description: >-
   session-owned clones and worktrees whose work is in a published PR that is still on origin.
   Saves its checklist with todo-list and runs under advance so permissions are settled once, up
   front, not per step. --preview, --hold, "preview first", "report only" or "dry run" writes and
-  removes nothing.
-  Never merges, deploys, closes or creates issues, or sweeps unrelated checkouts (that is
+  removes nothing. Optional -ledger records verified outcomes and the operator's
+  GitHub activity in this repo today on the Daily Work Ledger, creating it if missing; failure
+  never blocks closeout.
+  Never merges, deploys, closes or creates other issues, or sweeps unrelated checkouts (that is
   merge-cleanup). Use for /end-session-xyz, "end this session", "close out this session", or "wrap
   up and tear down".
 ---
@@ -26,6 +28,7 @@ apply only the deltas written here. This file adds no script, state file or time
 | 3 | Done check | [`close-the-loop`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/close-the-loop/SKILL.md) Review + Report |
 | 4 | Remediate: owed work, checklists, GitHub, leftovers | `todo-list`, this skill, `current-session` Part 2 |
 | 5 | Retire session checkouts | [`merge-cleanup`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/merge-cleanup/SKILL.md) |
+| 5L | Only with `-ledger`: record the day on the Daily Work Ledger | this skill, under `current-session` Part 2's comment rules |
 | 6 | Report | this skill |
 
 Neighbours: recap and GitHub updates only, `current-session`; hunting unfinished work only,
@@ -42,10 +45,11 @@ Invoking this skill authorizes its ordinary steps for **this session's own work*
 - checklist ticks under Step 4's four conditions;
 - finishing owed tasks and doc updates under the workflow that owns each one, whose review, gate
   and push rules still apply;
-- retiring session checkouts by the Step 5 routes.
+- retiring session checkouts by the Step 5 routes;
+- only with `-ledger`: Step 5L's two ledger comments, and creating today's ledger if it is missing.
 
-It never merges, deploys, promotes, closes, reopens or relabels, creates issues, force-removes, or
-touches a checkout this session does not own. `advance` adds no authority here, its issue-filing
+It never merges, deploys, promotes, closes, reopens or relabels, creates any other issue, force-removes,
+or touches a checkout this session does not own. `advance` adds no authority here, its issue-filing
 follow-through included; it only removes the stop-and-ask between steps.
 
 Steps 1-3 are read-only. After them and before the first write, put every grant that is still
@@ -77,7 +81,9 @@ draft comment and proposed ticks. A hold whose target cannot be resolved is sess
 
 Render steps 1-6 as the numbered list and give it to `todo-list` as its section 1 input; its tiers,
 resume note and watchdog apply. Run it under `advance` in completion mode: goal "close out this
-session", done when every step is `[x]`, `[p]` or `[!]` with its receipt. Two overrides:
+session", done when every step is `[x]`, `[p]` or `[!]` with its receipt. With `-ledger`, list 5L
+between 5 and 6 and mark it `[x]` once it has any receipt, a skip or failure included; never `[p]` or
+`[!]`. Two overrides:
 
 - **One comment writer.** Under this skill `todo-list` section 4 does not post. What it would have
   posted for each touched issue (Done, Evidence, Decisions, Still open, Next step) goes to
@@ -156,7 +162,7 @@ In this order:
      other target, use the Step 6 report alone, even if the operator approved a comment draft.
 3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
    routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
-   (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
+   (its Write intent row 4). It is this skill's only comment writer apart from Step 5L; a closeout comment an owning
    workflow posts for itself (such as `start-task closeout`) is that workflow's, and Part 2's
    dedup drops what it already records. Next steps go in **Recommendations** and **Still open**.
    When an owed item finishes after Part 2 ran, run Part 2 again for it; a marker already on a
@@ -204,7 +210,132 @@ marked `start-task closeout` comment must carry the final result. Replace any in
 `start-task`'s own procedure, with folder names in place of absolute paths. If that issue is held,
 leave the comment as it is and give the result in the Step 6 report only. It stays
 `start-task`'s comment; `current-session` Part 2 is still this skill's only writer for everything
-else.
+else except Step 5L's ledger comments.
+
+## Step 5L — Daily Work Ledger (only with `-ledger`)
+
+Runs only when the invocation contains a literal `-ledger` or `--ledger`; otherwise it does no
+lookup and no write, and is not listed. It runs once, after Step 5, reads GitHub only, never an IDE,
+T3 or agent transcript, and covers the **current repo** only. It is best effort: a gap, hold or
+failure goes on Step 6's Ledger line and never becomes owed work, a tick, a question or a reason to
+stop the closeout.
+
+**Limits.** Finding ledgers and reading their comments: 40 pages in total, rechecks included.
+Activity: 80 requests, pages included. The whole step: 60 seconds elapsed, with a timeout on
+every request; end activity reads early enough to leave time for the rechecks and writes. Request
+pages one at a time (`per_page=100&page=N`), because `--paginate` cannot honour a cap. Stop the affected scan
+at its cap, rate limit or timeout. An incomplete ledger or ledger-comment read forbids every write in
+this step. An activity gap still allows the entries that were verified.
+
+1. **Fix the day.** The zone is the one the operator stated, else `XYZ_LEDGER_TZ`, else
+   `America/Los_Angeles`. If the chosen zone is invalid, skip this step and say so; do not fall back
+   to another zone. This prints the date, the UTC start (included), the UTC end (excluded) and the
+   "as of" time, and fails on a bad zone:
+
+   ```bash
+   python3 - "$ZONE" <<'PY'
+   import sys
+   from datetime import datetime, timedelta, timezone
+   from zoneinfo import ZoneInfo
+   now = datetime.now(ZoneInfo(sys.argv[1]))
+   start = now.replace(hour=0, minute=0, second=0, microsecond=0, fold=0)
+   for t in (start, start + timedelta(days=1), now):
+       print(t.date(), t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+   PY
+   ```
+
+   Compute this once. If the date in that zone has changed before a write, stop this step.
+2. **Find the ledger.** Look for issues, not PRs, in any state, titled exactly
+   `Daily Work Ledger — YYYY-MM-DD`. Use **both** a title search (`search/issues`) and the REST list
+   `repos/OWNER/REPO/issues?state=all&since=<start>`, because search can lag. If a search page is
+   full or says `incomplete_results`, read the whole `issues?state=all` list instead, as
+   `daily-planner` does. The lowest number is the ledger; the others are duplicates to report and
+   never close. Read all comments on **every** same-date ledger. A failed or capped read is not
+   absence.
+3. **Outcomes.** List current-repo work this session **observed** done today (Part 2's "Observed
+   this session" class). Each entry has a link or SHA and the state reached: implemented, tested, PR
+   open, merged or released. Leave out earlier-day, claimed and inferred work.
+4. **Activity.** List what the operator's account did in this repo from the start of the day to the
+   "as of" time, in any session or none. Read `login`, `id`, `node_id` and `type` from
+   `gh api user`. If `type` is not `User`, skip activity and say so. Match people by login or
+   account ID, never by display name. `since` filters on update time, so check each record's own
+   timestamp against the day:
+
+   | Activity | Source | Timestamp |
+   |---|---|---|
+   | Commits | GraphQL query below, deduplicate by full SHA | `authoredDate` |
+   | Inline review comments and replies | `pulls/comments?since=<start>` | `created_at` |
+   | Issues and PRs opened | step 2's `since` list | `created_at` |
+   | Merged, closed, reopened, commented | `issues/N/timeline`, by the event's actor | `created_at` |
+   | Reviews | `pulls/N/reviews` | `submitted_at` |
+
+   Read timelines for the union of the `since` list and PRs named by inline comments. Read
+   reviews only for PRs in that union. Use the opening or comment author's `user.login`, the
+   reviewer's `user.login` or the action's `actor.login` as appropriate. Skip pending reviews.
+   If the authenticated account differs from the specified operator, hold the ledger writes.
+   Never use a `merged-by:` search or take reviews from the timeline: both miss real activity. A
+   merge also emits a close; list it as merged only.
+
+   ```bash
+   # a = node_id, not the numeric id; add -f c=<endCursor> for each later page of branches
+   gh api graphql -f o=OWNER -f r=REPO -f a=NODE_ID -f s=START_UTC -f query='
+     query($o:String!,$r:String!,$a:ID!,$s:GitTimestamp!,$c:String){repository(owner:$o,name:$r){
+       refs(refPrefix:"refs/heads/",first:100,after:$c){pageInfo{hasNextPage endCursor}
+         nodes{name target{... on Commit{history(first:100,since:$s,author:{id:$a}){
+           pageInfo{hasNextPage endCursor} nodes{oid authoredDate}}}}}}}}'
+   ```
+
+   A nested `hasNextPage` means that branch has more commits: page it or report the gap. Write one
+   line per issue, PR or branch. Link each action to its event, comment or review where possible.
+   Use full commit links with short SHA labels, assigning each SHA to just one branch.
+5. **Leave out**, from both lists: every same-date ledger, or each rerun would record its own
+   comment; and every held target, because a link leaves a cross-reference on it. Also leave out
+   comment text, local paths, device names, bare @mentions and anything learned from a private repo
+   when this repo is public.
+6. **Coverage line.** Name every failed, capped or partial read; never show one as zero. Always
+   state the fixed limits too: commits authored today but committed outside the query window, fork heads, unpushed
+   commits, deleted branches, and commits whose email is not linked to the account.
+7. **Create the ledger only if all of these hold:** step 2 completed and found none; at least one
+   outcome or activity entry can be published (a coverage line alone is not enough); no hold covers
+   the ledger; and a live GraphQL `repository` read shows `viewerCanCreateIssues` and
+   `hasIssuesEnabled` true, `isArchived` false and a known `visibility`. Repeat both step 2 lookups
+   immediately before creating. Use the exact title, a one-sentence body naming the date and zone,
+   and no labels, claims or checklist. Repeat both lookups and read all matching comments immediately after creation.
+   Confirm the returned issue number is present before commenting. If a lower number now
+   exists, that one is the ledger and the new issue is reported as a duplicate.
+8. **Write up to two comments on the ledger**, under `current-session` Part 2's authorization,
+   disclosure, lookup and read-back rules, with these changes:
+   - Its row 1 (no new issues) gives way to item 7. Its row 6 does not apply: a held, closed or
+     locked ledger gets drafts only, never a replacement issue. Where a row says to ask, hold and
+     report instead. Unknown access or visibility holds the write.
+   - Its marker is replaced by these, each on line 1:
+
+   ```
+   <!-- end-session-ledger: <session-key>:YYYY-MM-DD -->
+   **Verified outcomes, this session** · YYYY-MM-DD (<zone>)
+   - <link or SHA>: <what was done>, <state>
+
+   <!-- end-session-activity: <login>:YYYY-MM-DD -->
+   **Account activity** · by this account, including agents using it · as of <time, zone>
+   - <link>: <actions>
+   Coverage: <gaps and fixed limits>
+   ```
+
+   - A marker counts only on line 1 of a comment by this account. Update the matching comment on the
+     ledger, or create it if there is none. If several match, update the lowest ID and report the
+     others.
+   - **Dedup.** An outcome with the same link and state, or an action (item, verb and event ID or timestamp) or SHA, that is already in this
+     account's marked comments on any same-date ledger is not new. Add new entries to the old list
+     and drop none, so a partial read never shrinks it. With nothing new, write nothing, even if the
+     coverage or "as of" time changed.
+   - Right before each write, recheck the date, holds and the ledger's `state` and `locked`, and read
+     all same-date ledgers’ comments again. Recompute the additions against those fresh reads.
+     Skip empty streams. Verify a saved comment against its intended body and link it. If a write's result is uncertain, read back once. If that does not settle
+     it, report `unknown`, do not retry, and write nothing that depends on it.
+   - Never edit a ledger's title, body or checklist, or a `daily-planner` claim comment.
+
+**Preview** does no writes. Show the same reads, eligible drafts and any proposed creation.
+A coverage gap alone never warrants an issue or comment.
 
 ## Step 6 — Report
 
@@ -214,10 +345,12 @@ Project fit:  <2-3 sentences>
 Done check:   Tasks N done, M open · Doc updates N done, M open
 GitHub:       <one receipt line per target, held ones included, with ticks applied and proposed>
 Checkouts:    retired <paths> · preserved <path (holds)> · already gone <paths> · or NONE_OWNED
+Ledger:       <only with -ledger: issue URL; a receipt per comment; duplicates; coverage gaps>
 Left for you: <every [!] and [p] with the decision or action needed; untracked findings and route>
 ```
 
 Finish with `todo-list`'s teardown (a preview has none). When nothing is left, say so in one line.
 
 Without a shell or an authenticated `gh`, the owners' degraded modes apply (`todo-list` tiers,
-`current-session` paste-ready drafts) and Step 5 is report-only.
+`current-session` paste-ready drafts), Step 5 is report-only, and Step 5L, if requested, drafts
+outcomes only.

@@ -76,3 +76,21 @@ It is not a new script, runtime, state file, timer, or test suite (per GH-831); 
 ## Producer disposition
 
 All five findings accepted. 1 high — bound API pages and refresh REST. 2 high — pin timestamps, identifiers, permissions and gaps. 3 medium — reconcile writer statements and inherited rules. 4 medium — task branch independent of primary draft, post-merge sync and rollback. 5 medium — require content, neutral creation, exclude all duplicates, scope both streams and preserve fuller results.
+
+## Round 2
+
+**Round 2 Plan Review (`fb8751146`)**
+
+**STATUS: Approved**
+
+All five Round 1 findings in `relay-system/2026-12-28/gh2013-plan.codex.md` are resolved in `PROJECT/2-WORKING/GH-2013-END-SESSION-LEDGER.md` with no blocking regressions and full alignment with Forge GH-831 (Markdown-only scope, manual receipts, no new test suites or runtime):
+
+1. **Bounded discovery & fan-out (`:66-67,77`):** Uses title search plus non-indexed REST `since=<start>` (repeated pre/post-create), reserves full all-state fallback for a saturated search page, caps discovery/comment reads at 40 pages and activity at 80 requests within a 60s budget, and forbids writes on incomplete discovery/comment reads.
+2. **Exact API mechanics (`:69-77`):** Pins REST `user.node_id` for GraphQL `CommitAuthor.id`; explicit GraphQL `viewerCanCreateIssues`, `hasIssuesEnabled`, `isArchived`, `visibility`, `Issue.locked`/`state`, and Part 2 comment-permission checks; per-endpoint timestamps (`created_at`, `submitted_at`, `authoredDate`) over the half-open local day through as-of; nested `pageInfo.hasNextPage` checks; and fixed blind spots (commit-time windows, fork heads, unpushed/deleted branches, unlinked emails).
+3. **Internal & Part 2 alignment (`:98`):** Ordered work item 1 covers the steps table, Steps 0/4.3/5/6, both single-writer statements, explicit Part 2 row 1/6 overrides, and comment-mechanics marker substitution.
+4. **Deployed copy & independence (`:87,92,105`):** Drops primary-checkout coupling, uses `Refs #2013` until post-merge `skills-army-hq` sync/byte-equality verification, and adds `skills-army-hq` re-sync to rollback.
+5. **Edge-case guards (`:68,75,77,79-82`):** Blocks empty creation on failed reads, specifies a neutral label-free body, skips PATCH on 0-new-facts coverage degradation, excludes all same-day ledgers/held items, scopes markers to line 1 by this account, and limits Outcomes to the current repo.
+
+*Non-blocking nit:* `:43` still reads `"rewrite Step 5L"` instead of `"add Step 5L"` (`:92,98`); no re-review needed.
+
+Producer disposition: accepted the wording nit. Approved plan stands.

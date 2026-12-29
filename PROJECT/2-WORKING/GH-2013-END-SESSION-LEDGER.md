@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan written against base `7bac79a0dabcc94ceca8f8edbc1fbe02eba1406d`. It widens the uncommitted session-only prototype to cover the operator's whole day. | Independent plan review by Neon 4, then step 1. |
+| Plan written against base `7bac79a0dabcc94ceca8f8edbc1fbe02eba1406d`. It widens the uncommitted session-only prototype to cover the operator's whole day. | Neon approved the revised plan at fb8751146. Opus built the change. Verify and review before publication. |
 
 ## Quad Concepts
 
@@ -40,7 +40,7 @@ goal: >
 ## Problem and bet
 
 - **Outcome sought:** at the end of a day, the team can see on one issue what the operator finished and where they took part.
-- **Smallest bet:** rewrite Step 5L of `skills/2-daily/end-session-xyz/SKILL.md` using read-only `gh` calls and the comment rules `current-session` Part 2 already owns. Update that skill's row in `ARCHITECTURE.md`.
+- **Smallest bet:** add Step 5L of `skills/2-daily/end-session-xyz/SKILL.md` using read-only `gh` calls and the comment rules `current-session` Part 2 already owns. Update that skill's row in `ARCHITECTURE.md`.
 - **Rejected:** `daily-planner --publish-ledger`, which recomputes active claims; its read-only engine run, which writes report files and needs a second installed skill; a new script, because the calls below are enough.
 - **Triangulate:** reversible text change that crosses into shared GitHub writes, so recon-lite plus falsify. Step 4 already bars ticking the script-owned ledger checklist, and that stays.
 - **Prior art:** #1970 (this skill) and #1993 (`start-day`) do not cover this. **Rating:** 50/30/50/85, retained from pickup on Dec 28. Operator priority for a recoverable bookkeeping gap, neutral appeal, low implementation cost in one skill. Issue search for Dec 1–14 against Dec 15–28 shows no established incident trend (partial coverage).
@@ -77,7 +77,7 @@ Opus reported preliminary observations for two Pacific days. Treat counts as hyp
 7. **Create.** Only if absence is proven, at least one publishable entry exists (coverage alone never qualifies), the repo is the current one and permission to open an issue is established. Confirm GraphQL Repository.viewerCanCreateIssues, hasIssuesEnabled, isArchived and visibility, Issue.locked/state and Part 2 comment permission separately. Unknown access or visibility holds the affected write. Use a neutral date/zone description with no labels, claims or checklist. Recheck just before creating and list again after. Never close a duplicate. A held, closed or locked ledger gets a draft only, never a replacement.
 8. **Two comments, both written under Part 2's authorization, disclosure and read-back rules.** This is the one exception to Step 4's single-writer rule.
    - Outcomes: `<!-- end-session-ledger: <session-key>:YYYY-MM-DD -->`, one per session. Skip an entry whose link and state already appear in this account's marked comments on any same-date ledger.
-   - Activity: `<!-- end-session-activity: <login>:YYYY-MM-DD -->`, one per account per day, headed "Participation, not outcomes". Merge new entries into the old list so a partial read never shrinks it. If two exist, update the lowest ID and report the other.
+   - Activity: `<!-- end-session-activity: <login>:YYYY-MM-DD -->`, one per account per day, headed "Account activity". Merge new entries into the old list so a partial read never shrinks it. If two exist, update the lowest ID and report the other.
    - A marker counts only on line 1 of a comment by this account. With no new facts make no write, even if coverage deteriorates. Report gaps locally.
 9. **Disclosure.** This repo's activity only. No comment text, local paths, device names or bare @mentions. Work from a private repo stays out of a public ledger.
 10. **Preview, holds, failure.** Preview runs the same reads and shows drafts, including the proposed issue. Recheck holds before each write. After an uncertain write, read back once, report `unknown` and do not retry. Activity never creates owed work, ticks or questions.
