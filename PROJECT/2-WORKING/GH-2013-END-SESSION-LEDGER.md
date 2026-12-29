@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan written against base `7bac79a0dabcc94ceca8f8edbc1fbe02eba1406d`. It widens the uncommitted session-only prototype to cover the operator's whole day. | Neon approved the revised plan at fb8751146. Opus built the change. Verify and review before publication. |
+| The read-only preview and historical replays passed. Neon approved plan `fb8751146`, build `e47ec2923` and author check `b71800bed`. | After [PR #2014](https://github.com/HiQS-Labs/XYZ-forge/pull/2014) lands, sync the deployed skill and verify byte equality. A live ledger post remains untested and requires an explicit request. |
 
 ## Quad Concepts
 
@@ -47,7 +47,7 @@ goal: >
 
 ## Recon that changes the design
 
-Opus reported preliminary observations for two Pacific days. Treat counts as hypotheses until step 4 records the replay.
+Opus reported preliminary observations for two Pacific days at base `7bac79a0`. See the [replay results](../../TESTS-RESULTS/2026-12-28+GH-2013/SUMMARY.md) for verified counts and limits.
 
 | Finding | Consequence |
 |---|---|
@@ -85,7 +85,7 @@ Opus reported preliminary observations for two Pacific days. Treat counts as hyp
 ## Risks and rollback
 
 - **Easy to undo:** revert the two Markdown files and re-sync the reverted skill via skills-army-hq. Comments already posted stay, and the planner ignores them because their markers are not claim markers.
-- **Accepted:** GitHub edits are not atomic, so two sessions can overwrite the activity comment; the next run rebuilds it. Two sessions can also create two ledgers; the lowest number wins. Links add cross-references on the linked items.
+- **Accepted:** GitHub edits are not atomic, so two sessions can overwrite the activity comment. Only another run on the same ledger day that rediscovers the missing entries can restore them. Two sessions can also create two ledgers; the lowest number wins. Links add cross-references on the linked items.
 
 ## Prerequisites
 
