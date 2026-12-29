@@ -26,7 +26,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved by Codex (round 2). Implemented; manual checks pass (TESTS-RESULTS/2026-12-29+GH-2017/). | Codex final QA, docs gate, PR to `development`. |
+| Plan QA approved by Codex (round 2); implemented; manual checks pass (TESTS-RESULTS/2026-12-29+GH-2017/); final QA approved by Codex (round 1). | Docs gate and PR to `development`; after the merge, Skills Army HQ sync, then check the dim "or" in a new session. |
 
 ## Acceptance
 
