@@ -2,9 +2,9 @@
 gh_issue: 2011
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/2011
 title: "skills-army-hq: accept a skill whose SKILL.md is at the top of its repository"
-status: Active
+status: Complete
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 owner: noelsaw1
 goal: >
   intake.py and sync.py handle a skill that sits at the top of its own Git repository, copying only
