@@ -26,13 +26,13 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 1 (Codex FAIL: final-block ordering contradiction; dedupe recon) addressed in the plan. | Codex plan QA round 2, then implement on `feat/XYZ-forge-gh2017-next-steps-or-line-2026-12-29`. |
+| Plan QA approved by Codex (round 2). Implemented; manual checks pass (TESTS-RESULTS/2026-12-29+GH-2017/). | Codex final QA, docs gate, PR to `development`. |
 
 ## Acceptance
 
-- [ ] `claude plugin validate` passes on the mod.
-- [ ] The parser returns `Or:` lines as `or` and `Also:` lines as `also`, with an old-format answer (Next + Also only) unchanged in behaviour.
-- [ ] Given the policy, the model labels a mutually exclusive alternative `Or:` and an additive step `Also:` (small recorded sample).
+- [x] `claude plugin validate` passes on the mod.
+- [x] The parser returns `Or:` lines as `or` and `Also:` lines as `also`, with an old-format answer (Next + Also only) unchanged in behaviour.
+- [x] Given the policy, the model labels a mutually exclusive alternative `Or:` and an additive step `Also:` (small recorded sample).
 
 ## Problem
 

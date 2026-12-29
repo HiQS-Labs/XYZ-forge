@@ -1,0 +1,21 @@
+== new parser (8597595061e7eb9ed8a53c478bf88288b9c617c0)
+PASS  main: Next + Or + bold Also  got={"next":"Apply the suggestions to PR #10, then merge","extras":[{"text":"Merge PR #10 as approved; suggestions in a follow-up","kind":"or"},{"text":"Close issue #9 after the merge","kind":"also"}]}
+PASS  old: Next + two Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"},{"text":"Deploy","kind":"also"}]}
+PASS  old: duplicate Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"}]}
+PASS  old: third extra past the cap  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: second, different Next  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: no block  got={"next":null,"extras":[]}
+PASS  dup Next (changed)  got={"next":"A","extras":[{"text":"C","kind":"also"}]}
+new: 7/7 as expected
+exit=0
+
+== old parser (d5504ab6f, red control)
+FAIL  main: Next + Or + bold Also  got={"next":"Apply the suggestions to PR #10, then merge","extras":[{"text":"Close issue #9 after the merge","kind":"also"}]}
+PASS  old: Next + two Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"},{"text":"Deploy","kind":"also"}]}
+PASS  old: duplicate Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"}]}
+PASS  old: third extra past the cap  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: second, different Next  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: no block  got={"next":null,"extras":[]}
+PASS  dup Next (changed)  got={"next":"A","extras":[{"text":"A","kind":"also"},{"text":"C","kind":"also"}]}
+old: 6/7 as expected
+exit=1
