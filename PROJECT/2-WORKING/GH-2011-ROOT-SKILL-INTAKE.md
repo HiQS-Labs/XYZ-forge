@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan revised after Codex plan review round 1 (six findings, all accepted). | Plan review round 2, then the build. |
+| Plan revised after Codex plan review rounds 1 and 2 (all findings accepted). | Plan review round 3, then the build. |
 
 ## Problem
 
@@ -113,9 +113,12 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
 2. `intake.py` `package_info`: a folder that has `.git` and no projection marker returns
    `root_ignores`. The folder-name shortcut applies only without `.git`. A valid projection returns its
    six names, plus `root_ignores` when it has `.git`. -> expect the two pinned `gh620` refusals unchanged.
-3. `intake.py` `source_record`: list again after the digest and refuse if the set changed. A file that
-   appears before the digest is caught here; one that appears later fails the digest comparison that
-   `stage_payload` already makes. No lock. -> expect a file inserted between the two steps to refuse.
+3. `intake.py`: add `source_digest(folder, ignored)`, used by both `source_record` and `init`: take the
+   digest, then call `package_info` again and refuse if the ignore set changed. A file that appears
+   before the digest is caught here; one that appears later fails the digest comparison that
+   `stage_payload` already makes. No lock; without `.git` the second call runs no Git command.
+   `init`'s existing completeness check also refuses when `scripts/intake.py` or `scripts/sync.py` is
+   left out. -> expect a file inserted between the two steps to refuse, for `add` and for `init`.
 4. `intake.py` `snapshot` and `stage_payload`: match the ignore set by path relative to the skill folder
    instead of top-folder name. For the six projection names the two are the same.
    `snapshot` also refuses a link whose target is left out or inside a left-out folder, so preview and
@@ -142,13 +145,16 @@ Absence is judged only after the copy is shown to exist and to hold the expected
 | Compatibility control: clean projection; bad manifest | digest string; refusal text | D; refused | same |
 | Projection clone with a stray file and a nested `scripts/LICENSE` | stray left out, nested file kept, clean digest otherwise | stray copied | left out |
 | Absolute, external, dangling, cyclic link at a top | the specific link message, nothing copied | generic refusal | link message |
+| `init` from a projection clone: clean; stray file; `scripts/sync.py` untracked | installed files; the stray is absent; refusal before anything is created | stray copied; broken entry link | left out; refused |
+| `init` from a manager folder without Git, both name forms | installed files | works | works |
 | Untracked `SKILL.md`, submodule, link into a left-out path | the specific message, in preview | generic refusal | own message |
 | `sync --apply` | new link points at the copy | nothing to link | works |
 | `--migrate` on a fresh foreign link | moves to the copy, previous target recorded; refused once the source bytes differ | refused | works |
 | `--migrate-from` on a fresh foreign link | moves to the copy; refused when another source is named | refused | works |
 
 Red controls, on copies of the new script: normalisation left on (pinned to true) copies the NFD file;
-text mode copies the CR file; without the second listing, a file inserted before the digest is copied.
+text mode copies the CR file; without the second listing, a file inserted before the digest is copied,
+by `add` and by `init`.
 
 ## Rating (2026-12-28): `rated 60/45/50/85`
 

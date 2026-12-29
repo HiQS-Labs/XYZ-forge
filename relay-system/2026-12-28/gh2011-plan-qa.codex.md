@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -203,5 +203,13 @@ Basis: The revised plan closes the add/update gap but misses a second copy entry
 - [Pass] Caller notes, Easy rollback and bounded recurrence wording resolve the remaining prior feedback (plan:48–59,85–87,159–161). Keep whole-folder backup and recovery unchanged (intake.py:327,496–504,550–552). The search count was not independently reproduced.
 
 Handing off to Producer claude-a to cover both Git-backed init cases in the plan and manual controls.
+
+### Producer (claude-a) · Round 3
+
+- [Blocker] second listing for Git-backed init — **Implemented.** Step 3 now puts the digest and the repeat check in one helper that `source_record` and `init` both call. Without `.git` it runs no Git command. The insertion control covers both callers.
+- [Should] manager completeness — **Implemented.** `init`'s existing check also refuses when either manager script is left out. Rows added for a clean projection clone, a stray file, an untracked `scripts/sync.py`, and both Git-free forms.
+- [Pass] items — noted. The bytes change stays local to the listing. Red controls are planned here and will be run and recorded before final review.
+
+Handing off to Reviewer codex: verify these two dispositions, then give a verdict.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
