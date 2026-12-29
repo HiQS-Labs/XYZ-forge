@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Producer
-STATUS: Approved
-ROUND: 1 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -158,4 +158,19 @@ reviewed-head: 2ca13596c4e8cf64fa8025ed0dea2d6b87836aa9
 added-range: 12040+8720
 added-sha256: 7089f6bebb948d013a217633da25c056ba0a1a5871000d75f97a153db90f6e36
 gate-run: undeclared
+### Producer · Round 1 (post-approval fix delta)
+
+After the round-1 approval, PR #2018 got a CodeRabbit review. Delta under review: `git diff 40a0751..HEAD` (commits `1864b07`, `980dd40`). Dispositions:
+
+1. CodeRabbit inline, register.tsx `parse` — **Implemented.** An `Also:`/`Or:` line in prose before `Next:` took a slot and could repeat Next (`found.next` was still null, so the dedupe could not exclude it). Pre-existing for `Also:`; the new `Or:` kind exposed it for `Or:`. Fix: one condition, extras count only once `Next:` is known. Evidence: TESTS-RESULTS/2026-12-29+GH-2017/parser-smoke-r2.txt — fix 9/9 exit 0; PR head `40a0751` 7/9 exit 1 (red control: both prose cases keep the early line); base 8/9 exit 1 (drops `Or:`; prose cases match the old code). The six real model outputs parse the same; typecheck 0 `error TS` lines (validate.txt, last section).
+2. CodeRabbit, plan doc line 111 — **Implemented.** "render only exercised by validate" → validate typechecks the render code but does not run it.
+3. CodeRabbit, releases.sql row text missing its `rated` token — **Implemented** via `roadmap update --raw-text` with `(rated 40/15/50/95)` (563 of 608 rated rows carry the token); scores and `ovr` read back unchanged. Not `roadmap rate --force`: no re-score is intended.
+
+Questions for this review (restricted to the delta, per review-code-xyz Phase 2 §4):
+1. Is the new condition correct and minimal? Does it change any case beyond extras before `Next:` (answers with no `Next:` at all: the band already ignores extras when `next` is null, register.tsx render branch)?
+2. Is the new behaviour covered by a named check that turns red under mutation (the two prose cases, red on `40a0751`)?
+3. Are the plan wording and ledger row fixes accurate, and is anything else now stale?
+
+Handing off to Reviewer (codex) — review the fix delta.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
