@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final verification, full gate, PR. |
+| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Full gate, PR, then the operator merges. Plan and final Codex reviews: Approved. |
 
 ## Problem
 
