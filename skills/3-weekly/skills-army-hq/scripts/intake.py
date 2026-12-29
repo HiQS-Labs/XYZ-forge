@@ -140,9 +140,7 @@ def root_ignores(folder):
         return [entry for entry in os.fsdecode(run.stdout).split("\0") if entry]
     require(not any(entry.startswith("160000 ") for entry in listed("--stage")),
             f"Submodules are not supported in a skill at the top of a repository: {folder}")
-    ignored = frozenset({".git", *(entry.rstrip("/") for entry in listed("--others", "--directory"))})
-    require("SKILL.md" not in ignored, f"SKILL.md is not tracked by Git: {folder}")
-    return ignored
+    return frozenset({".git", *(entry.rstrip("/") for entry in listed("--others", "--directory"))})
 
 
 def package_info(folder):
@@ -152,6 +150,8 @@ def package_info(folder):
     if folder.name == info["name"] and not at_top:
         return info, frozenset()
     untracked = root_ignores(folder) if at_top else frozenset()
+    needed = {"SKILL.md"} | ({"scripts", "scripts/intake.py", "scripts/sync.py"} if info["name"] == "skills-army-hq" else set())
+    require(needed.isdisjoint(untracked), f"Not tracked by Git, so the copy would lack it: {sorted(needed & untracked)} in {folder}")
     if at_top and not os.path.lexists(folder / ".xyz-forge-revision"):
         return info, untracked
     revision = regular_bytes(folder / ".xyz-forge-revision").decode("utf-8")
@@ -188,9 +188,13 @@ def snapshot(folder, ignored=()):
                     raise DeployError(f"Dangling/cyclic payload link: {path}") from exc
                 require(within(resolved, folder.resolve()) and resolved not in path.parents,
                         f"External/cyclic payload link: {path}")
-                for hop in (resolved.relative_to(folder.resolve()), Path(os.path.normpath(Path(rel).parent / target))):
-                    require(not any(part.as_posix() in ignored for part in (hop, *hop.parents)),
-                            f"Payload link to a path that is not copied: {path}")
+                end, step = resolved.relative_to(folder.resolve()), Path(rel).parent
+                passed = {end, *end.parents}
+                for part in Path(target).parts:
+                    step = Path(os.path.normpath(step / part))
+                    passed.add(step)
+                require(not any(stop.as_posix() in ignored for stop in passed),
+                        f"Payload link to a path that is not copied: {path}")
                 entries[rel] = {"kind": "link", "text": target, "mode": stat.S_IMODE(mode)}
                 if resolved.is_dir():
                     directory_edges[Path(base).resolve()].append(resolved)
@@ -418,6 +422,13 @@ def copy_line(root, name, receipt, config):
     return (f"{name}: copy at {root / name} (recorded source {receipt.get('source') or 'manual/unadopted'} @ "
             f"{str(receipt.get('commit') or 'unknown')[:12]}{', dirty' if receipt.get('dirty') else ''}); "
             f"linked from: {', '.join(linked) or 'none'}")
+
+
+def print_left_out(source, ignored):
+    """GH-2011: name what stays behind at a repository top; .git always does, so it is not listed."""
+    left_out = sorted(ignored - {".git"})
+    if left_out:
+        print(f"skills-army-hq: NOT copied from the top of {source}: {json.dumps(left_out)}", file=sys.stderr)
 
 
 def print_copies(root, state, config, found):
@@ -674,9 +685,10 @@ def stage_payload(root, source, before, after, name=None, ignored=()):
     stage.mkdir(parents=True)
     if source is not None:
         source = Path(source)
+        accepted = snapshot(source, ignored)  # copy these paths only: a file that appears now must not be staged
         def exclude(current, names):
             above = Path(current).relative_to(source)
-            return [item for item in names if (above / item).as_posix() in ignored]
+            return [item for item in names if (above / item).as_posix() not in accepted]
         shutil.copytree(source, stage / "new", symlinks=True, ignore=exclude)
         require(digest(stage / "new") == after and digest(source, ignored) == after,
                 "Source changed during staging")
@@ -762,8 +774,6 @@ def main(argv=None):
             source = Path(__file__).resolve().parent.parent
             info, ignored = package_info(source)
             require((source / "scripts" / "sync.py").is_file(), "Manager is incomplete: missing scripts/sync.py")
-            require(ignored.isdisjoint({"scripts", "scripts/intake.py", "scripts/sync.py"}),
-                    "Manager is incomplete: its scripts are not tracked by Git")
             initial_digest = source_digest(source, ignored)
             require(not within(root, source) and not within(source, root) and root != source, "Source/collection overlap")
             if (root / STATE).exists():
@@ -771,6 +781,7 @@ def main(argv=None):
                 print("Collection already initialized")
                 return 0
             require(not root.exists() or not any(root.iterdir()), f"Init requires empty folder: {root}")
+            print_left_out(source, ignored)
             print(json.dumps({"operation": "init", "root": str(root), "manager": str(source), "apply": apply}))
             if not apply:
                 return 0
@@ -834,9 +845,7 @@ def main(argv=None):
                 require(raw, "No source receipt; provide --source")
                 source, record, ignored = source_record(raw)
                 name = record["name"]
-                left_out = sorted(ignored - {".git"})
-                if left_out:
-                    print(f"skills-army-hq: NOT copied from the top of {source}: {json.dumps(left_out)}", file=sys.stderr)
+                print_left_out(source, ignored)
                 if args.command == "update":
                     require(name == safe_name(args.name) and name in found, "Update name/source mismatch or absent skill")
                 require(not within(source, root) and not within(root, source) and source != root, "Source/collection overlap")

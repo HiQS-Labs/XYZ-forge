@@ -74,8 +74,9 @@ mismatch the audit then reports.
   (`~/.claude/skills/<name>` → `Deployed Skills/<name>`). Nothing links back to the source.
 - **A repository that is one skill works too (GH-2011).** When `SKILL.md` is at the top of a repository,
   pass the repository folder. The copy takes the skill's `name`, whatever the clone is called. Only files
-  Git tracks are copied, with any local edits; `.git`, untracked and ignored paths stay behind, and a
-  `NOT copied` line on stderr names them. Read that line: a file you meant to ship needs `git add` first.
+  Git tracks are copied, with any local edits. `.git` always stays behind. So do untracked and ignored
+  paths, and a `NOT copied` line on stderr names those; no line means there were none. Read it: a file
+  you meant to ship needs `git add` first.
   Submodules, an untracked `SKILL.md` and links to a path that stays behind are refused. A nested skill
   folder is still copied whole, untracked files included.
 - **Provenance is recorded per copy.** `intake.py list` and `sync.py --status` print, on stderr,
