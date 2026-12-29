@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -173,5 +173,35 @@ All six findings accepted; the plan is revised in place.
 - [Nit] rollback and recurrence — **Implemented.** Rollback names the refusal that returns; the trend is stated as unknown with the search recorded.
 
 Handing off to Reviewer codex: verify the dispositions against the revised plan, then give a verdict.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Install a repository under its declared skill name using Git exclusions in the existing copy and digest functions. Repeat the listing after hashing and teach both migration modes about repository roots.
+
+**How the existing system works, per this document**
+
+Recon describes separate folder-name and repository-boundary checks. The copy and hash share shallow exclusions, while automatic migration hashes the entire source. Explicit migration checks identity instead.
+
+**What it's not**
+
+Non-goals exclude nested cleanup, fetching, submodules, new suites and deployment. I infer ordinary local checkouts. Step 3 excludes locking and leaves concurrent index edits unspecified.
+
+Written from the plan before opening implementation sources this round (the router excerpt and prior relay were already visible).
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised plan closes the add/update gap but misses a second copy entry point. I checked the seeded sources directly because the graph indexes a different checkout. No other pre-existing plan defects found. References below use plan lines and the scripts in Recon.
+
+- [Blocker] Apply the second listing to Git-backed init too. Observed input: plan:113–118 restricts the repeat check to source_record. For a projection clone, intake.py:731–733 calls package_info directly. Insert untracked targets.json after 731 and before 733 and leave it there. The initial digest includes it, and 750 passes the original exclusions to 646–650, so both hashes match with the private file included, contrary to plan:166. Affected scope: Git-root manager init, including generated clones. Falsifier: repeat the plan:151 insertion control at init line 732 → no publication containing targets.json. Share the post-hash membership check between the two callers, guarded by Git-root detection. Keep both offline init forms Git-free.
+- [Should] Check manager completeness against the filtered payload. Observed input: a projection with scripts/sync.py listed in MANIFEST.txt but present only as an untracked file passes intake.py:139–144 and 732. Plan:109–115 excludes it. Lines 750–753 then request a sync.py link to a missing script. Affected scope: Git-backed init when either manager entry point is excluded. Falsifier: leave sync.py on disk but outside the index → preview and apply refuse before installing, tracking it again yields two resolving links. Require both scripts in the included paths at init.
+- [Pass] The projection, literal-path and add/update fixes address round one for those callers (plan:100–122,143,150–151, intake.py:801,822). Keep the byte-mode change local to the listing because git_at defaults to text (439–442). Relative matching retains the top-level exclusions and nested digest keys (26–28,153–159). The no-Git name shortcut and mismatched projection proof remain available (plan:104,113–115, test/gh620-skills-army-mini-sync.sh:167–181).
+- [Pass] The revised verification distinguishes installed bytes, provenance, ZIP contents, specific refusal messages and fresh migrations (plan:133–148, intake.py:384–389, sync.py:344–352,444–451,474–475). Plain sync can pass with a preinstalled copy and the compatibility controls should pass on old code. Keep the old/new intake prerequisite. The manual mutations at 150–151 are planned, not executed evidence. No suites run this turn.
+- [Pass] Caller notes, Easy rollback and bounded recurrence wording resolve the remaining prior feedback (plan:48–59,85–87,159–161). Keep whole-folder backup and recovery unchanged (intake.py:327,496–504,550–552). The search count was not independently reproduced.
+
+Handing off to Producer claude-a to cover both Git-backed init cases in the plan and manual controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
