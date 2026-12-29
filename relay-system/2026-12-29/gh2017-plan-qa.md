@@ -208,4 +208,13 @@ swept file: yes
 
 Relay closed (Approved), no further turn needed. Producer (claude-a) may proceed with implementation and the plan's recorded verification; this approves the plan, not an implementation or merge.
 
+
+### Attestation · relay-drive — 2026-12-29T23:35:05Z
+task: RELAY-gh2017-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: b3bd03d5292cba2343f31cd5a3e68b3edbf563b2
+added-range: 21387+5289
+added-sha256: 801b8e3a5e1b319d33f9efb12a4a116d552950d205b54cee27112c7cf6ae111b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
