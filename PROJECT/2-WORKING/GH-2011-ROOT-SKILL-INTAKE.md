@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan written against `development` @ `7bac79a0da`. | Codex plan review, then the build. |
+| Plan revised after Codex plan review round 1 (six findings, all accepted). | Plan review round 2, then the build. |
 
 ## Problem
 
@@ -52,16 +52,21 @@ non_goals:
 - `sync.py` `reconcile` (`--migrate`): compares `digest(source)` with the copy. At a repository top that
   hashes `.git` too, so it could never match.
 - `sync.py` `retire_legacy`: archives a real folder whole, `.git` included. That is right as it is.
+- Other callers of `source_record`: `adopt_existing` (collection copies, nested, no `.git`) and `sync.py`
+  `retirement` (one named legacy source, compared by its own digest). Recovery replays stored digests of
+  copies (`action_apply`, `finish`) and never reads a source. None needs a change.
 - Pinned by existing suites and must not move: `gh620` expects `Expected regular file` for a mismatched
   folder with no Git and no projection marker, and `Folder/name mismatch` for a bad projection manifest.
 
 Probe of `git ls-files --others --directory -z` in a fixture: it names ignored files at any depth, whole
-ignored or untracked folders once, empty folders, and embedded repositories. Two gaps:
+ignored or untracked folders once, empty folders, and embedded repositories. Three gaps:
 
 1. A file with a decomposed accent (NFD) in its name is returned composed (NFC) when
    `core.precomposeunicode` is true, the macOS default, so it would not match the name on disk and an
    ignored file would be copied. With the setting off for that one call, the names match.
 2. A populated submodule is tracked as one entry, so its `.git` and untracked files are not named.
+3. Python's text mode turns a carriage return in a file name into a line feed (found by the plan
+   review), so the output must be read as bytes.
 
 Prior art: #1608, #1486, #1750, #508 and #1081 match the search but none changes source acceptance; the
 refusal reproduces on the current head. #955 confirms XYZ-forge is the upstream of this skill.
@@ -78,10 +83,11 @@ refusal reproduces on the current head. #955 confirms XYZ-forge is the upstream 
   with untracked files: ignored local configuration is normal at a repository top, so it would refuse
   the real case.
 - **Rollback:** revert the commit. Copies already made stay valid: they are ordinary folders with
-  ordinary receipts. Reversibility: Easy.
+  ordinary receipts. Reverting does bring back the refusal, so those copies could no longer be updated
+  from a repository top or migrated from one. Reversibility: Easy.
 
 Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite + falsify. Falsified first:
-"one Git listing names everything that must stay out" was false in the two ways above.
+"one Git listing names everything that must stay out" was false in the three ways above.
 
 ## Decisions
 
@@ -91,48 +97,58 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
    and listed on stderr in preview and apply.
 3. **Refusals added.** An untracked `SKILL.md` (the copy would have none), a submodule, and a link to a
    path that is left out.
-4. **Projections win.** A folder with `.xyz-forge-revision` keeps the projection rules, valid or not.
+4. **Projections keep their proof and their six exclusions.** A folder with `.xyz-forge-revision` is
+   checked as a projection, valid or not. When it is also a Git clone, untracked files are left out too,
+   so the tracked-files rule holds for every repository top. A clean projection keeps its digest. One
+   with stray files, or a clone named exactly like its skill, does not: both used to include files that
+   should not have been there. A projection without `.git` (a downloaded archive) still needs no Git.
 5. **Nested skills unchanged.** Their ignore set stays empty and their digests identical.
 
 ## Plan
 
 1. `intake.py`: add `root_ignores(folder)`, which returns `.git` plus every path from
-   `git ls-files --others --directory -z` (through the existing `git_at`, with
-   `core.precomposeunicode=false`), and refuses submodules and an untracked `SKILL.md`.
-   -> expect the fixture's ignored, untracked, empty, embedded and NFD paths all named.
+   `git ls-files --others --directory -z`, run through the existing `git_at` with
+   `core.precomposeunicode=false` and decoded from bytes. It refuses submodules and an untracked
+   `SKILL.md`. -> expect the fixture's ignored, untracked, empty, embedded, NFD and CR paths all named.
 2. `intake.py` `package_info`: a folder that has `.git` and no projection marker returns
-   `root_ignores`. The folder-name shortcut applies only without `.git`, so a projection clone that
-   happens to be named like its skill gets the projection rules too. The rest is unchanged.
-   -> expect the two pinned `gh620` refusals unchanged.
-3. `intake.py` `snapshot` and `stage_payload`: match the ignore set by path relative to the skill folder
-   instead of top-folder name. For today's projection names the two are the same.
-   `snapshot` also refuses a link whose target is left out, so preview and apply agree.
-   -> expect an identical digest, before and after, for nested skills and for a projection.
-4. `intake.py` `main`: print the left-out paths for `add` and `update`.
-5. `sync.py`: `--migrate` hashes the source with its ignore set; `--migrate-from` identifies the source
-   with `package_info` and accepts a repository top.
+   `root_ignores`. The folder-name shortcut applies only without `.git`. A valid projection returns its
+   six names, plus `root_ignores` when it has `.git`. -> expect the two pinned `gh620` refusals unchanged.
+3. `intake.py` `source_record`: list again after the digest and refuse if the set changed. A file that
+   appears before the digest is caught here; one that appears later fails the digest comparison that
+   `stage_payload` already makes. No lock. -> expect a file inserted between the two steps to refuse.
+4. `intake.py` `snapshot` and `stage_payload`: match the ignore set by path relative to the skill folder
+   instead of top-folder name. For the six projection names the two are the same.
+   `snapshot` also refuses a link whose target is left out or inside a left-out folder, so preview and
+   apply agree. -> expect an identical digest, before and after, for nested skills and a clean projection.
+5. `intake.py` `main`: print the left-out paths for `add` and `update`. `sync.py`: `--migrate` hashes the
+   source with its ignore set; `--migrate-from` stays an identity check (name and repository only) and
+   accepts a repository top, where the folder name need not match.
 6. `SKILL.md`: one bullet on what is copied from a repository top, and one command example.
 7. Verify, below. Evidence in `TESTS-RESULTS/2026-12-28+GH-2011/` with `provenance.jsonl`.
 
 ## Verification
 
 Existing suites: `test/skills-army-hq.sh`, `test/gh620-skills-army-mini-sync.sh`, in a disposable clone.
-Manual check, each command run on the old and the new scripts, collection in a temporary `--root`:
+Manual check, each command run on the old and the new scripts, collection in a temporary `--root`.
+Absence is judged only after the copy is shown to exist and to hold the expected files.
 
 | Check | Observes | Old | New |
 |---|---|---|---|
-| Real repository: add, list, update | copied files equal `git ls-files`; receipt; `Unchanged` | refused | works |
-| Fixture top with ignored, untracked, NFD, empty, embedded paths | none in the copy; all on stderr | refused | works |
-| Clone folder already named like the skill | copy has no `.git` | refused | works |
-| Tracked edit, then update | new bytes copied, ZIP made, `dirty` recorded | refused | works |
-| Nested skill | digest string | D | same D |
-| Projection source | digest string; bad manifest refused | D | same D |
-| Absolute, external, dangling, cyclic link at a top | exit 2, nothing copied | refused | refused |
-| Untracked `SKILL.md`, submodule, link to an ignored file | exit 2 in preview | refused | refused, own message |
-| `sync --apply`, `--migrate`, `--migrate-from` | link text points at the copy | refused | works |
+| Real repository: add, list, status, update | copied files equal `git ls-files`; receipt and the status line show path, revision and dirty state; `Unchanged` | refused | works |
+| Fixture top with ignored, untracked, NFD, CR, empty and embedded paths, and a tracked internal link | tracked files and the link copied; nothing else in the copy; the rest on stderr | refused | works |
+| Clone folder already named like the skill; linked worktree | tracked files copied, no `.git` | refused | works |
+| Clean copy, then a tracked edit and update | `dirty` goes false to true, new bytes and mode copied, the ZIP holds the old bytes | refused | works |
+| Compatibility control: nested skill | digest string | D | same D |
+| Compatibility control: clean projection; bad manifest | digest string; refusal text | D; refused | same |
+| Projection clone with a stray file and a nested `scripts/LICENSE` | stray left out, nested file kept, clean digest otherwise | stray copied | left out |
+| Absolute, external, dangling, cyclic link at a top | the specific link message, nothing copied | generic refusal | link message |
+| Untracked `SKILL.md`, submodule, link into a left-out path | the specific message, in preview | generic refusal | own message |
+| `sync --apply` | new link points at the copy | nothing to link | works |
+| `--migrate` on a fresh foreign link | moves to the copy, previous target recorded; refused once the source bytes differ | refused | works |
+| `--migrate-from` on a fresh foreign link | moves to the copy; refused when another source is named | refused | works |
 
-Red control for the leak check: the same fixture with the NFD setting left at its default must show the
-ignored file in the copy.
+Red controls, on copies of the new script: normalisation left on (pinned to true) copies the NFD file;
+text mode copies the CR file; without the second listing, a file inserted before the digest is copied.
 
 ## Rating (2026-12-28): `rated 60/45/50/85`
 
@@ -140,8 +156,9 @@ ignored file in the copy.
 - **pri 60:** the operator asked for it today; a real skill is waiting on it.
 - **appeal 50:** neutral default.
 - **effort 85:** two scripts, one existing mechanism.
-- **Recurrence:** no other report found in the last 14 days or the 14 before (issue search on
-  `skills-army-hq`, `intake.py`, `repo root skill`). #1500 is the neighbouring untracked-file case.
+- **Recurrence:** trend unknown beyond this one report. Title and body searches on 2026-12-28 for
+  `skills-army-hq`, `intake.py` and `repo root skill` (all states, first 12 hits each) returned no other
+  report of this refusal, in 2026-12-14 to 12-28 or earlier. #1500 is the neighbouring untracked case.
 
 ## Acceptance
 

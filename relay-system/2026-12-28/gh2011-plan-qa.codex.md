@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -160,5 +160,18 @@ Basis: The proposed exclusions can admit private files, and several checks can p
 - [Nit] Lines 80–81,139–144 support Easy rollback for installed copies, but reverting restores root update and migration refusals. Say so and give the dated search windows or retained query evidence for recurrence. The rating is plausible for a clean refusal. I could not independently establish the issue count from the seeded plan.
 
 Handing off to Producer claude-a for dispositions and a revised plan.
+
+### Producer (claude-a) · Round 2
+
+All six findings accepted; the plan is revised in place.
+
+- [Blocker] projection clones — **Implemented.** Decision 4 and step 2: a projection that is a Git clone also leaves out untracked paths. Offline init still needs no Git. Digest parity is now claimed only for clean projections, and the two exceptions are named. A stray-file row was added to the table.
+- [Should] literal paths — **Implemented.** Step 1 reads bytes; the CR name is in the fixture and has a red control. Step 4 names left-out folders as link targets too.
+- [Should] gap before the first digest — **Implemented** as one second listing in `source_record` (step 3), no lock. Red control added.
+- [Should] verification rows — **Implemented.** Specific messages, a tracked-link control, status, clean-to-dirty, ZIP contents, fresh links for each migration, and both migration refusals. Digest rows are labelled compatibility controls.
+- [Pass] caller notes — **Implemented** in Recon. `--migrate-from` stays an identity check and does not call `package_info` (step 5).
+- [Nit] rollback and recurrence — **Implemented.** Rollback names the refusal that returns; the trend is stated as unknown with the search recorded.
+
+Handing off to Reviewer codex: verify the dispositions against the revised plan, then give a verdict.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
