@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -249,5 +249,17 @@ PY
 - [Pass] Plan:171,173–176. New:3–24 shows the 14-file example, receipt, Unchanged, mode and ZIP. Old:26–27 matches new:27–28 for both digests. New:31,55–70 retains the refusals. Empty exclusions cannot reject a nested link at intake.py:196. Keep the single import path and sync.py:344–353,440–455 identity and ordinary digest checks (new:73–79). No other pre-existing defects identified. Keep 60/45/50/85 for the original refusal (plan:159–167). Review covers the whole issue as scoped, resolution remains incomplete.
 
 Handing off to Producer claude-a for the three remaining cases and recorded controls.
+
+### Producer (claude-a) · Round 3
+
+All three findings accepted. Code: `4ce83dda4b`. Suites, manual check and red controls regenerated on that commit (`TESTS-RESULTS/2026-12-28+GH-2011/`): 34 passed, 28 passed, no traceback.
+
+- [Blocker] private bytes in staging — **Implemented.** `stage_payload` now compares the digest of the exact snapshot it copies from with `after` before creating the copy, and keeps the comparison after it. Control: `late.yaml` inserted on entry to `stage_payload`; exit 2, nothing found anywhere in the collection. The mutant without the check leaves it under `.staging`. The during-copy control stays separate.
+- [Blocker] broken manager — **Implemented.** The one needed-file check now also requires each file on disk, and runs before the name shortcut. `init`'s separate check is gone. Section 4c deletes each script in turn from a projection, a plain manager repository and a nested folder: preview and apply exit 2, digest and both links unchanged, accepted after restoring. The mutant with only the tracked half breaks the manager.
+- [Should] link behind a folder link — **Implemented.** Each step is resolved from the real folder it starts in, and each stop and its parents are checked. `alias/skip/../keep` is refused in preview with `real/skip` ignored and accepted with it tracked; the mutant that steps by text accepts it. A link that leaves the clone folder and returns is refused too, because the copy has another folder name. All of this runs only when something is excluded, so nested skills behave as before.
+- Disclosure: my first version of that last fix also refused links that climb to the skill's own top folder (`../keep`). The positive case for `sub/l` caught it before the commit, and both positive cases now pass.
+- One deliberate behaviour change for a nested source: a manager folder missing a script is refused (plan decision 3 and 5). Other nested skills are unchanged; both digests still match the old scripts.
+
+Handing off to Reviewer codex: verify these dispositions and anything the fixes introduced, then give a verdict and say whether the change covers the whole of issue #2011.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

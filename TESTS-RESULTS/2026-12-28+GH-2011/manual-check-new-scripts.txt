@@ -34,21 +34,51 @@ clean projection clone: exit=0 | skills-army-hq: NOT copied from the top of <wor
    created: True stray: False .git: False entries resolve: [True, True]
 stray file: exit=0 | skills-army-hq: NOT copied from the top of <work>/p2: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt", "targets.json"]
    created: True stray: False .git: False entries resolve: [True, True]
-untracked scripts/sync.py: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['scripts/sync.py'] in <work>/p3
+untracked scripts/sync.py: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/p3
    created: False stray: None .git: False entries resolve: [False, False]
 projection clone named like the skill: exit=0 | skills-army-hq: NOT copied from the top of <work>/named/skills-army-hq: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt"]
    created: True stray: False .git: False entries resolve: [True, True]
    report on init: ['skills-army-hq: NOT copied from the top of <work>/p2: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt", "targets.json"]']
 == 4c update the installed manager from a projection clone
-before: ('8ded77f78509', [True, True])
-update, sync.py untracked, preview: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['scripts/sync.py'] in <work>/p3
-update, sync.py untracked, apply: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['scripts/sync.py'] in <work>/p3
-   manager: ('8ded77f78509', [True, True])
-update, intake.py untracked, preview: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['scripts/intake.py'] in <work>/p4
-update, intake.py untracked, apply: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['scripts/intake.py'] in <work>/p4
-   manager: ('8ded77f78509', [True, True])
+before: ('6aa2b0a83fbe', [True, True])
+update, sync.py untracked, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/p3
+update, sync.py untracked, apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/p3
+   manager: ('6aa2b0a83fbe', [True, True])
+update, intake.py untracked, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/p4
+update, intake.py untracked, apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/p4
+   manager: ('6aa2b0a83fbe', [True, True])
 update, script tracked again: exit=0 | skills-army-hq: NOT copied from the top of <work>/p3: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt"]
-   manager: ('ff3d2a363b1e', [True, True])
+   manager: ('94e946ce4893', [True, True])
+update, projection, intake.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/p3
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/p3
+   manager unchanged: True
+   restored, apply: exit=0 | skills-army-hq: NOT copied from the top of <work>/p3: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt"]
+   manager works: True [True, True]
+update, projection, sync.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/p3
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/p3
+   manager unchanged: True
+   restored, apply: exit=0 | skills-army-hq: NOT copied from the top of <work>/p3: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt"]
+   manager works: True [True, True]
+update, plain repository, intake.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/plain-manager
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/plain-manager
+   manager unchanged: True
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, plain repository, sync.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/plain-manager
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/plain-manager
+   manager unchanged: True
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, nested folder, intake.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/forge/skills/skills-army-hq
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/intake.py'] in <work>/forge/skills/skills-army-hq
+   manager unchanged: True
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
+update, nested folder, sync.py deleted, preview: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/forge/skills/skills-army-hq
+   apply: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['scripts/sync.py'] in <work>/forge/skills/skills-army-hq
+   manager unchanged: True
+   restored, apply: exit=0 | {
+   manager works: True [True, True]
 no Git, name matches: exit=0 | {"operation": "init", "root": "<work>/c-n1", "manager": "<work>/nogit/skills-army-hq", "apply": true}
 no Git, projection archive: exit=0 | skills-army-hq: NOT copied from the top of <work>/nogit/mini-main: [".gitignore", ".xyz-forge-revision", "LICENSE", "LICENSE-COMMERCIAL.md", "MANIFEST.txt"]
 == 5 refusals at a repository top (preview, then apply leaves nothing)
@@ -60,11 +90,15 @@ dangling: exit=2 | skills-army-hq: Dangling/cyclic payload link: <work>/bad-dang
    apply exit 2 copied: False
 cyclic: exit=2 | skills-army-hq: External/cyclic payload link: <work>/bad-cyclic/l
    apply exit 2 copied: False
-untracked SKILL.md: exit=2 | skills-army-hq: Not tracked by Git, so the copy would lack it: ['SKILL.md'] in <work>/no-md
+untracked SKILL.md: exit=2 | skills-army-hq: The copy would lack a needed file (missing, or not tracked by Git): ['SKILL.md'] in <work>/no-md
 submodule: exit=2 | skills-army-hq: Submodules are not supported in a skill at the top of a repository: <work>/has-sub
 link to ignored file: exit=2 | skills-army-hq: Payload link to a path that is not copied: <work>/link-out/l
 link through an ignored link: exit=2 | skills-army-hq: Payload link to a path that is not copied: <work>/link-hop/l
 link through an ignored folder: exit=2 | skills-army-hq: Payload link to a path that is not copied: <work>/link-via/sub/l
+same link, folder tracked: exit=0 copied link: True | {
+link that leaves the clone folder and returns: exit=2 | skills-army-hq: Payload link to a path that is not copied: <work>/link-back/l
+link through an alias and an ignored folder, preview: exit=2 | skills-army-hq: Payload link to a path that is not copied: <work>/link-alias/l
+   apply: exit=2 copied: False | skills-army-hq: Payload link to a path that is not copied: <work>/link-alias/l
 same link, folder tracked: exit=0 copied link: True | {
 mismatched folder, no Git: exit=2 | skills-army-hq: Expected regular file: <work>/no-git-mismatch/.xyz-forge-revision
 nested name mismatch: exit=2 | skills-army-hq: Expected regular file: <work>/many/skills/wrong/.xyz-forge-revision
@@ -78,10 +112,13 @@ plain sync link wp-plugin-updates -> <work>/collection/wp-plugin-updates
 plain sync link nested -> <work>/collection/nested
 status exit 0 errors []
 == 7 red controls: each mutant drops one protection; the line shows what then goes wrong
-mutant [none]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True
-mutant [normalised names]: 7 files copied, private=['café.log']; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True
-mutant [text-mode names]: 6 files copied, private=['a\rb']; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True
-mutant [no second listing]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=0 copied=True; late file, init: exit=0 copied=True; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True
-mutant [copy by exclusion list]: 6 files copied, private=[]; late file, during copy: exit=2 found under=['.staging']; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True
-mutant [no needed-file check]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=0 created=True, update: exit=0 manager works after=False
+mutant [none]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [normalised names]: 7 files copied, private=['café.log']; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [text-mode names]: 6 files copied, private=['a\rb']; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [no second listing]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=0 copied=True; late file, init: exit=0 copied=True; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [copy by exclusion list]: 6 files copied, private=[]; late file, during copy: exit=2 found under=['.staging']; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [no digest check before the copy]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=['.staging']; alias link, preview: exit=2
+mutant [no needed-file check]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=0 created=True, update: exit=0 manager works after=False; deleted sync.py, update: not reached; late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [needed files: tracked only]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (0, 'manager works after=False'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=2
+mutant [link steps by text]: 6 files copied, private=[]; late file, during copy: exit=2 found under=[]; late file, add: exit=2 copied=False; late file, init: exit=2 copied=False; untracked sync.py, init: exit=2 created=False, update: exit=2 manager works after=True; deleted sync.py, update: (2, 'manager works after=True'); late file, before the copy: exit=2 found under=[]; alias link, preview: exit=0
 work: gh2011 removed

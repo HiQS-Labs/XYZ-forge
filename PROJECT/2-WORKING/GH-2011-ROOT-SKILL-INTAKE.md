@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review round 2, full gate, PR. |
+| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review round 3, full gate, PR. |
 
 ## Problem
 
@@ -95,14 +95,16 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
 2. **Contents.** Tracked files as they are in the working folder, so local edits to tracked files still
    copy and are still recorded as `dirty`. `.git` never copies. Untracked and ignored paths are left out
    and listed on stderr in preview and apply.
-3. **Refusals added.** An untracked `SKILL.md` (the copy would have none), a submodule, and a link to a
-   path that is left out.
+3. **Refusals added.** At a repository top: an untracked `SKILL.md` (the copy would have none), a
+   submodule, and a link that ends at or passes through a path that is left out. For the manager, from
+   any source: either script missing or untracked, because installing that copy breaks the manager.
 4. **Projections keep their proof and their six exclusions.** A folder with `.xyz-forge-revision` is
    checked as a projection, valid or not. When it is also a Git clone, untracked files are left out too,
    so the tracked-files rule holds for every repository top. A clean projection keeps its digest. One
    with stray files, or a clone named exactly like its skill, does not: both used to include files that
    should not have been there. A projection without `.git` (a downloaded archive) still needs no Git.
-5. **Nested skills unchanged.** Their ignore set stays empty and their digests identical.
+5. **Nested skills unchanged.** Their ignore set stays empty and their digests identical. The one
+   exception is the manager with a missing script (decision 3), which used to install broken.
 
 ## Plan
 
@@ -114,15 +116,16 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
    six names, plus `root_ignores` when it has `.git`. -> expect the two pinned `gh620` refusals unchanged.
 3. `intake.py`: add `source_digest(folder, ignored)`, used by both `source_record` and `init`: take the
    digest, then call `package_info` again and refuse if the ignore set changed. A file that appears
-   before the digest is caught here; one that appears later fails the digest comparison that
-   `stage_payload` already makes. No lock; without `.git` the second call runs no Git command.
-   `package_info` refuses when a needed file is left out: `SKILL.md`, and for the manager itself its two
+   before the digest is caught here; one that appears later fails the digest comparison in
+   `stage_payload`, which now also runs before the copy. No lock; without `.git` the second call runs no Git command.
+   `package_info` refuses when a needed file is left out or absent from disk: `SKILL.md`, and for the manager itself its two
    scripts, so `init`, `add` and `update` share one check (final review). -> expect a file inserted between the two steps to refuse, for `add` and for `init`.
 4. `intake.py` `snapshot` and `stage_payload`: match the ignore set by path relative to the skill folder
    instead of top-folder name. For the six projection names the two are the same.
    `stage_payload` copies only the paths in the accepted snapshot, so a file that appears during the copy
    does not reach staging either (final review).
-   `snapshot` also refuses a link that ends at or passes through a path that is left out, so preview and apply agree. -> expect an identical digest, before and after, for nested skills and a clean projection.
+   `snapshot` also refuses a link that ends at or passes through a path that is left out, so preview and apply agree;
+   each step of the link is resolved from the real folder it starts in. -> expect an identical digest, before and after, for nested skills and a clean projection.
 5. `intake.py` `main`: print the left-out paths for `add`, `update` and `init`; `.git` is implied, not listed. `sync.py`: `--migrate` hashes the
    source with its ignore set; `--migrate-from` stays an identity check (name and repository only) and
    accepts a repository top, where the folder name need not match.
@@ -154,7 +157,7 @@ Absence is judged only after the copy is shown to exist and to hold the expected
 
 Red controls, on copies of the new script: normalisation left on (pinned to true) copies the NFD file;
 text mode copies the CR file; without the second listing, a file inserted before the digest is copied,
-by `add` and by `init`.
+by `add` and by `init`. The final review added five more, listed in `SUMMARY.md`.
 
 ## Rating (2026-12-28): `rated 60/45/50/85`
 

@@ -158,6 +158,17 @@ for label, source in (("sync.py untracked", work / "p3"), ("intake.py untracked"
     if manager_state()[0] == "broken":
         print("   manager is broken; restoring it by hand to go on"); shutil.copytree(manager / "scripts", root / "skills-army-hq" / "scripts", dirs_exist_ok=True)
 git(work / "p3", "add", "scripts/sync.py"); show("update, script tracked again", cli("--apply", "update", "skills-army-hq", "--source", work / "p3")); print("   manager:", manager_state())
+plain_top = projection("plain-manager"); [(plain_top / n).unlink() for n in (".xyz-forge-revision", "MANIFEST.txt")]; git(plain_top, "commit", "-qam", "plain")
+for kind, source in (("projection", work / "p3"), ("plain repository", plain_top), ("nested folder", manager)):
+    for n in ("intake.py", "sync.py"):
+        (source / "README.md").write_text(f"{kind} {n}"); gone = source / "scripts" / n; saved = gone.read_bytes(); runner = root / "skills-army-hq" / "scripts" / "intake.py"
+        call = lambda *a: sh(sys.executable, "-B", runner, "--root", root, *a)
+        state_of = lambda: (json.loads(call("list").stdout or "{}").get("skills", {}).get("skills-army-hq", {}).get("digest", "broken")[:12], [(root / x).is_file() for x in ("intake.py", "sync.py")])
+        held = state_of(); gone.unlink(); keep = work / "keep"; shutil.copytree(root, keep, symlinks=True)
+        show(f"update, {kind}, {n} deleted, preview", call("update", "skills-army-hq", "--source", source)); show("   apply", call("--apply", "update", "skills-army-hq", "--source", source))
+        print("   manager unchanged:", state_of() == held)
+        if state_of() != held: shutil.rmtree(root); shutil.copytree(keep, root, symlinks=True)
+        shutil.rmtree(keep); gone.write_bytes(saved); show("   restored, apply", call("--apply", "update", "skills-army-hq", "--source", source)); print("   manager works:", state_of()[0] != "broken", state_of()[1])
 nogit = work / "nogit" / "skills-army-hq"; shutil.copytree(manager, nogit); show("no Git, name matches", init(nogit, "c-n1"))
 archive = work / "nogit" / "mini-main"; shutil.copytree(work / "p1", archive, ignore=shutil.ignore_patterns(".git")); show("no Git, projection archive", init(archive, "c-n2"))
 
@@ -171,6 +182,12 @@ lk = repo("link-out", "link-out", {".gitignore": "priv\n"}); (lk / "priv").write
 hop = repo("link-hop", "link-hop", {".gitignore": "mid\n", "a": "a"}); (hop / "mid").symlink_to("a"); (hop / "l").symlink_to("mid"); git(hop, "add", "l"); git(hop, "commit", "-qm", "l"); show("link through an ignored link", cli("add", hop))
 via = repo("link-via", "link-via", {".gitignore": "skip/\n", "keep": "k", "sub/x": "x"}); (via / "skip").mkdir(); (via / "sub" / "l").symlink_to("../skip/../keep"); git(via, "add", "sub/l"); git(via, "commit", "-qm", "l"); show("link through an ignored folder", cli("add", via))
 ok = repo("link-ok", "link-ok", {"skip/y": "y", "keep": "k", "sub/x": "x"}, {"sub/l": "../skip/../keep"}); show("same link, folder tracked", cli("--apply", "add", ok), f"copied link: {(root / 'link-ok/sub/l').is_symlink()} ")
+back = repo("link-back", "back-skill", {"keep": "k"}, {"l": "../link-back/keep"}); show("link that leaves the clone folder and returns", cli("add", back))
+def aliased(folder, ignore):
+    path = repo(folder, folder, {".gitignore": ignore, "real/keep": "k", "real/other": "o"}, {"alias": "real"}); (path / "real" / "skip").mkdir(); (path / "real" / "skip" / "y").write_text("y")
+    (path / "l").symlink_to("alias/skip/../keep"); git(path, "add", "."); git(path, "commit", "-qm", "l"); return path
+al = aliased("link-alias", "real/skip/\n"); show("link through an alias and an ignored folder, preview", cli("add", al)); show("   apply", cli("--apply", "add", al), f"copied: {(root / 'link-alias').exists()} ")
+al2 = aliased("link-alias-ok", "none\n"); show("same link, folder tracked", cli("--apply", "add", al2), f"copied link: {(root / 'link-alias-ok/l').is_file()} ")
 plain = work / "no-git-mismatch"; shutil.copytree(manager, plain); show("mismatched folder, no Git", sh(sys.executable, "-B", plain / "scripts" / "intake.py", "--root", work / "c2", "init"))
 mis = work / "many" / "skills" / "wrong"; shutil.copytree(nested, mis); show("nested name mismatch", cli("add", mis))
 
@@ -205,7 +222,12 @@ if "--red-controls" in sys.argv:
                "text-mode names": [("*args, text=False)", "*args)"), ("os.fsdecode(run.stdout)", "run.stdout")],
                "no second listing": [("require(package_info(folder)[1] == ignored,", "require(True,")],
                "copy by exclusion list": [("as_posix() not in accepted]", "as_posix() in ignored]")],
-               "no needed-file check": [("require(needed.isdisjoint(untracked)", "require(True or needed.isdisjoint(untracked)")]}
+               "no digest check before the copy": [("require(entries_digest(accepted) == after,", "require(True,")],
+               "no needed-file check": [("require(not lacking,", "require(True,")],
+               "needed files: tracked only": [("not (folder / rel).is_file() or ", "")],
+               "link steps by text": [("step = passed[-1].resolve()", "step = passed[-1]")]}
+    entry = late.replace("real, src = intake.digest,", "real, src = intake.stage_payload,").replace("def digest(folder, ignored=()):", "def stage(root, folder, *a, **k):").replace(
+        "return real(folder, ignored)", "return real(root, folder, *a, **k)").replace("intake.digest = digest", "intake.stage_payload = stage")
     for label, edits in mutants.items():
         copy = work / "mutants" / label.replace(" ", "-") / "skills-army-hq"; shutil.copytree(manager, copy)
         text = (copy / "scripts" / "intake.py").read_text()
@@ -220,6 +242,9 @@ if "--red-controls" in sys.argv:
         assert copied >= 6, copied
         slow = repo(f"slow-{label}", "slow-skill"); g = sh(sys.executable, "-B", "-c", staging, copy / "scripts", slow, "--root", base, "--apply", "add", slow)
         left = [clean(str(p.relative_to(base))).split("/")[0] for p in base.rglob("late.yaml")]
+        first = repo(f"entry-{label}", "entry-skill"); e = sh(sys.executable, "-B", "-c", entry, copy / "scripts", first, "--root", base, "--apply", "add", first)
+        assert (first / "late.yaml").exists() and (slow / "late.yaml").exists()
+        left2 = [clean(str(p.relative_to(base))).split("/")[0] for p in base.rglob("late.yaml") if "late.yaml" not in str(p.parent)][len(left):]
         victim = repo(f"late-{label}", "late-skill"); a = sh(sys.executable, "-B", "-c", late, copy / "scripts", victim, "--root", base, "--apply", "add", victim)
         child = copy.parent / "child"; shutil.copytree(work / "p1", child); shutil.copy(copy / "scripts" / "intake.py", child / "scripts" / "intake.py")
         git(child, "commit", "-qam", "mutant") if edits else None
@@ -228,8 +253,14 @@ if "--red-controls" in sys.argv:
         s = sh(sys.executable, "-B", child3 / "scripts" / "intake.py", "--root", copy.parent / "root3", "--apply", "init")
         assert "?? scripts/sync.py" in git(child3, "status", "--porcelain")
         u = run("--apply", "update", "skills-army-hq", "--source", child3)
+        works = run("list").returncode == 0
+        link = run("add", al).returncode
+        if works:
+            git(child3, "add", "scripts/sync.py"); git(child3, "commit", "-qm", "track"); (child3 / "scripts" / "sync.py").unlink(); (child3 / "README.md").write_text("again")
+            du = sh(sys.executable, "-B", copy / "scripts" / "intake.py", "--root", base, "--apply", "update", "skills-army-hq", "--source", child3); dworks = run("list").returncode == 0
         print(f"mutant [{label}]: {copied} files copied, private={bad!r}; late file, during copy: exit={g.returncode} found under={left}; late file, add: exit={a.returncode} copied={(base / 'late-skill' / 'late.yaml').exists()}; "
               f"late file, init: exit={i.returncode} copied={(copy.parent / 'root2' / 'skills-army-hq' / 'late.yaml').exists()}; "
               f"untracked sync.py, init: exit={s.returncode} created={(copy.parent / 'root3').exists()}, "
-              f"update: exit={u.returncode} manager works after={run('list').returncode == 0}")
+              f"update: exit={u.returncode} manager works after={works}; deleted sync.py, update: {(du.returncode, 'manager works after=' + str(dworks)) if works else 'not reached'}; "
+              f"late file, before the copy: exit={e.returncode} found under={left2}; alias link, preview: exit={link}")
 print("work:", work.name.split("-")[0], "removed"); shutil.rmtree(work)

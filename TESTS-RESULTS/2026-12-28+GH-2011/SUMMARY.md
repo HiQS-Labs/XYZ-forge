@@ -1,7 +1,7 @@
 # GH-2011 · skill at the top of a repository: manual check
 
 Recorded evidence, not a registered suite (GH-831). Platform: macOS, Python 3.14.7. New scripts:
-`4b9f6865a7`. Old scripts: the deployed copy, byte-identical to `development` @ `7bac79a0da`.
+`4ce83dda4b`. Old scripts: the deployed copy, byte-identical to `development` @ `7bac79a0da`.
 
     python3 manual_check.py <scripts folder> <clone of the example repository> [--red-controls]
 
@@ -19,6 +19,8 @@ nothing. Compare `manual-check-old-scripts.txt` with `manual-check-new-scripts.t
 | `init` from a projection clone named like the skill | `.git` copied into the collection | left out |
 | Absolute, external, dangling, cyclic links at a top | generic refusal | refused with the link message, nothing copied |
 | Manager update from a projection clone whose `sync.py` or `intake.py` is untracked | untracked script copied | refused in preview and apply; the manager keeps working; accepted once tracked |
+| Manager update with a tracked script deleted from disk: projection, plain repository, nested folder; each script | projection and nested: incomplete copy installed; plain repository: refused | refused in preview and apply, manager unchanged, accepted once restored |
+| Link through an omitted folder, directly, behind a folder link, or by leaving the clone folder and returning | generic refusal | refused in preview; the first two are accepted when the folder is tracked |
 | `--migrate`, `--migrate-from` | nothing to migrate (`add` had been refused); `--migrate-from` refused a top folder | link moved, previous target recorded; wrong bytes or wrong source still refused |
 
 **Red controls** (section 7 of the new output). Each removes one protection from a copy of the new script:
@@ -29,7 +31,10 @@ nothing. Compare `manual-check-old-scripts.txt` with `manual-check-new-scripts.t
 | raw bytes for names | the untracked carriage-return file is copied |
 | second listing | a file that appears mid-read is copied, by `add` and by `init` |
 | copying accepted paths only | a file that appears during the copy is refused but stays in `.staging` |
+| snapshot digest check before the copy | a file that appears just before staging is refused but stays in `.staging` |
 | needed-file check | `init` creates a collection, and `update` breaks the installed manager, when `sync.py` is not tracked |
+| the on-disk half of that check | an update with a deleted `sync.py` breaks the installed manager |
+| resolving each link step | a link through an omitted folder behind a folder link passes the preview |
 
 Each mutant changes only its own column; the unmodified script passes all of them, after a copy of 6 files is
 shown to exist.
@@ -39,5 +44,5 @@ defects before this change and are fixed by it.
 
 Known and intended: a repository top with only untracked files is recorded as `dirty`, although none is copied.
 
-Existing suites on `4b9f6865a7`, in a disposable clone whose HEAD, origin, `core.bare` and local identity were
+Existing suites on `4ce83dda4b`, in a disposable clone whose HEAD, origin, `core.bare` and local identity were
 unchanged afterwards: `skills-army-hq.sh` 34 passed; `gh620-skills-army-mini-sync.sh` 28 passed, 0 failed.
