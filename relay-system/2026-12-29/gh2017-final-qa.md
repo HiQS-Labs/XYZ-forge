@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -172,5 +172,47 @@ Questions for this review (restricted to the delta, per review-code-xyz Phase 2 
 3. Are the plan wording and ledger row fixes accurate, and is anything else now stale?
 
 Handing off to Reviewer (codex) — review the fix delta.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**VERDICT: PASS**
+**Basis:** Ready for PR review with the existing disclosed limits. Read the complete current mod source, type contract, SKILL.md, plan and evidence README/provenance/results, plus ARCHITECTURE.md:118. Applied review-code-xyz Phase 2 §4 to the remediation. No new blocking or pre-existing runtime defect found in that sweep. The round-1 optional documentation nit remains optional, not a reopened requirement. Reversibility: Easy; the parser guard changes only collection before the first valid Next. No git command, suite, executable fixture, engine validator or live UI ran this turn; no later gate is assumed.
+
+Paths below are relative to skills/2-daily/next-steps-mod/; evidence paths are relative to TESTS-RESULTS/2026-12-29+GH-2017/.
+
+1. **[Pass] Issue and remediation scope.** hooks/register.tsx:59–77 has one parser and one extra-step collector. The new condition at :74 excludes extras until a valid Next has populated state (:69–72); later extras still use the same cap/deduplication (:62). With no Next, extras now remain empty, but the existing no-Next render branch (:127–139) already ignores them. This is the only additional state behavior of the guard. POLICY :34–52, ASK :54, LINE :57 and render :148–153 still implement the approved Or distinction.
+2. **[Pass] Codepaths and coverage of new behavior.** The tagged Steps array (types/index.d.ts:8–10), steps-2 atom (hooks/register.tsx:26), completion write (:107–109) and keyed render children (:148–153) remain consistent. The named manual checks `prose Or: before Next` and `prose Also: before Next` cover the guard: parser-smoke-r2.txt:8–12 records candidate 9/9 exit 0; :21–25 records both failing at pre-fix head 40a0751, 7/9 exit 1. This satisfies GH-831's manual-red-control alternative without adding a suite. Independently extracted the actual parser and removed only the guard in memory: both cases passed on current source and rejected the mutant; no-Next extras were empty and post-Next mixed kinds survived. Exact narrow probe command and decisive output follow (exit 0):
+
+   ```sh
+   node <<'JS'
+   const fs=require('fs'),assert=require('assert');
+   const s=fs.readFileSync('skills/2-daily/next-steps-mod/hooks/register.tsx','utf8');
+   const line=eval(s.match(/const LINE = (.+)/)[1]);
+   const start=s.indexOf('const parse = ');
+   const body=s.slice(s.indexOf('{',s.indexOf('=>',start))+1,s.indexOf('\n}\n',start)).replace('const found: Steps','const found').replace("(text: string, kind: 'also' | 'or')",'(text, kind)').replaceAll('m[1]!','m[1]');
+   assert(body.length>500);
+   const parse=new Function('answer','turnId','LINE',body);
+   const mutant=new Function('answer','turnId','LINE',body.replace('else if (found.next !== null)','else'));
+   for(const tag of ['Also','Or']){
+    const input=`${tag}: Run QA\nprose\nNext: Run QA\nAlso: Publish\nAlso: Notify`;
+    const got=parse(input,'probe',line);
+    assert.deepStrictEqual(got.alts,[{text:'Publish',kind:'also'},{text:'Notify',kind:'also'}]);
+    assert.notDeepStrictEqual(mutant(input,'probe',line).alts,got.alts);
+    console.log(`${tag} before Next: candidate PASS; guard-removal mutant rejected`);
+    assert.deepStrictEqual(parse(`${tag}: early`,'probe',line),{next:null,alts:[],turnId:'probe'});
+   }
+   assert.deepStrictEqual(parse('Next: A\nOr: B\nAlso: C','probe',line).alts,[{text:'B',kind:'or'},{text:'C',kind:'also'}]);
+   console.log('no-Next extras empty; post-Next mixed kinds retained PASS');
+   JS
+   ```
+   Output: `Also before Next: candidate PASS; guard-removal mutant rejected`; `Or before Next: candidate PASS; guard-removal mutant rejected`; `no-Next extras empty; post-Next mixed kinds retained PASS`.
+3. **[Pass, current text plus retained round-1 comparison] Merge wording and format.** hooks/register.tsx:41–44 still contains PR #2004's merge-plan bullet; the round-1 357-byte object comparison above remains the retained byte-identity evidence (not independently repeated here). The ordering sentence at :51–52 remains unambiguous. The guard at :74 aligns parsing with its Next-first requirement.
+4. **[Pass, bounded documentation review] Documentation fixes.** PROJECT/2-WORKING/GH-2017-NEXT-STEPS-OR-LINE.md:110–111 now explicitly says validation typechecks render code without running it, matching README.md:114. SKILL.md:18–27 and ARCHITECTURE.md:118 still describe Or support correctly. README.md:17–31 clearly separates the fix evidence from the initial candidate. Its :36 still says “seven inputs” although the displayed recipe now has nine; this is a harmless descriptive count, not a misleading acceptance result (the actual 9/9 and red 7/9 are explicit at :26–28). No blocking stale statement found.
+5. **[Pass, retained evidence] Acceptance and limits.** README.md:55–86 supplies the actual nine-case recipe, with distinct expected old/fixed behavior; parser-smoke-r2.txt:21–25 shows observed rejection of the unchanged pre-fix parser. validate.txt's final section reports zero TS errors; its red-control section records four errors despite the successful banner. Counting `error TS` lines is appropriate as README.md:89–92 explains; the banner or exit code alone is insufficient. The earlier policy sample remains bounded evidence (README.md:13–15), with limitations accurately stated at :111–116: small sample, no live band check, no saved-state exercise. provenance.jsonl's parser-fix/parser-head-red/validate-fix records identify candidate 1864b0734b9d2e91a863224c3867f41d197cd79d and its red control. No fresh model/typecheck result is claimed.
+6. **[Pass, persisted dump readback] Rating and ledger correction.** releases.sql:1211 contains GH-2017's raw-text `(rated 40/15/50/95)` and rating columns `'40', '15', '50', '95', NULL`, consistent with the plan's Rating section (:47–51). This verifies the persisted SQL representation; no independent live DB query or re-score was performed. The small guard does not change the bounded severity/effort assessment.
+
+Relay closed (Approved), no further turn needed. Producer may continue PR review with the disclosed verification limits; this does not authorize merge or qualify any pending docs gate.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
