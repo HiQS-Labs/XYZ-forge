@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -129,5 +129,36 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+A repository can supply one skill under its declared name. Git supplies exclusions for the existing copy and hash routines so edits to tracked files travel with the skill. Both migration modes must recognize that source.
+
+**How the existing system works, per this document**
+
+A differently named folder must prove it is a projection. Even a matching name runs into a strict repository boundary. The copy and digest share top-level exclusions, and sync checks its own source assumptions.
+
+**What it's not**
+
+The non-goals exclude nested cleanup, remote fetches, submodules, deployment and new suites. I infer a stable checkout during copying. The plan gives no explicit boundary for concurrent changes.
+
+Written before reading implementation sources, from the plan alone (the router startup excerpt was already visible).
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The proposed exclusions can admit private files, and several checks can pass without exercising the changed branch. Line numbers below refer to the plan unless qualified. I checked the seeded sources directly because the indexed checkout differs. No other pre-existing plan defects found.
+
+- [Blocker] Projection clones bypass the tracked-only rule. Observed input: lines 94, 103–105 route a valid projection with an untracked `targets.json` to intake.py:134–144. Its six exclusions (intake.py:26–28) omit that file, so both snapshot and copy include it (intake.py:152–159,646–650), contrary to line 149. Affected scope: Git-root projections used for add/update and migration. Falsifier: add a valid projection clone with that extra file and tracked `scripts/LICENSE` → report and omit only the extra file alongside the usual metadata, preserve the nested license and clean projection digest. Validate projection proof first, then combine exclusions for Git-backed imports. Keep offline init separate from Git discovery. Qualify digest parity for dirty projections and same-name clones that previously took the empty-set shortcut.
+- [Should] Preserve literal paths. Observed input: lines 99–102 use intake.py:439–442 with text=True. Probe `python3 -c 'import subprocess; print(repr(subprocess.run(["printf",r"a\rb\000"],text=True,capture_output=True,check=True).stdout))'` exited 0 with `'a\nb\x00'`. An ignored CR name survives while a tracked LF sibling gets excluded. Affected scope: NUL listings used for exact path matching. Falsifier: a fixture containing both names must copy only the tracked LF file. Read bytes and use os.fsdecode, normalize the directory suffix only, and match excluded ancestors as well as exact link targets (intake.py:165–170).
+- [Should] Close the gap before the first digest. Observed input: lines 99–109 freeze exclusions at package_info (intake.py:202), before repository and status reads at 203–215. Insert an untracked local config after listing but before line 216 and leave it in place. Both comparisons at 649 reuse the resulting payload or stale exclusions. Affected scope: stable additions during that interval. Falsifier: manually insert the file at that boundary → omitted or apply fails before publication. Recompute membership for the final source check or use tracked membership throughout. Later additions after the initial digest ordinarily fail the staged comparison, which alone does not protect this earlier interval. No locking system needed.
+- [Should] Make the verification rows distinguish the branches. Observed input: lines 130–132 accept generic refusal or final link text. Old intake.py:139,207 rejects before link validation. sync.py:337–356 skips migration entirely for an already owned correct link. Lines 124–132 omit status despite SKILL.md:75–77 and sync.py:474–475. Affected scope: root refusal, provenance and migration evidence. Falsifier: old code must fail the specific diagnostics and independent migrations. Require a valid tracked internal-link control, specific link errors and unchanged destination, plus list and status stderr matching receipt path, SHA and dirty state. Start each migration with a fresh unowned link, check previous and final targets, reject changed bytes for migrate and wrong selection for migrate-from (test/test_deploy_skills.py:410–418,432–446). Plain sync alone can pass on an existing copy. Assert successful nonempty installs before absence checks at 124–127, inspect ZIP contents and start clean for the dirty transition. Digest and bad-manifest rows 128–129 should pass on old code as compatibility controls. Pin precomposition on for the NFD mutation.
+- [Pass] The main recon and small extension fit. Relative paths with empty or fixed top-level sets preserve existing keys (intake.py:147–159,196–197). Offline nested and mismatched projection init work if neither invokes Git (731–750, gh620-skills-army-mini-sync.sh:168–188). Receipt validation permits equal paths (253–264). Add the omitted caller notes for adopt_existing (687), recovery (496–504,550–552) and sync.py:374–395 retirement. Keep whole-folder backup and recovery comparisons intact. Explicit alternative migration needs identity and repository checks only (sync.py:444–451).
+- [Nit] Lines 80–81,139–144 support Easy rollback for installed copies, but reverting restores root update and migration refusals. Say so and give the dated search windows or retained query evidence for recurrence. The rating is plausible for a clean refusal. I could not independently establish the issue count from the seeded plan.
+
+Handing off to Producer claude-a for dispositions and a revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
