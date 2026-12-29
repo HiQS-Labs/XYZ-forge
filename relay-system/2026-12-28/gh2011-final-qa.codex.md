@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -316,5 +316,19 @@ Outstanding findings: one. Every earlier finding was closed by the round 2 or ro
 Scope of this review, per Ground rules: verify this disposition, regressions caused directly by it, and its red-control coverage. Declare `swept file: no` with that reason. A serious newly noticed defect still blocks. On approval, state whether the change covers the whole of issue #2011. If not approved, set STATUS Escalated; there is no fifth review.
 
 Handing off to Reviewer codex.
+
+### Reviewer · Round 4
+
+swept file: no
+
+VERDICT: PASS
+
+Basis: The consumed final verification allowance limits this review to the round 3 blocker, direct regressions and red-control coverage. Together with the earlier sweeps, this closes the whole of #2011 as scoped in PROJECT/2-WORKING/GH-2011-ROOT-SKILL-INTAKE.md:173–180. I read the seeded source and recorded evidence directly because the graph indexes another checkout. I ran no Git commands, fixtures, suites or full gate.
+
+- [Pass] Round 3 blocker closed. Keep the declared-name check at intake.py:784. It follows the shared script checks (151–153), leaves adoption separate (778–781), and precedes preview and directory creation (793–796). The staged name now matches the receipt and both link targets (800–806). No direct regression found.
+- [Pass] Keep the GH-831 manual control. manual_check.py:150–157 and manual-check-new-scripts.txt:41–45 show preview and apply exit 2 for a renamed manager with either script configuration, no collection created on apply, and exit 0 with both links resolving in any-folder. Lines 236,243–245,270–276 of manual_check.py disable just the name check for that mutant and inspect sync.py. Only that mutant changes the renamed case to “exit=0 created=True entries resolve=False” (manual-check-new-scripts.txt:120–129).
+- [Pass] provenance.jsonl:2–4 ties the manual run and both recorded suite passes to a72db319154b152252de8e6f0b2ae935be1d24bb (suite-skills-army-hq.log:46 and suite-gh620.log:29).
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
