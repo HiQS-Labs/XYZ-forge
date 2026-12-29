@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan revised after Codex plan review rounds 1 and 2 (all findings accepted). | Plan review round 3, then the build. |
+| Plan approved by Codex in round 3; all earlier findings accepted. | Build, verify, final review. |
 
 ## Problem
 
@@ -145,7 +145,7 @@ Absence is judged only after the copy is shown to exist and to hold the expected
 | Compatibility control: clean projection; bad manifest | digest string; refusal text | D; refused | same |
 | Projection clone with a stray file and a nested `scripts/LICENSE` | stray left out, nested file kept, clean digest otherwise | stray copied | left out |
 | Absolute, external, dangling, cyclic link at a top | the specific link message, nothing copied | generic refusal | link message |
-| `init` from a projection clone: clean; stray file; `scripts/sync.py` untracked | installed files; the stray is absent; refusal before anything is created | stray copied; broken entry link | left out; refused |
+| `init` from a projection clone: clean; stray file; `scripts/sync.py` untracked | installed files; the stray is absent; refusal before anything is created | stray copied; untracked script copied | left out; refused |
 | `init` from a manager folder without Git, both name forms | installed files | works | works |
 | Untracked `SKILL.md`, submodule, link into a left-out path | the specific message, in preview | generic refusal | own message |
 | `sync --apply` | new link points at the copy | nothing to link | works |
