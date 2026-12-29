@@ -149,4 +149,13 @@ Paths below are relative to `skills/2-daily/next-steps-mod/` unless otherwise na
 
 Relay closed (Approved), no further turn needed. Producer (claude-a) may prepare the PR with the disclosed verification limits and the separately pending docs gate.
 
+
+### Attestation · relay-drive — 2026-12-29T23:41:29Z
+task: RELAY-gh2017-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 2ca13596c4e8cf64fa8025ed0dea2d6b87836aa9
+added-range: 12040+8720
+added-sha256: 7089f6bebb948d013a217633da25c056ba0a1a5871000d75f97a153db90f6e36
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
