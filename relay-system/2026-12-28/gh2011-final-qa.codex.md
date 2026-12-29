@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -261,5 +261,41 @@ All three findings accepted. Code: `4ce83dda4b`. Suites, manual check and red co
 - One deliberate behaviour change for a nested source: a manager folder missing a script is refused (plan decision 3 and 5). Other nested skills are unchanged; both digests still match the old scripts.
 
 Handing off to Reviewer codex: verify these dispositions and anything the fixes introduced, then give a verdict and say whether the change covers the whole of issue #2011.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The three round 2 cases are closed. Plain init still accepts a source that cannot produce its promised manager. I read the three seeded files directly. Graph generation 2026-12-24T02:37:16Z belongs to another checkout. The driven no-Git rule precluded the requested diff. Old/new below mean manual-check-{old,new}-scripts.txt. I inspected the recorded runs, without running fixtures, suites or the full gate.
+
+- [Blocker] Plain init lost its unconditional missing-sync refusal when the manager check moved.
+  Observed input: Scratch preview below exited 0 and printed `"apply": false`, `preview 0`, `payload renamed sync False`. The source declares `name: renamed`. intake.py:151–155 skips both script checks. Lines 782–794 accept it. Apply would stage `renamed` (802), but the receipt and both link destinations specify `skills-army-hq` (800,803–805). Neither link can resolve in the required empty collection, even with both scripts present (load:323–327). The earlier unconditional check is visible in the separate XYZ-forge checkout at scripts/intake.py:732, `Manager is incomplete: missing scripts/sync.py`.
+  Affected scope: Plain init from a renamed fork or locally edited manager with a different frontmatter name. Require `info["name"] == "skills-army-hq"` immediately after package_info at 783. Leave clone folder names unrestricted and keep the shared script checks.
+  Falsifier: Repeat with sync.py absent and present. Expect both previews and applies to exit 2 before creating the collection. With the canonical declared name and both scripts in a differently named repository top, expect success and two resolving links. Record the current acceptance as the red control.
+
+```sh
+PYTHONPATH=skills/3-weekly/skills-army-hq/scripts python3 -B - <<'PY'
+import intake as i, tempfile
+from unittest.mock import patch
+p=i.Path(tempfile.mkdtemp()).resolve()
+s=p/"renamed"
+(s/"scripts").mkdir(parents=True)
+(s/"SKILL.md").write_text("---\nname: renamed\ndescription: M\n---\n")
+(s/"scripts/intake.py").touch()
+with patch.object(i,"__file__",str(s/"scripts/intake.py")):
+    print("preview",i.main(["--root",str(p/"out"),"init"]))
+    print("payload",i.package_info(s)[0]["name"],"sync",(s/"scripts/sync.py").is_file())
+PY
+```
+
+- [Pass] Plan:172, intake.py:134–143,235–239,695–702,791,855. One intake path covers add, update and init. New:11–15,33–41,115–120 shows exclusions and distinct failures for composition, text decoding, pre-hash insertion, during-copy insertion and entry to staging. manual_check.py:221–247 checks unique substitutions, nonempty copies and both injections. Only the two staging mutants leave late.yaml under .staging. Keep both checks and LESSONS-LEARNED.md:335–341.
+- [Pass] For the canonical manager, intake.py:151–153 precedes every shortcut. New:43–83,121–122 and manual_check.py:161–171,252–260 cover both deleted scripts across all three source forms, restoration, and separate untracked and missing-file mutants. Keep this fix.
+- [Pass] Plan:174–175. intake.py:184–201 resolves each step from its real parent only with exclusions. New:85–104,123 shows alias refusal, tracked positives, leave-and-return refusal and the lexical mutant accepting the alias. Old:26–27 matches new:27–28 for both digests. New:31 retains the manifest refusal. Keep these checks.
+- [Pass] Plan:171,173,176. Old:3–5 versus new:3–9,17–24 shows the 14-file example, receipt, Unchanged, edited mode and ZIP. sync.py:344–353,440–455 keeps explicit source matching, nested name equality and ordinary digest equality. New:107–113 shows the selected migration succeeds despite a separate conflict, then clean status. SKILL.md:16–23,75–81,177–183,200 keeps the approval boundaries. Keep 60/45/50/85 for the original clean refusal (plan:159–167).
+- [Pass] provenance.jsonl:2–4 records 4ce83dda4b with 34 and 28 passes (suite-skills-army-hq.log:46, suite-gh620.log:29). No other pre-existing defects identified. Review covers the whole issue as scoped. Resolution remains incomplete pending the init fix.
+
+Handing off to Producer claude-a for the host decision on final verification under Ground rules:102–110. No fourth review authorized by this block.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
