@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review round 3, full gate, PR. |
+| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final verification, full gate, PR. |
 
 ## Problem
 
@@ -98,6 +98,7 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
 3. **Refusals added.** At a repository top: an untracked `SKILL.md` (the copy would have none), a
    submodule, and a link that ends at or passes through a path that is left out. For the manager, from
    any source: either script missing or untracked, because installing that copy breaks the manager.
+   `init` also refuses a source that declares another name, because its entry links would not resolve.
 4. **Projections keep their proof and their six exclusions.** A folder with `.xyz-forge-revision` is
    checked as a projection, valid or not. When it is also a Git clone, untracked files are left out too,
    so the tracked-files rule holds for every repository top. A clean projection keeps its digest. One
@@ -157,7 +158,7 @@ Absence is judged only after the copy is shown to exist and to hold the expected
 
 Red controls, on copies of the new script: normalisation left on (pinned to true) copies the NFD file;
 text mode copies the CR file; without the second listing, a file inserted before the digest is copied,
-by `add` and by `init`. The final review added five more, listed in `SUMMARY.md`.
+by `add` and by `init`. The final review added six more, listed in `SUMMARY.md`.
 
 ## Rating (2026-12-28): `rated 60/45/50/85`
 

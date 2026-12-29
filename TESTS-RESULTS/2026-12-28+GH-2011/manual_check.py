@@ -147,6 +147,14 @@ for label, source in (("clean projection clone", projection("p1")), ("stray file
     got = listing(work / out / "skills-army-hq")
     print("   created:", (work / out).exists(), "stray:", got and "targets.json" in got, ".git:", (work / out / "skills-army-hq" / ".git").exists(),
           "entries resolve:", [(work / out / n).is_file() for n in ("intake.py", "sync.py")])
+for label, both in (("sync.py absent", False), ("both scripts", True)):
+    other = projection("renamed-" + str(both)); [(other / n).unlink() for n in (".xyz-forge-revision", "MANIFEST.txt")]
+    (other / "SKILL.md").write_text("---\nname: renamed\ndescription: M\n---\n")
+    if not both: (other / "scripts" / "sync.py").unlink()
+    git(other, "commit", "-qam", "renamed"); preview = sh(sys.executable, "-B", other / "scripts" / "intake.py", "--root", work / "c-ren", "init")
+    show(f"declared name differs, {label}, preview", preview); show("   apply", init(other, f"c-ren-{both}"), f"created: {(work / f'c-ren-{both}').exists()} entries resolve: {[(work / f'c-ren-{both}' / n).is_file() for n in ('intake.py', 'sync.py')]} ")
+own = projection("any-folder"); [(own / n).unlink() for n in (".xyz-forge-revision", "MANIFEST.txt")]; git(own, "commit", "-qam", "own")
+show("declared name right, other folder name, plain repository", init(own, "c-own"), f"entries resolve: {[(work / 'c-own' / n).is_file() for n in ('intake.py', 'sync.py')]} ")
 print("   report on init:", [clean(l) for l in init(work / "p2", "c-report").stderr.splitlines() if "NOT copied" in l])
 print("== 4c update the installed manager from a projection clone")
 def manager_state():
@@ -225,6 +233,7 @@ if "--red-controls" in sys.argv:
                "no digest check before the copy": [("require(entries_digest(accepted) == after,", "require(True,")],
                "no needed-file check": [("require(not lacking,", "require(True,")],
                "needed files: tracked only": [("not (folder / rel).is_file() or ", "")],
+               "no manager-name check in init": [('require(info["name"] == "skills-army-hq", f"Init', 'require(True, f"Init')],
                "link steps by text": [("step = passed[-1].resolve()", "step = passed[-1]")]}
     entry = late.replace("real, src = intake.digest,", "real, src = intake.stage_payload,").replace("def digest(folder, ignored=()):", "def stage(root, folder, *a, **k):").replace(
         "return real(folder, ignored)", "return real(root, folder, *a, **k)").replace("intake.digest = digest", "intake.stage_payload = stage")
@@ -258,9 +267,11 @@ if "--red-controls" in sys.argv:
         if works:
             git(child3, "add", "scripts/sync.py"); git(child3, "commit", "-qm", "track"); (child3 / "scripts" / "sync.py").unlink(); (child3 / "README.md").write_text("again")
             du = sh(sys.executable, "-B", copy / "scripts" / "intake.py", "--root", base, "--apply", "update", "skills-army-hq", "--source", child3); dworks = run("list").returncode == 0
+        ren = copy.parent / "ren"; shutil.copytree(work / "renamed-True", ren); shutil.copy(copy / "scripts" / "intake.py", ren / "scripts" / "intake.py")
+        rn = sh(sys.executable, "-B", ren / "scripts" / "intake.py", "--root", copy.parent / "root4", "--apply", "init")
         print(f"mutant [{label}]: {copied} files copied, private={bad!r}; late file, during copy: exit={g.returncode} found under={left}; late file, add: exit={a.returncode} copied={(base / 'late-skill' / 'late.yaml').exists()}; "
               f"late file, init: exit={i.returncode} copied={(copy.parent / 'root2' / 'skills-army-hq' / 'late.yaml').exists()}; "
               f"untracked sync.py, init: exit={s.returncode} created={(copy.parent / 'root3').exists()}, "
               f"update: exit={u.returncode} manager works after={works}; deleted sync.py, update: {(du.returncode, 'manager works after=' + str(dworks)) if works else 'not reached'}; "
-              f"late file, before the copy: exit={e.returncode} found under={left2}; alias link, preview: exit={link}")
+              f"late file, before the copy: exit={e.returncode} found under={left2}; alias link, preview: exit={link}; renamed manager, init: exit={rn.returncode} created={(copy.parent / 'root4').exists()} entries resolve={(copy.parent / 'root4' / 'sync.py').is_file()}")
 print("work:", work.name.split("-")[0], "removed"); shutil.rmtree(work)

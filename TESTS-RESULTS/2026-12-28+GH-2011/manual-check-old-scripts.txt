@@ -37,23 +37,28 @@ untracked scripts/sync.py: exit=0 | {"operation": "init", "root": "<work>/c-untr
    created: True stray: False .git: False entries resolve: [True, True]
 projection clone named like the skill: exit=0 | {"operation": "init", "root": "<work>/c-projection clone named like the skill", "manager": "<work>/named/skills-army-hq", "apply": true}
    created: True stray: False .git: True entries resolve: [True, True]
+declared name differs, sync.py absent, preview: exit=2 | skills-army-hq: Expected regular file: <work>/renamed-False/.xyz-forge-revision
+   apply: exit=2 created: False entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/renamed-False/.xyz-forge-revision
+declared name differs, both scripts, preview: exit=2 | skills-army-hq: Expected regular file: <work>/renamed-True/.xyz-forge-revision
+   apply: exit=2 created: False entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/renamed-True/.xyz-forge-revision
+declared name right, other folder name, plain repository: exit=2 entries resolve: [False, False] | skills-army-hq: Expected regular file: <work>/any-folder/.xyz-forge-revision
    report on init: []
 == 4c update the installed manager from a projection clone
 before: ('386933a5ceab', [True, True])
-update, sync.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ 0d8b46ec1fe9 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, sync.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
 update, sync.py untracked, apply: exit=0 | {
    manager: ('5c44c2331b25', [True, True])
-update, intake.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p4 @ 4c6271b5ceb9 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, intake.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p4 @ febe175c7249 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
 update, intake.py untracked, apply: exit=0 | {
    manager: ('408ef456aae8', [True, True])
 update, script tracked again: exit=0 | {
    manager: ('5c44c2331b25', [True, True])
-update, projection, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ 0d8b46ec1fe9 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, projection, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
    apply: exit=0 | {
    manager unchanged: False
    restored, apply: exit=0 | {
    manager works: True [True, True]
-update, projection, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ 0d8b46ec1fe9 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, projection, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ e053b8733bb0 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
    apply: exit=0 | {
    manager unchanged: False
    restored, apply: exit=0 | {
@@ -68,12 +73,12 @@ update, plain repository, sync.py deleted, preview: exit=2 | skills-army-hq: Exp
    manager unchanged: True
    restored, apply: exit=2 | skills-army-hq: Expected regular file: <work>/plain-manager/.xyz-forge-revision
    manager works: True [True, True]
-update, nested folder, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 081a5136e2f4 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, nested folder, intake.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 1d196d421cac into <work>/collection/skills-army-hq; apps link to that copy, not to the source
    apply: exit=0 | {
    manager unchanged: False
    restored, apply: exit=0 | {
    manager works: True [True, True]
-update, nested folder, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 081a5136e2f4 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, nested folder, sync.py deleted, preview: exit=0 | skills-army-hq: will COPY <work>/forge/skills/skills-army-hq @ 1d196d421cac into <work>/collection/skills-army-hq; apps link to that copy, not to the source
    apply: exit=0 | {
    manager unchanged: False
    restored, apply: exit=0 | {

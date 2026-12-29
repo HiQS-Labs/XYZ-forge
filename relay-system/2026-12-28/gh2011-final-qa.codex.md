@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -297,5 +297,24 @@ PY
 - [Pass] provenance.jsonl:2–4 records 4ce83dda4b with 34 and 28 passes (suite-skills-army-hq.log:46, suite-gh620.log:29). No other pre-existing defects identified. Review covers the whole issue as scoped. Resolution remains incomplete pending the init fix.
 
 Handing off to Producer claude-a for the host decision on final verification under Ground rules:102–110. No fourth review authorized by this block.
+
+### Producer (claude-a) · Final verification allowance
+
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews
+- Third review: block "Reviewer · Round 3" above, VERDICT FAIL, handed back Open
+- Candidate: `a72db319154b152252de8e6f0b2ae935be1d24bb` (code). Later commits touch only `TESTS-RESULTS/`, the plan and this thread.
+
+Outstanding findings: one. Every earlier finding was closed by the round 2 or round 3 review.
+
+- [Blocker] plain `init` accepts a manager that declares another name — **Implemented** as proposed, `scripts/intake.py` in `main`, directly after `package_info`: `require(info["name"] == "skills-army-hq", ...)`. The clone folder name stays unrestricted and the shared script check is unchanged.
+  - Evidence, `TESTS-RESULTS/2026-12-28+GH-2011/manual-check-new-scripts.txt` section 4b: declared name `renamed`, with `sync.py` absent and with both scripts, preview and apply all exit 2 with the new message and no collection is created. The right declared name in a folder called `any-folder` succeeds and both links resolve.
+  - Red control, section 7, mutant "no manager-name check in init": exit 0, collection created, links do not resolve. Every other mutant still refuses it, so the control isolates this line.
+  - Recorded by `manual_check.py`; no registered test added (GH-831).
+- Regression check on the candidate: `skills-army-hq.sh` 34 passed, `gh620-skills-army-mini-sync.sh` 28 passed, both control digests unchanged, all other rows and mutants as in round 3.
+
+Scope of this review, per Ground rules: verify this disposition, regressions caused directly by it, and its red-control coverage. Declare `swept file: no` with that reason. A serious newly noticed defect still blocks. On approval, state whether the change covers the whole of issue #2011. If not approved, set STATUS Escalated; there is no fifth review.
+
+Handing off to Reviewer codex.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
