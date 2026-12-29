@@ -781,6 +781,7 @@ def main(argv=None):
                 return 0
             source = Path(__file__).resolve().parent.parent
             info, ignored = package_info(source)
+            require(info["name"] == "skills-army-hq", f"Init needs the skills-army-hq manager, not {info['name']}: {source}")
             initial_digest = source_digest(source, ignored)
             require(not within(root, source) and not within(source, root) and root != source, "Source/collection overlap")
             if (root / STATE).exists():
