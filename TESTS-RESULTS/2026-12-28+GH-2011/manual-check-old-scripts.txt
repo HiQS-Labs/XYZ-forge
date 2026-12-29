@@ -37,6 +37,17 @@ untracked scripts/sync.py: exit=0 | {"operation": "init", "root": "<work>/c-untr
    created: True stray: False .git: False entries resolve: [True, True]
 projection clone named like the skill: exit=0 | {"operation": "init", "root": "<work>/c-projection clone named like the skill", "manager": "<work>/named/skills-army-hq", "apply": true}
    created: True stray: False .git: True entries resolve: [True, True]
+   report on init: []
+== 4c update the installed manager from a projection clone
+before: ('386933a5ceab', [True, True])
+update, sync.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p3 @ 617ecd65055d into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, sync.py untracked, apply: exit=0 | {
+   manager: ('5c44c2331b25', [True, True])
+update, intake.py untracked, preview: exit=0 | skills-army-hq: will COPY <work>/p4 @ 029cdfdc8707 into <work>/collection/skills-army-hq; apps link to that copy, not to the source
+update, intake.py untracked, apply: exit=0 | {
+   manager: ('408ef456aae8', [True, True])
+update, script tracked again: exit=0 | {
+   manager: ('5c44c2331b25', [True, True])
 no Git, name matches: exit=0 | {"operation": "init", "root": "<work>/c-n1", "manager": "<work>/nogit/skills-army-hq", "apply": true}
 no Git, projection archive: exit=0 | {"operation": "init", "root": "<work>/c-n2", "manager": "<work>/nogit/mini-main", "apply": true}
 == 5 refusals at a repository top (preview, then apply leaves nothing)
@@ -52,6 +63,8 @@ untracked SKILL.md: exit=2 | skills-army-hq: Select a skill folder inside the re
 submodule: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/has-sub
 link to ignored file: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-out
 link through an ignored link: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-hop
+link through an ignored folder: exit=2 | skills-army-hq: Select a skill folder inside the repository: <work>/link-via
+same link, folder tracked: exit=2 copied link: False | skills-army-hq: Select a skill folder inside the repository: <work>/link-ok
 mismatched folder, no Git: exit=2 | skills-army-hq: Expected regular file: <work>/no-git-mismatch/.xyz-forge-revision
 nested name mismatch: exit=2 | skills-army-hq: Expected regular file: <work>/many/skills/wrong/.xyz-forge-revision
 == 6 sync

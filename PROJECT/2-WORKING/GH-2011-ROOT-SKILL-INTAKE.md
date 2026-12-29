@@ -28,7 +28,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review, full gate, PR. |
+| Built and checked: `TESTS-RESULTS/2026-12-28+GH-2011/`. | Codex final review round 2, full gate, PR. |
 
 ## Problem
 
@@ -108,8 +108,7 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
 
 1. `intake.py`: add `root_ignores(folder)`, which returns `.git` plus every path from
    `git ls-files --others --directory -z`, run through the existing `git_at` with
-   `core.precomposeunicode=false` and decoded from bytes. It refuses submodules and an untracked
-   `SKILL.md`. -> expect the fixture's ignored, untracked, empty, embedded, NFD and CR paths all named.
+   `core.precomposeunicode=false` and decoded from bytes. It refuses submodules. -> expect the fixture's ignored, untracked, empty, embedded, NFD and CR paths all named.
 2. `intake.py` `package_info`: a folder that has `.git` and no projection marker returns
    `root_ignores`. The folder-name shortcut applies only without `.git`. A valid projection returns its
    six names, plus `root_ignores` when it has `.git`. -> expect the two pinned `gh620` refusals unchanged.
@@ -117,13 +116,14 @@ Triangulate: reversible, crossing (two scripts, stored digests) → recon-lite +
    digest, then call `package_info` again and refuse if the ignore set changed. A file that appears
    before the digest is caught here; one that appears later fails the digest comparison that
    `stage_payload` already makes. No lock; without `.git` the second call runs no Git command.
-   `init`'s existing completeness check also refuses when `scripts/intake.py` or `scripts/sync.py` is
-   left out. -> expect a file inserted between the two steps to refuse, for `add` and for `init`.
+   `package_info` refuses when a needed file is left out: `SKILL.md`, and for the manager itself its two
+   scripts, so `init`, `add` and `update` share one check (final review). -> expect a file inserted between the two steps to refuse, for `add` and for `init`.
 4. `intake.py` `snapshot` and `stage_payload`: match the ignore set by path relative to the skill folder
    instead of top-folder name. For the six projection names the two are the same.
-   `snapshot` also refuses a link whose target is left out or inside a left-out folder, so preview and
-   apply agree. -> expect an identical digest, before and after, for nested skills and a clean projection.
-5. `intake.py` `main`: print the left-out paths for `add` and `update`. `sync.py`: `--migrate` hashes the
+   `stage_payload` copies only the paths in the accepted snapshot, so a file that appears during the copy
+   does not reach staging either (final review).
+   `snapshot` also refuses a link that ends at or passes through a path that is left out, so preview and apply agree. -> expect an identical digest, before and after, for nested skills and a clean projection.
+5. `intake.py` `main`: print the left-out paths for `add`, `update` and `init`; `.git` is implied, not listed. `sync.py`: `--migrate` hashes the
    source with its ignore set; `--migrate-from` stays an identity check (name and repository only) and
    accepts a repository top, where the folder name need not match.
 6. `SKILL.md`: one bullet on what is copied from a repository top, and one command example.

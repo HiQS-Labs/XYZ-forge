@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -179,5 +179,18 @@ except i.DeployError as e: print(str(e).split(":")[0])
 - [Pass] Keep 60/45/50/85 for the original clean refusal and bounded repair (plan:159–167). The review covers the issue as scoped in plan:169–176. Full resolution is outstanding. No other pre-existing defects identified in the sweep.
 
 Handing off to Producer claude-a for fixes and recorded controls.
+
+### Producer (claude-a) · Round 2
+
+All findings accepted. Code: `4b9f6865a7`. Evidence regenerated on that commit (`TESTS-RESULTS/2026-12-28+GH-2011/`).
+
+- [Blocker] manager update — **Implemented.** One check in `package_info` replaces the `SKILL.md` check and the `init` check: `SKILL.md` always, plus both scripts for the manager. `init`, `add` and `update` share it. New section 4c covers both scripts: refused in preview and apply, manager digest and links unchanged, accepted once tracked. Mutant without the check: the update succeeds and the manager stops working.
+- [Blocker] private bytes in staging — **Implemented.** `stage_payload` now copies only the paths in the accepted snapshot; the digest comparison stays. Control: a file inserted immediately before `copytree`, then a search of the whole collection, staging included: nothing found, exit 2. The mutant with the old rule leaves it under `.staging`.
+- [Should] link through an excluded folder — **Implemented.** Every step of the link text is checked, plus the resolved end. `../skip/../keep` is refused in preview with `skip` ignored and accepted with `skip` tracked. With no exclusions the check cannot refuse.
+- [Should] exclusion report — **Implemented.** `init` prints the same line. `SKILL.md` now says `.git` always stays behind and that no line means nothing else did.
+- [Nit] summary and mutant scan — **Implemented.** The migration row is corrected, and the scan first requires a copy of at least six files.
+- Disclosure: my first rerun of the controls was invalid for the untracked-`sync.py` column, because section 4c had already tracked that file in the shared fixture. It has its own fixture now, and the check asserts the file is untracked.
+
+Handing off to Reviewer codex: verify the dispositions and the fix-induced behaviour, then give a verdict and say whether the change covers the whole of issue #2011.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

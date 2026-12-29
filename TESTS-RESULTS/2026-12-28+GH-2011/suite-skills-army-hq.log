@@ -43,4 +43,4 @@ test/test_deploy_skills.py::DeploySkillsTest::test_pulse_adoption_refuses_unprot
 test/test_deploy_skills.py::DeploySkillsTest::test_pulse_adoption_two_devices_and_pull_readthrough PASSED [ 97%]
 test/test_deploy_skills.py::DeploySkillsTest::test_pulse_default_root PASSED [100%]
 
-==================== 34 passed, 4 subtests passed in 25.35s ====================
+==================== 34 passed, 4 subtests passed in 24.66s ====================

@@ -147,6 +147,17 @@ for label, source in (("clean projection clone", projection("p1")), ("stray file
     got = listing(work / out / "skills-army-hq")
     print("   created:", (work / out).exists(), "stray:", got and "targets.json" in got, ".git:", (work / out / "skills-army-hq" / ".git").exists(),
           "entries resolve:", [(work / out / n).is_file() for n in ("intake.py", "sync.py")])
+print("   report on init:", [clean(l) for l in init(work / "p2", "c-report").stderr.splitlines() if "NOT copied" in l])
+print("== 4c update the installed manager from a projection clone")
+def manager_state():
+    return (json.loads(cli("list").stdout or "{}").get("skills", {}).get("skills-army-hq", {}).get("digest", "broken")[:12], [(root / n).is_file() for n in ("intake.py", "sync.py")])
+print("before:", manager_state()); p4 = projection("p4", lambda rel: rel != "scripts/intake.py")
+for label, source in (("sync.py untracked", work / "p3"), ("intake.py untracked", p4)):
+    (source / "README.md").write_text(label); show(f"update, {label}, preview", cli("update", "skills-army-hq", "--source", source))
+    show(f"update, {label}, apply", cli("--apply", "update", "skills-army-hq", "--source", source)); print("   manager:", manager_state())
+    if manager_state()[0] == "broken":
+        print("   manager is broken; restoring it by hand to go on"); shutil.copytree(manager / "scripts", root / "skills-army-hq" / "scripts", dirs_exist_ok=True)
+git(work / "p3", "add", "scripts/sync.py"); show("update, script tracked again", cli("--apply", "update", "skills-army-hq", "--source", work / "p3")); print("   manager:", manager_state())
 nogit = work / "nogit" / "skills-army-hq"; shutil.copytree(manager, nogit); show("no Git, name matches", init(nogit, "c-n1"))
 archive = work / "nogit" / "mini-main"; shutil.copytree(work / "p1", archive, ignore=shutil.ignore_patterns(".git")); show("no Git, projection archive", init(archive, "c-n2"))
 
@@ -158,6 +169,8 @@ nomd = repo("no-md", "no-md", {"a": "a"}); git(nomd, "rm", "-q", "--cached", "SK
 sub = repo("has-sub", "has-sub"); git(sub, "submodule", "add", "-q", same, "s"); git(sub, "commit", "-qm", "s"); show("submodule", cli("add", sub))
 lk = repo("link-out", "link-out", {".gitignore": "priv\n"}); (lk / "priv").write_text("p"); (lk / "l").symlink_to("priv"); git(lk, "add", "l"); git(lk, "commit", "-qm", "l"); show("link to ignored file", cli("add", lk))
 hop = repo("link-hop", "link-hop", {".gitignore": "mid\n", "a": "a"}); (hop / "mid").symlink_to("a"); (hop / "l").symlink_to("mid"); git(hop, "add", "l"); git(hop, "commit", "-qm", "l"); show("link through an ignored link", cli("add", hop))
+via = repo("link-via", "link-via", {".gitignore": "skip/\n", "keep": "k", "sub/x": "x"}); (via / "skip").mkdir(); (via / "sub" / "l").symlink_to("../skip/../keep"); git(via, "add", "sub/l"); git(via, "commit", "-qm", "l"); show("link through an ignored folder", cli("add", via))
+ok = repo("link-ok", "link-ok", {"skip/y": "y", "keep": "k", "sub/x": "x"}, {"sub/l": "../skip/../keep"}); show("same link, folder tracked", cli("--apply", "add", ok), f"copied link: {(root / 'link-ok/sub/l').is_symlink()} ")
 plain = work / "no-git-mismatch"; shutil.copytree(manager, plain); show("mismatched folder, no Git", sh(sys.executable, "-B", plain / "scripts" / "intake.py", "--root", work / "c2", "init"))
 mis = work / "many" / "skills" / "wrong"; shutil.copytree(nested, mis); show("nested name mismatch", cli("add", mis))
 
@@ -185,10 +198,14 @@ if "--red-controls" in sys.argv:
             "    if pathlib.Path(folder) == src: (src / 'late.yaml').write_text('PRIVATE')\n"
             "    return real(folder, ignored)\n"
             "intake.digest = digest; sys.exit(intake.main(sys.argv[3:]))\n")
+    untracked_sync = projection("p5", lambda rel: rel != "scripts/sync.py")
+    staging = late.replace("real, src = intake.digest,", "real, src = intake.shutil.copytree,").replace(
+        "def digest(folder, ignored=()):", "def copytree(folder, *a, **k):").replace("return real(folder, ignored)", "return real(folder, *a, **k)").replace("intake.digest = digest", "intake.shutil.copytree = copytree")
     mutants = {"none": [], "normalised names": [("core.precomposeunicode=false", "core.precomposeunicode=true")],
                "text-mode names": [("*args, text=False)", "*args)"), ("os.fsdecode(run.stdout)", "run.stdout")],
                "no second listing": [("require(package_info(folder)[1] == ignored,", "require(True,")],
-               "no script check in init": [("require(ignored.isdisjoint(", "require(True or ignored.isdisjoint(")]}
+               "copy by exclusion list": [("as_posix() not in accepted]", "as_posix() in ignored]")],
+               "no needed-file check": [("require(needed.isdisjoint(untracked)", "require(True or needed.isdisjoint(untracked)")]}
     for label, edits in mutants.items():
         copy = work / "mutants" / label.replace(" ", "-") / "skills-army-hq"; shutil.copytree(manager, copy)
         text = (copy / "scripts" / "intake.py").read_text()
@@ -199,13 +216,20 @@ if "--red-controls" in sys.argv:
         run = lambda *a: sh(sys.executable, "-B", copy / "scripts" / "intake.py", "--root", base, *a)
         assert run("--apply", "init").returncode == 0
         run("--apply", "add", top); bad = [p.name for p in (base / "top-skill").rglob("*") if p.is_file() and "PRIVATE" in p.read_text()]
+        copied = len(listing(base / "top-skill") or [])
+        assert copied >= 6, copied
+        slow = repo(f"slow-{label}", "slow-skill"); g = sh(sys.executable, "-B", "-c", staging, copy / "scripts", slow, "--root", base, "--apply", "add", slow)
+        left = [clean(str(p.relative_to(base))).split("/")[0] for p in base.rglob("late.yaml")]
         victim = repo(f"late-{label}", "late-skill"); a = sh(sys.executable, "-B", "-c", late, copy / "scripts", victim, "--root", base, "--apply", "add", victim)
         child = copy.parent / "child"; shutil.copytree(work / "p1", child); shutil.copy(copy / "scripts" / "intake.py", child / "scripts" / "intake.py")
         git(child, "commit", "-qam", "mutant") if edits else None
         i = sh(sys.executable, "-B", "-c", late, child / "scripts", child, "--root", copy.parent / "root2", "--apply", "init")
-        child3 = copy.parent / "child3"; shutil.copytree(work / "p3", child3); shutil.copy(copy / "scripts" / "intake.py", child3 / "scripts" / "intake.py")
+        child3 = copy.parent / "child3"; shutil.copytree(untracked_sync, child3); shutil.copy(copy / "scripts" / "intake.py", child3 / "scripts" / "intake.py")
         s = sh(sys.executable, "-B", child3 / "scripts" / "intake.py", "--root", copy.parent / "root3", "--apply", "init")
-        print(f"mutant [{label}]: private files copied={bad!r}; late file, add: exit={a.returncode} copied={(base / 'late-skill' / 'late.yaml').exists()}; "
+        assert "?? scripts/sync.py" in git(child3, "status", "--porcelain")
+        u = run("--apply", "update", "skills-army-hq", "--source", child3)
+        print(f"mutant [{label}]: {copied} files copied, private={bad!r}; late file, during copy: exit={g.returncode} found under={left}; late file, add: exit={a.returncode} copied={(base / 'late-skill' / 'late.yaml').exists()}; "
               f"late file, init: exit={i.returncode} copied={(copy.parent / 'root2' / 'skills-army-hq' / 'late.yaml').exists()}; "
-              f"untracked sync.py, init: exit={s.returncode} created={(copy.parent / 'root3').exists()}")
+              f"untracked sync.py, init: exit={s.returncode} created={(copy.parent / 'root3').exists()}, "
+              f"update: exit={u.returncode} manager works after={run('list').returncode == 0}")
 print("work:", work.name.split("-")[0], "removed"); shutil.rmtree(work)
