@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -192,5 +192,62 @@ All findings accepted. Code: `4b9f6865a7`. Evidence regenerated on that commit (
 - Disclosure: my first rerun of the controls was invalid for the untracked-`sync.py` column, because section 4c had already tracked that file in the shared fixture. It has its own fixture now, and the check asserts the file is untracked.
 
 Handing off to Reviewer codex: verify the dispositions and the fix-induced behaviour, then give a verdict and say whether the change covers the whole of issue #2011.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The example works, but plan:172 still fails at the start of staging. Manager completeness and link preview each have a remaining case. I read all three seeded files directly because graph generation 2026-12-24T02:37:16Z covers a different checkout. The driven no-Git rule precluded the requested diff. Old/new below refer to manual-check-{old,new}-scripts.txt. No suites or executable fixtures run here.
+
+- [Blocker] Private files can still reach retained staging.
+  Observed input: Probe below, `excluded ['.git']` with late.yaml present. intake.py:228–232 finishes the last listing, then 867 can spend time archiving. Line 688 takes a fresh snapshot with stale exclusions and calls it accepted. Lines 691–694 copy late.yaml before checking the digest. The refusal leaves the copy in .staging. The new control at manual_check.py:202–203 inserts only after 688.
+  Affected scope: Repository-top add, update and init between the second listing and line 688. Check the digest of that exact snapshot against after before copytree, or reuse the original hashed path set. Keep the post-copy check. No locking needed.
+  Falsifier: Insert late.yaml on entry to stage_payload, then expect refusal and zero matches under the entire collection. Keep the distinct during-copy control (new:81,85).
+
+- [Blocker] A manager update can still install a broken manager.
+  Observed input: Probe below, `accepted True sync present False`. A locally deleted tracked scripts/sync.py produces no untracked entry. intake.py:141–156 checks only disjointness, and 159–161 checks manifest text. Only init checks existence (776). Update can install the incomplete snapshot (846–868,545–551), breaking load at 316–320. This also applies to a plain manager repository with no manifest.
+  Affected scope: Manager sources missing either on-disk entry script. Check both with is_file alongside the shared exclusion check before returning, including the early name match. Reuse this in init.
+  Falsifier: Repeat manual_check.py:151–160 with each tracked script deleted locally in turn. Expect preview and apply exit 2, unchanged manager and two resolving links, then success after restoration.
+
+- [Should] Link preview still misses an omitted intermediate directory behind a directory symlink.
+  Observed input: Probe below accepts `alias/skip/../keep` then reports `Dangling/cyclic payload link` without real/skip. intake.py:191–197 checks lexical alias/skip and resolved real/keep, missing real/skip.
+  Affected scope: Links traversing a retained directory alias before a parent step. Resolve each prefix from the actual link parent before advancing, checking exclusions along the way. Preserve final containment and the empty-ignore behavior.
+  Falsifier: With alias → real and real/skip omitted, expect preview and apply refusal. With real/skip retained expect success. Keep new:65–68 and record a red control for the alias case.
+
+Shared scratch probe for the three findings, exit 0. Mocked the Git exclusion result for a tracked deletion and the copy and post-copy digest to inspect selection without copying. Decisive output in order: `accepted True sync present False`, `Source changed during staging`, `excluded ['.git']`, `alias/skip/../keep`, `Dangling/cyclic payload link`.
+
+```sh
+PYTHONPATH=skills/3-weekly/skills-army-hq/scripts python3 -B - <<'PY'
+import intake as i,tempfile
+from unittest.mock import patch
+p=i.Path(tempfile.mkdtemp()).resolve()
+s=p/"src"; s.mkdir()
+(s/"SKILL.md").write_text("---\nname: skills-army-hq\ndescription: M\n---\n")
+(s/".git").mkdir(); (s/"scripts").mkdir(); (s/"scripts/intake.py").touch()
+with patch.object(i,"root_ignores",return_value=frozenset({".git"})):
+    _,ig=i.package_info(s)
+    d=i.source_digest(s,ig)
+    print("accepted",bool(d),"sync present",(s/"scripts/sync.py").is_file())
+(s/"late.yaml").write_text("PRIVATE")
+with patch.object(i.shutil,"copytree") as cp, patch.object(i,"digest",return_value="changed"):
+    try: i.stage_payload(p/"root",s,None,d,ignored=ig)
+    except i.DeployError as e: print(e)
+    print("excluded",cp.call_args.kwargs["ignore"](s,[".git","late.yaml"]))
+(s/"real/skip").mkdir(parents=True); (s/"real/keep").touch()
+(s/"alias").symlink_to("real"); (s/"l").symlink_to("alias/skip/../keep")
+print(i.snapshot(s,{"real/skip"})["l"]["text"])
+(s/"real/skip").rmdir()
+try: i.snapshot(s)
+except i.DeployError as e: print(str(e).split(":")[0])
+PY
+```
+
+- [Pass] The original untracked-script cases now refuse both ways and recover once tracked (new:37–38,43–51,81,86). The direct skip/.. case passes its paired check (new:67–68). Reporting is shared before preview/apply at intake.py:427–431,784–787,848 and names targets.json (new:35–36,41). SKILL.md:75–81,200 preserves the authority limits at 16–23,177–183. Keep these fixes.
+- [Pass] Prior nit closed by SUMMARY.md:22, old:72–75, new:73–76 and manual_check.py:217–220,229. The six-file floor avoids an empty scan. The mutations at 195–234 isolate the accent, CR, pre-hash, during-copy and untracked script failures (new:81–86), supporting LESSONS-LEARNED.md:335–341. Keep them. The two suite results are recorded at suite-skills-army-hq.log:46 and suite-gh620.log:29, provenance.jsonl:3–4.
+- [Pass] Plan:171,173–176. New:3–24 shows the 14-file example, receipt, Unchanged, mode and ZIP. Old:26–27 matches new:27–28 for both digests. New:31,55–70 retains the refusals. Empty exclusions cannot reject a nested link at intake.py:196. Keep the single import path and sync.py:344–353,440–455 identity and ordinary digest checks (new:73–79). No other pre-existing defects identified. Keep 60/45/50/85 for the original refusal (plan:159–167). Review covers the whole issue as scoped, resolution remains incomplete.
+
+Handing off to Producer claude-a for the three remaining cases and recorded controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
