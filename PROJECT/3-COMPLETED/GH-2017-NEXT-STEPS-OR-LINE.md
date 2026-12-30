@@ -2,9 +2,9 @@
 gh_issue: 2017
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/2017
 title: "next-steps-mod: add an Or: line for alternatives that replace Next:"
-status: Active
+status: Complete
 created: 2026-12-29
-updated: 2026-12-29
+updated: 2026-12-30
 owner: start-task (Claude Code orchestrator)
 doc_type: feedback
 effort: 1
