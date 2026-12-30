@@ -1,0 +1,18 @@
+== candidate skills/2-daily/next-steps-mod @ 8597595061e7eb9ed8a53c478bf88288b9c617c0
+✔ Validation passed with warnings
+TS errors: 0
+
+== red control: candidate with found.alts.map -> found.also.map
+  ❯ line 147, column 16: error TS2339: Property 'also' does not exist on type 'Steps'.
+  ❯ line 147, column 28: error TS7031: Binding element 'text' implicitly has an 'any' type.
+  ❯ line 147, column 34: error TS7031: Binding element 'kind' implicitly has an 'any' type.
+  ❯ line 147, column 42: error TS7006: Parameter 'i' implicitly has an 'any' type.
+✔ Validation passed with warnings
+TS errors: 4
+
+== old mod @ d5504ab6f
+✔ Validation passed with warnings
+TS errors: 0
+== fix candidate (CodeRabbit round), skills/2-daily/next-steps-mod
+✔ Validation passed with warnings
+TS errors: 0

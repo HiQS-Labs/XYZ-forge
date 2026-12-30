@@ -2,7 +2,7 @@
 name: next-steps-mod
 description: >-
   Load, verify or troubleshoot the Claude Code mod that makes Claude name the next steps at the end
-  of every answer (a Next:/Also: block), draws them as one-press buttons above the prompt, offers the
+  of every answer (a Next:/Also:/Or: block), draws them as one-press buttons above the prompt, offers the
   top one as the Tab suggestion, and adds /next-steps. Use when the operator says "install the
   next-steps mod", "why is there no next step band", "turn the next-steps band back on", or asks for
   Claude to recommend next steps without being asked. Deployed through Skills Army HQ; the HQ link in
@@ -17,11 +17,11 @@ Claude think one step ahead and say so, every turn, and puts the recommendation 
 
 1. **Every answer ends with a `Next:` block.** A `prompt.compose` hook appends one session-scope
    section to the system prompt: end every main-loop answer with `Next: <the one recommended step,
-   pasteable as a prompt>` and up to two `Also:` alternatives; name the most valuable follow-up even
+   pasteable as a prompt>` and up to two `Also:` (as well as Next) or `Or:` (instead of Next) lines; name the most valuable follow-up even
    when nothing is pending; never close with "let me know" or a question back. This works under any
    output style and under the short system prompt.
 2. **A band above the prompt** (terminal and Desktop). After each answer a `turn.complete` hook parses
-   the `Next:`/`Also:` lines; the band shows them as buttons (`1`, `2`, `3` hotkeys when the band has
+   the `Next:`/`Also:`/`Or:` lines; the band shows them as buttons, a dim "or" before an `Or:` one (`1`, `2`, `3` hotkeys when the band has
    focus). Pressing one submits that step as your own prompt. The top step is also the dim
    Tab-to-take prompt suggestion. If an answer has no `Next:` line, the band says so and offers one
    button, **Ask what's next**. **Hide** mutes the band for the session.

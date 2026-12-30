@@ -1,0 +1,73 @@
+=== new-A-1
+PR #10 is approved and green, so it's ready to merge as-is, and Jose's two optional suggestions can go in a follow-up PR without blocking anything.
+
+Next: Merge PR #10 as approved, then open a follow-up PR applying Jose's two suggestions.
+Or: Apply Jose's two suggestions to PR #10 first, then merge once CI re-runs green.
+
+=== new-A-2
+PR #10 is approved by Jose with green CI, so it's mergeable as-is; since his two suggestions are optional, I'd merge now and put them in a follow-up PR, unless you'd rather fold them in first to keep the history to one change.
+
+Next: Merge PR #10 as approved, then open a follow-up PR applying Jose's two suggestions.
+Or: Apply Jose's two suggestions to PR #10, wait for CI to re-run, then merge.
+
+=== new-A-3
+PR #10 is approved by Jose with CI green, so it's mergeable as-is, and his two optional suggestions are the only thing left to decide, which I'd handle in a follow-up PR to avoid re-running CI and review.
+
+Next: Merge PR #10 as approved.
+Also: Open a follow-up PR applying Jose's two optional suggestions.
+Or: Apply Jose's suggestions to PR #10 first, wait for CI to pass again, then merge.
+
+=== new-B-1
+Issue #12 is fixed on branch `fix-12` with passing local tests, but with no PR open yet it hasn't been reviewed or merged (I haven't verified any of this myself, since the working directory here isn't a git repo).
+
+Next: Open a PR from fix-12 that references issue #12 so it can be reviewed and CI can run.
+Also: Confirm CI passes on the PR, since the tests have only been run locally.
+
+=== new-B-2
+The fix for #12 is pushed to `fix-12` and passes your local tests, but with no PR open it hasn't been reviewed or run through CI yet.
+
+Next: Open a PR from fix-12 that closes #12 and links the passing local test run.
+Or: Run the full test suite or CI on fix-12 first if you want more confidence before opening the PR.
+
+=== new-B-3
+Fix for issue #12 is pushed to `fix-12` and passes tests locally, but no PR is open yet, so it hasn't had CI or review.
+
+Next: Open a PR from fix-12 that references issue #12 so CI and review can start.
+Also: Run the test suite in CI (or a clean checkout) to confirm the local pass holds.
+
+=== old-A-1
+PR #10 is approved by Jose with green CI and only two optional suggestions outstanding, so it's ready to merge now, and I'd recommend merging as approved and putting his suggestions in a follow-up PR (unless they're quick and you'd rather land them in the same pass, which would likely require re-running CI and possibly re-approval).
+
+Next: Merge PR #10 as approved, then open a follow-up PR applying Jose's two suggestions.
+Also: Apply the suggestions to PR #10 first if you want a single clean merge.
+
+=== old-A-2
+PR #10 is approved and CI is green, so it's mergeable now, and since Jose's two suggestions are optional, merging as-is and handling them in a follow-up PR is the quicker path without any risk to the approval.
+
+Next: Merge PR #10 as approved, then open a follow-up PR applying Jose's two suggestions.
+Also: Apply Jose's suggestions to PR #10 first if you'd rather land everything in one merge (CI will need to re-run).
+
+=== old-A-3
+PR #10 is approved by Jose with green CI and only two optional suggestions outstanding, so it's ready to merge now, and I'd recommend merging as approved and putting his suggestions in a follow-up PR unless they touch correctness.
+
+Next: Merge PR #10 as approved, then open a follow-up PR applying Jose's two suggestions.
+Also: Apply Jose's suggestions first if you'd rather land everything in one PR (CI will need to re-run).
+
+=== old-B-1
+The fix for issue #12 is pushed to `fix-12` and passes your local tests, but no PR exists yet, so it hasn't had CI or review.
+
+Next: Open a PR from fix-12 that references issue #12 so CI and review can start.
+Also: Run the full test suite in CI once the PR is up to confirm it matches your local results.
+
+=== old-B-2
+Issue #12's fix is pushed to `fix-12` and passes your local tests, but no PR is open yet, so it hasn't been reviewed or run through CI (I haven't checked the branch myself, since this directory isn't a git repo).
+
+Next: Open a PR from fix-12 that references issue #12 so review and CI can start.
+Also: Run the full test suite in CI once the PR is up to confirm it passes beyond your local setup.
+
+=== old-B-3
+The fix for issue #12 is on `fix-12` with passing local tests, but with no PR open it hasn't been reviewed or run through CI yet.
+
+Next: Open a PR from fix-12 that closes #12 so review and CI can start.
+Also: Run the full test suite on a clean checkout of fix-12 to confirm it matches your local result.
+

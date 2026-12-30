@@ -340,3 +340,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/2011
 - **date**: 2026-12-28
+
+## Count `error TS` lines from `claude plugin validate`; its exit code and banner do not reflect type errors
+- **cue**: using `claude plugin validate` as the type check for a Claude Code mod's hooks module (`hooks/*.tsx` against `types/`)
+- **lesson**: count the `error TS` lines in its output and require zero. The command typechecks the module but reports TypeScript diagnostics as warnings: it still prints "Validation passed with warnings" and exits 0 when the hooks read a field the state type no longer has.
+- **evidence**: `TESTS-RESULTS/2026-12-29+GH-2017/validate.txt`: the candidate has 0 `error TS` lines; the same candidate with `found.alts.map` changed back to `found.also.map` has 4 (TS2339 plus three implicit-any), and both runs exit 0 with the same banner.
+- **confidence**: medium. Edit verdicts: counting `error TS` lines `helped` (it separated the controlled mutant from the candidate, the exit code did not). One machine, Claude Code 2.1.347.
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/2017
+- **date**: 2026-12-29

@@ -2,7 +2,8 @@
 //
 // Three parts, one aim:
 //   1. prompt.compose  — appends a session-scope section that makes every main-loop answer end
-//                        with a `Next:` line (the one recommended step) and up to two `Also:` lines.
+//                        with a `Next:` line (the one recommended step) and up to two `Also:`
+//                        (as well as Next) or `Or:` (instead of Next) lines.
 //   2. turn.complete   — parses those lines from the answer, keeps them in $.state, and offers the
 //                        top one as the dim Tab-to-take prompt suggestion.
 //   3. ui.render       — draws the steps as buttons above the prompt (terminal and Desktop); a press
@@ -22,7 +23,7 @@ const COMMAND = 'next-steps'
 const SECTION_ID = `${PLUGIN}:policy`
 
 // Change the tag when Steps' fields change: a reload then reads an older value as absent.
-const steps = atom({ plugin: 'next-steps-mod', key: 'steps' } as const, null, { shape: 'steps-1' })
+const steps = atom({ plugin: 'next-steps-mod', key: 'steps' } as const, null, { shape: 'steps-2' })
 const isHidden = atom({ plugin: 'next-steps-mod', key: 'isHidden' } as const, false)
 
 const POLICY = `# Next steps (next-steps-mod)
@@ -32,38 +33,45 @@ every answer on the main conversation with this block, after your normal closing
 
 Next: <the one step you recommend, as an imperative sentence the operator could send back as their
 next prompt, under 120 characters>
-Also: <an alternative or the second step> (zero to two Also: lines)
+Also: <a further step to take as well as Next: — after it or alongside it>
+Or: <a different path to take instead of Next:>
+(zero to two Also:/Or: lines in total, either kind, in any mix)
 
 Rules:
 - The Next: line names the most valuable concrete action now: finish the piece left open, verify
   what was not verified, commit, open the PR, land the next batch from the open merge plan (one PR
   alone only if the repo has no merge plan), deploy, close the issue, or the follow-up you noticed.
   Never "let me know", never a question back to the operator.
+- Pick the label by meaning: Or: when doing it rules out Next: (merge as-is vs apply the suggestions
+  first), Also: when it adds to Next: (a later step, or a separate follow-up).
 - When the task is done and nothing is pending, still name the most valuable follow-up, or write
   "Next: nothing pending; <what to watch for>".
 - A reversible step inside the request is done, not listed. List what needs the operator's decision,
   what lies outside the request, and what comes after this turn.
-- The block is parsed by a mod: each line starts with exactly "Next:" or "Also:" (no bold, no bullet),
-  one step per line, the Next: line first and last in the answer's final lines.`
+- The block is parsed by a mod: each line starts with exactly "Next:", "Also:" or "Or:" (no bold, no
+  bullet), one step per line, the Next: line first in the block, and the whole block last in the answer.`
 
-const ASK = 'What are the next steps? Rank the three most valuable, the one you recommend first, with one line each on why. End with the Next:/Also: block.'
+const ASK = 'What are the next steps? Rank the three most valuable, the one you recommend first, with one line each on why. End with the Next:/Also:/Or: block.'
 
-// `Next:` / `Also:` lines, tolerant of a leading bullet or bold marks the model adds anyway.
-const LINE = /^\s*(?:[-*]\s*)?\**\s*(Next|Also)\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$/i
+// `Next:` / `Also:` / `Or:` lines, tolerant of a leading bullet or bold marks the model adds anyway.
+const LINE = /^\s*(?:[-*]\s*)?\**\s*(Next|Also|Or)\s*\**\s*:\s*\**\s*(.+?)\s*\**\s*$/i
 
 const parse = (answer: string, turnId: string): Steps => {
-  const found: Steps = { next: null, also: [], turnId }
+  const found: Steps = { next: null, alts: [], turnId }
+  const add = (text: string, kind: 'also' | 'or') => {
+    if (found.alts.length < 2 && text !== found.next && !found.alts.some(a => a.text === text)) {
+      found.alts.push({ text, kind })
+    }
+  }
   for (const raw of answer.split('\n')) {
     const m = LINE.exec(raw)
     if (!m) continue
     const text = (m[2] ?? '').replace(/`/g, '').trim()
     if (!text) continue
-    if (m[1]!.toLowerCase() === 'next') {
-      if (found.next === null) found.next = text
-      else if (found.also.length < 2 && !found.also.includes(text)) found.also.push(text)
-    } else if (found.also.length < 2 && text !== found.next && !found.also.includes(text)) {
-      found.also.push(text)
-    }
+    const tag = m[1]!.toLowerCase()
+    if (tag === 'next' && found.next === null) found.next = text
+    // Extra steps count only after the Next: line: an earlier Also:/Or: is prose, not the block.
+    else if (found.next !== null) add(text, tag === 'or' ? 'or' : 'also')
   }
   return found
 }
@@ -137,11 +145,12 @@ export const register: Register = on => {
         <Button key="next" hotkey="1" variant="primary" onPress={submit(found.next)}>
           {label(found.next, width)}
         </Button>
-        {found.also.map((text, i) => (
-          <Button key={`also-${i}`} hotkey={String(i + 2)} onPress={submit(text)}>
+        {found.alts.map(({ text, kind }, i) => [
+          kind === 'or' ? <Text key={`or-${i}`} dimColor> or </Text> : null,
+          <Button key={`alt-${i}`} hotkey={String(i + 2)} onPress={submit(text)}>
             {label(text, width)}
-          </Button>
-        ))}
+          </Button>,
+        ])}
         <Text> </Text>
         <Button key="hide" role="dismiss" dimColor onPress={hide}>
           Hide

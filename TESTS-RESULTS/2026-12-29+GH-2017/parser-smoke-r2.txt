@@ -1,0 +1,38 @@
+== fix candidate (working tree), fixed behaviour
+PASS  main: Next + Or + bold Also  got={"next":"Apply the suggestions to PR #10, then merge","extras":[{"text":"Merge PR #10 as approved; suggestions in a follow-up","kind":"or"},{"text":"Close issue #9 after the merge","kind":"also"}]}
+PASS  old: Next + two Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"},{"text":"Deploy","kind":"also"}]}
+PASS  old: duplicate Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"}]}
+PASS  old: third extra past the cap  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: second, different Next  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: no block  got={"next":null,"extras":[]}
+PASS  prose Or: before Next  got={"next":"Run QA","extras":[{"text":"Publish the results","kind":"also"},{"text":"Notify the team","kind":"also"}]}
+PASS  prose Also: before Next  got={"next":"Run QA","extras":[{"text":"Publish","kind":"also"},{"text":"Notify","kind":"also"}]}
+PASS  dup Next (changed)  got={"next":"A","extras":[{"text":"C","kind":"also"}]}
+new: 9/9 as expected
+exit=0
+
+== PR head 40a0751 (red control), fixed behaviour expected
+PASS  main: Next + Or + bold Also  got={"next":"Apply the suggestions to PR #10, then merge","extras":[{"text":"Merge PR #10 as approved; suggestions in a follow-up","kind":"or"},{"text":"Close issue #9 after the merge","kind":"also"}]}
+PASS  old: Next + two Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"},{"text":"Deploy","kind":"also"}]}
+PASS  old: duplicate Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"}]}
+PASS  old: third extra past the cap  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: second, different Next  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: no block  got={"next":null,"extras":[]}
+FAIL  prose Or: before Next  got={"next":"Run QA","extras":[{"text":"Run QA","kind":"or"},{"text":"Publish the results","kind":"also"}]}
+FAIL  prose Also: before Next  got={"next":"Run QA","extras":[{"text":"Run QA","kind":"also"},{"text":"Publish","kind":"also"}]}
+PASS  dup Next (changed)  got={"next":"A","extras":[{"text":"C","kind":"also"}]}
+new: 7/9 as expected
+exit=1
+
+== base d5504ab6f, old behaviour
+FAIL  main: Next + Or + bold Also  got={"next":"Apply the suggestions to PR #10, then merge","extras":[{"text":"Close issue #9 after the merge","kind":"also"}]}
+PASS  old: Next + two Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"},{"text":"Deploy","kind":"also"}]}
+PASS  old: duplicate Also  got={"next":"Commit","extras":[{"text":"Open the PR","kind":"also"}]}
+PASS  old: third extra past the cap  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: second, different Next  got={"next":"A","extras":[{"text":"B","kind":"also"},{"text":"C","kind":"also"}]}
+PASS  old: no block  got={"next":null,"extras":[]}
+PASS  prose Or: before Next  got={"next":"Run QA","extras":[{"text":"Publish the results","kind":"also"},{"text":"Notify the team","kind":"also"}]}
+PASS  prose Also: before Next  got={"next":"Run QA","extras":[{"text":"Run QA","kind":"also"},{"text":"Publish","kind":"also"}]}
+PASS  dup Next (changed)  got={"next":"A","extras":[{"text":"A","kind":"also"},{"text":"C","kind":"also"}]}
+old: 8/9 as expected
+exit=1
