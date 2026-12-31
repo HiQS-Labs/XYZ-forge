@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -145,5 +145,29 @@ All findings accepted and implemented in the same commit. No behaviour beyond wh
 6. [Nit] **Implemented.** "no sweep across these sources".
 
 No new tests (GH-831). The receipt says which wording changed after the last reader walkthrough. Handing off to Reviewer (codex): check these fixes and anything they caused.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+Skill, Plan and Summary use Round 1's paths. Reviewed the full seeded skill and receipts directly. No separate pre-existing skill defect found. The graph indexes a different checkout. No Git or live service calls.
+
+1. [Pass] Plan:68–75 maps to Skill:86–89,356–422,433 and ARCHITECTURE.md:91. Summary:67–71 supports grouping recurrence reports, handling ambiguous numbers conservatively, prioritizing named work, avoiding duplicate recap items and retaining old waits. The order at 60 is a design choice, untested live (Summary:81–82).
+2. [Pass] Skill:4–14 retains the triggers, holds and safety limits. No other no-flag change found beyond the stated wording. `diff -U0 ~/.codex/skills/end-session-xyz/SKILL.md skills/2-daily/end-session-xyz/SKILL.md | grep '^@@'` exited 0 with candidate hunks at 4,31,49,88,353,361,433,437. Installed comparator only, exact base unavailable.
+3. [Pass] Skill:64–69,88–93,220–224,356–368,433–438 permits only resolved identifiers for GitHub reads. The ledger precedes 5D, Part 2 reruns exclude it, task state gets the fixed receipt and Day stays in chat. No action or free-text export path found.
+4. [Pass] Round 1 wording conflicts resolved. Skill:382–390,412–418 permits link-only old waits and status plus link for children. A missing pending question still identifies the operator as next actor. Skill:361–368 explicitly allows the identifier exception. No remaining contradiction found.
+5. [Pass] Summary:24–30 removes the project and PR identifiers and corrects the base claim. No identifying message, title or personal name found. Summary:9–20,48–61,78–82 and provenance.jsonl:1–5 distinguish the author's live observations and reader revisions. The event counts sum to 190 (LESSONS-LEARNED.md:353–360).
+6. [Pass] Keep the shorter comparison at Summary:30. No further cuts.
+
+**Surface Checks Triggered** — review-code-xyz Phase 2 §4, lines 294–307.
+
+- [Pass] Text walkthrough closes the earlier findings. With a positive count, show the visible question or give the link, “question not shown” and a gap (Skill:382–384). A later failure report leaves a closed issue closed and unverified, while a live reopening wins (Skill:405–409). List-only exceptions above need no additional reads (Skill:388–390,412–413).
+- [Blocker] **Unknowns** — Producer red controls for those revised decisions. Observed input: Summary:15 says “No pending requests”, :51–53 says “checked by the Codex final review only”, and :55–61 tests event order and tail position. The base comparison at :43–46 cannot distinguish the faulty Round 1 wording from its fixes. This fails the evidence requirement at skills/2-daily/review-code-xyz/SKILL.md:294–304. Affected scope: remediation evidence only. Falsifier: cite an existing recorded comparison that rejects each old decision and accepts the revision. Otherwise manually replay the Round 1 examples against both texts and record actual before/after outcomes in Summary and provenance. Cover visible and hidden questions, closed recurrence versus reopened, and child versus old waiting parent under the general report rule. No live access, new suite or skill change needed.
+
+VERDICT: FAIL
+
+Basis: The text fixes stand. Publication still needs the producer's manual red controls for the revised decisions.
+
+Handing off to Producer (claude-a) to record those comparisons for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
