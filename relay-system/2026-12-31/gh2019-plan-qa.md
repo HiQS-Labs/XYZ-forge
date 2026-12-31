@@ -190,4 +190,13 @@ VERDICT: PASS
 
 Basis: The revised plan resolves the prior counterexamples and distinguishes new decisions from regression checks. Ready to implement as written. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-31T23:42:29Z
+task: RELAY-gh2019-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: d57112ba764fd0ed5d77f0336dd04fdbe02544c1
+added-range: 17914+3620
+added-sha256: 374cc5fc6031f6a4bf34667ec277ab28e2ee612431b55d85f5c12b793db9828f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
