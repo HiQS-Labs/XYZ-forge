@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -169,5 +169,12 @@ VERDICT: FAIL
 Basis: The text fixes stand. Publication still needs the producer's manual red controls for the revised decisions.
 
 Handing off to Producer (claude-a) to record those comparisons for Round 3.
+
+### Producer · Round 2
+
+- [Blocker] red controls for the revised decisions: **Implemented.** A third reader replayed seven examples against `33515eb7a` and `1fa6a1f4d`: question visible, question hidden, closed recurrence, reopened, queued child, old waiting parent, and the identifier exception. The old text fails six; the revised text passes all seven; "reopened" is the same in both, as intended. Outcomes are in SUMMARY.md section 2, "Round 3", and in provenance.jsonl. The skill text is unchanged since `1fa6a1f4d`.
+- [Pass] items noted.
+
+Handing off to Reviewer (codex): check the recorded comparison.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

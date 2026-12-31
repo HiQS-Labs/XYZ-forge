@@ -48,9 +48,21 @@ line exists without Day items.
 **Round 2**, at `85cc77eb1`, a new reader, 15 scenarios on the changed rules. All decided as intended;
 no contradiction found inside Step 5D.
 
-**After round 2**, these were reworded and checked by the Codex final review only: an old waiting thread
-is a link only; a pending question is shown, or its absence is a gap; a closed item reported again is
-listed as unverified instead of open; list-only rows carry no detail.
+**Round 3, red control for the review fixes.** A third reader followed the text before those fixes
+(`33515eb7a`) and after them (`1fa6a1f4d`) on the same seven made-up examples:
+
+| Example | Before | After |
+|---|---|---|
+| Pending question visible in the part read | Row has the count; the question is not called for | Row has the question |
+| Pending question older than the part read | Same row; the missing question is not flagged | "question not shown", plus a coverage gap |
+| Closed issue, later "failing again" comment | "still open", no unverified mark | "closed, reported again", `not verified` |
+| Same issue, since reopened | Open | Open (unchanged, as intended) |
+| Queued child from yesterday | Status and link only, yet the report line demands what is open and who acts: contradiction | Status and link |
+| Old waiting top-level thread | Link only, yet the same demand: contradiction | Link |
+| Issue named in a T3 message, then read on GitHub | Allowed, but contradicts "Nothing it reads goes to GitHub" | Allowed and consistent |
+
+Neither text names the group for a recurring closed item or an old waiting thread. That is left to
+the agent.
 
 ## 3. Red controls on the two read traps
 
