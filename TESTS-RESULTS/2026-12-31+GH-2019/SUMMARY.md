@@ -23,11 +23,11 @@ What the live read corrected against older text:
 
 - Two PRs named as failing or pending an hour earlier in the hand trial now had green checks. The step
   listed them by the live state, not the trial's.
-- LTVera #1848 and #1851 were named as open work in a thread and in Slack that morning. Both were merged.
-- LTVera #1855 reads `APPROVED`. The only approval is for an older commit, so the step calls it stale.
+- Two PRs still described as open work that morning were already merged.
+- One PR reads `APPROVED`, but its only approval is for an older commit, so the step calls it stale.
 - One thread's next step was already done on its linked issue.
 
-The base skill (`fe67f4776`) has no `Day` line and no step that makes any of these reads.
+The base skill (`fe67f4776`) has no `Day` line and no sweep across these sources.
 
 ## 2. Fresh-reader walkthrough
 
@@ -46,8 +46,11 @@ there too, 5L "reads GitHub only", "It never merges" covers half of the hostile 
 line exists without Day items.
 
 **Round 2**, at `85cc77eb1`, a new reader, 15 scenarios on the changed rules. All decided as intended;
-no contradiction found inside Step 5D. One leftover wording gap (whether an old waiting thread is
-opened) was closed afterwards with "as a link only". No reader has walked those four words.
+no contradiction found inside Step 5D.
+
+**After round 2**, these were reworded and checked by the Codex final review only: an old waiting thread
+is a link only; a pending question is shown, or its absence is a gap; a closed item reported again is
+listed as unverified instead of open; list-only rows carry no detail.
 
 ## 3. Red controls on the two read traps
 
@@ -61,7 +64,7 @@ opened) was closed afterwards with "as a link only". No reader has walked those 
 
 | Found by | Gap at `a7fc7fa3d` | Now |
 |---|---|---|
-| Live preview | 14 closed health-check issues in a second repo had a newer "failing again" comment. "Drop finished items" would have hidden them | A closed item whose later comment says the problem is back is still open; one line per run of like alerts |
+| Live preview | 14 closed health-check issues in a second repo had a newer "failing again" comment. "Drop finished items" would have hidden them | Listed as "closed, reported again", `not verified`; one line per run of like alerts |
 | Live preview | 49 items against a cap of 40, with no order | Cap 60; T3 and Slack items first, then PRs, then issues |
 | Reader | `LOGIN`, the Slack identity, bare numbers, invalid zone and the group for sub-sessions were unstated | Each stated |
 | Reader | This session's own work could be listed twice | Left out when the recap or report covers it |

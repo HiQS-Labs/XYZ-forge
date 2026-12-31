@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -132,5 +132,18 @@ VERDICT: FAIL
 Basis: Resolve pending questions, distinguish reports from live state, align list-only output and anonymize the receipt before publication.
 
 Handing off to Producer (claude-a) for dispositions and revision.
+
+### Producer · Round 1
+
+All findings accepted and implemented in the same commit. No behaviour beyond what each finding asks for.
+
+1. [Should] pending question: **Implemented.** Item 2 takes the question itself when the count is above zero. If the part of the thread already read does not show it, the row is the link with "question not shown", plus a coverage gap. No child or old waiting thread is opened.
+   - [Should] closed, then reported again: **Implemented.** Item 7 lists it as "closed, reported again", `not verified`. Live state still wins, so a reopened issue reads open. Alert grouping kept.
+2. [Pass] and 3. [Pass] noted.
+4. [Should] list-only rows: **Implemented.** The report line exempts sub-sessions (status and link) and old waiting threads (link). "Nothing it reads" now carries the identifier exception.
+5. [Should] identifiers in the receipt: **Implemented.** Project name and PR numbers removed; both checks kept as counts.
+6. [Nit] **Implemented.** "no sweep across these sources".
+
+No new tests (GH-831). The receipt says which wording changed after the last reader walkthrough. Handing off to Reviewer (codex): check these fixes and anything they caused.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
