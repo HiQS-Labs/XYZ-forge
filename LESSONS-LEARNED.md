@@ -349,3 +349,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/2017
 - **date**: 2026-12-29
+
+## Read every page of a GitHub user's event feed before filtering by time
+- **cue**: using `users/LOGIN/events` to list what an account did today, and stopping at the first event older than the day
+- **lesson**: read all three pages (300 events is the most the feed returns) and filter by `created_at`. The pages are not in date order, so an early stop can miss the whole day and look like "no activity".
+- **evidence**: `TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md`, section 3: page 1 opened with a Dec 30 event, the day's 190 events were spread 83/77/30 over the three pages, and stopping at the first old event found 0.
+- **confidence**: medium. Edit verdicts: reading all pages `helped` (190 found against 0 on the same three responses). One account, one day.
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/2019
+- **date**: 2026-12-31

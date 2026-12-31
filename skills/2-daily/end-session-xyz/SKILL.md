@@ -386,7 +386,7 @@ on the coverage line, and everything else carries on.
    running, waiting and queued ones whatever their age, and failed and interrupted ones only when
    `createdAt` or `settledAt` is inside the day. Report status and link only. Never read one: reading a
    child's final result marks it delivered to its parent. Of the rows without a parent, keep a
-   `waiting` one that item 2 did not cover: it may hold an old question.
+   `waiting` one that item 2 did not cover, as a link only: it may hold an old question.
 4. **Other machines.** For each link in `t3_environment_links` that answers, repeat items 2 and 3 with
    its `environmentId`. An expired link is a coverage gap; never relink here.
 5. **Slack.** The operator is the account the Slack tool is signed in as. Search public channels for

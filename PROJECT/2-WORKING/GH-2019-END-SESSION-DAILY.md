@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved by Codex in round 2; Step 5D and the `ARCHITECTURE.md` row are written. | Fresh-reader walkthrough, live preview, final Codex review, then the PR. |
+| Plan approved by Codex in round 2; Step 5D is written, walked by two fresh readers and run once live, read-only ([results](../../TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md)). | Final Codex review, the PR, then the skill sync after merge. |
 
 ## Quad Concepts
 
