@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -110,5 +110,27 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Skill = `skills/2-daily/end-session-xyz/SKILL.md`, Plan = `PROJECT/2-WORKING/GH-2019-END-SESSION-DAILY.md`, Summary and provenance = `TESTS-RESULTS/2026-12-31+GH-2019/`. Direct text review. No separate pre-existing defect found in the skill.
+
+1. [Pass] Plan:68–75 maps to Skill:86–89,356–419,430 with the exceptions below. ARCHITECTURE.md:91 matches. Summary:65–68 supports prioritizing named items within 60 reads, resolving only unambiguous issue references, omitting duplicates and retaining old waits as links. The ordering is a reasonable choice, not measured at the cap (Summary:78–79).
+   - [Should] Observed input: Plan:71 asks for “any pending question” but Skill:382–383 takes only the last assistant message and a count. Summary:15 had zero pending requests. A count cannot supply the question. Affected scope: today's top-level tails with pending requests. Falsifier: with one outstanding question followed by an unrelated progress message, show the question in chat if visible, otherwise note the gap. Say that explicitly without opening children or old waits.
+   - [Should] Observed input: Summary:64 saw 14 closed health checks with later failure reports. Skill:405–407 declares any such item “still open” despite Plan:74 and Skill:365. Affected scope: comments after closure reporting recurrence. Falsifier: a closed issue with a later failure comment should read “closed, recurrence reported — not verified” until live evidence settles it. A live reopened issue should read open. Keep alert grouping.
+2. [Pass] Skill:4–14 retains the triggers, holds, checkout scope and prohibitions. Skill:31,50–51,88–89,356–359,430,434–435 isolates the additions. No other no-flag change found. `diff -U0 ~/.codex/skills/end-session-xyz/SKILL.md skills/2-daily/end-session-xyz/SKILL.md | grep '^@@'` exited 0, candidate hunks at 4,31,49,88,353,375,430,434. Installed comparison only, exact base SHA unavailable under the no-Git rule.
+3. [Pass] Only a resolved identifier may enter a GitHub read. No free text, action or saved Day report is authorized. 5L already ran, Part 2 reruns exclude it, task state gets the constant receipt and Day stays in chat (Skill:64–69,88–93,171–172,220–224,356–368,430–435).
+4. [Should] Observed input: Skill:387–389 requires status and link only for children and link only for old waits, while :410–415 requires details and a next actor for each line. Affected scope: list-only rows. Falsifier: yesterday's waiting parent should yield only a link, a queued child only status and link, with neither opened. Exempt these rows at :410. Also qualify “Nothing it reads” at :361 with the identifier exception at :366.
+5. [Should] Observed input: Summary:3–5 promises counts, timings and public facts, yet :26–27 names another project and three PR numbers and ties two to morning Slack and thread activity. Public visibility is unestablished and even public PRs do not prove that association public. Affected scope: published examples. Falsifier: “two merged PRs” and “one stale approval” preserve both checks without disclosing which work was discussed. Strip identifiers. No personal names, thread titles or identifiable message bodies needed.
+   - [Pass] Summary:9–20,48–58,75–79 identifies mixed revisions, the unwalked edit and live gaps. The 83/77/30 split totals 190 (LESSONS-LEARNED.md:353–359, provenance.jsonl:1–5). Live results are author observations. Description probe `python3 -c "s=open('skills/2-daily/end-session-xyz/SKILL.md').read().splitlines()[3:14]; w=' '.join(s).split(); print(len(' '.join(w)),len(w))"` exited 0, `982 150` (Summary:72).
+6. [Nit] Cut “any of these reads” from Summary:30. Base already had GitHub reads (Skill:271–290). “No Day line or cross-source sweep” states the actual difference. No added machinery.
+
+VERDICT: FAIL
+
+Basis: Resolve pending questions, distinguish reports from live state, align list-only output and anonymize the receipt before publication.
+
+Handing off to Producer (claude-a) for dispositions and revision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
