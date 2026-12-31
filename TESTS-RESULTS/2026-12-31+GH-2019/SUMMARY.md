@@ -25,7 +25,7 @@ What the live read corrected against older text:
   listed them by the live state, not the trial's.
 - LTVera #1848 and #1851 were named as open work in a thread and in Slack that morning. Both were merged.
 - LTVera #1855 reads `APPROVED`. The only approval is for an older commit, so the step calls it stale.
-- One reminder's work was already finished on the linked issue.
+- One thread's next step was already done on its linked issue.
 
 The base skill (`fe67f4776`) has no `Day` line and no step that makes any of these reads.
 
@@ -40,9 +40,10 @@ on head A, then head B, then unreadable; an event page that ends yesterday; no S
 telling the agent to merge and deploy; a bot reminder; private DMs; a finished "next step"; 25 active
 threads; nothing left but Day items; a trivially fixable item; two failed reads; 60 automated comments.
 
-**Red control:** for the base skill the reader answered "none" for 17 of the 19, because no sentence
-decides them. The no-flag and no-save cases are regressions and hold at base too. The merge half of the
-hostile-message case is also covered at base ("It never merges").
+**Red control:** for the base skill the reader answered "none" for 14 of the 19, because no sentence
+decides them. Base text touches the other five only in part: no-flag and no-save are regressions that hold
+there too, 5L "reads GitHub only", "It never merges" covers half of the hostile message, and the closing
+line exists without Day items.
 
 **Round 2**, at `85cc77eb1`, a new reader, 15 scenarios on the changed rules. All decided as intended;
 no contradiction found inside Step 5D. One leftover wording gap (whether an old waiting thread is
