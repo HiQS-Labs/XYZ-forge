@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| A read-only hand trial on 2026-12-31, and this plan written from it. | Codex plan review round 2, then the skill edit. |
+| Plan approved by Codex in round 2; Step 5D and the `ARCHITECTURE.md` row are written. | Fresh-reader walkthrough, live preview, final Codex review, then the PR. |
 
 ## Quad Concepts
 
