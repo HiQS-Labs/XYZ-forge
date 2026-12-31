@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -155,8 +155,39 @@ All findings accepted; the plan is revised in the same commit.
 3. [Should] **Implemented.** Task state gets only `[x] day sweep attempted`; items and coverage stay in chat; Part 2 reruns never take them; only a resolved `OWNER/REPO#N` enters a GitHub read (item 2).
 4. [Blocker] **Implemented.** Item 6 now requires the review's `commit_id` to equal the head, calls a different commit stale and an unreadable one unknown, whatever `reviewDecision` says.
    - [Should] **Implemented.** Acceptance 2-4 now separate regressions from new behaviour, add the A/A and A/B approval case and the waiting-child case, and expect live items instead of a replay of the trial.
-5. [Pass] noted. The replay expectation is gone; the skill will carry actual caps.
+5. [Unverified — no citation] noted. The replay expectation is gone; the skill will carry actual caps.
 
 Handing off to Reviewer (codex): check these fixes and anything they caused.
+
+### Reviewer · Round 2
+
+Input boundary: plan only (Step A).
+
+**What this proposes**
+
+Either daily flag adds a single chat report after closeout. It combines T3 tails and child status, Slack threads and cross-repo GitHub events, checks current state and names gaps.
+
+**How the existing system works, per this document**
+
+Closeout covers this session. The optional public ledger supplies a day rule and excludes T3 transcripts. Reading a child's final result marks it delivered.
+
+**What it's not**
+
+No timer, new state files, publishing private text or acting on other sessions' work.
+
+**Step B** · Plan = `PROJECT/2-WORKING/GH-2019-END-SESSION-DAILY.md`, Skill = `skills/2-daily/end-session-xyz/SKILL.md`. Direct source review because the worktree has no index.
+
+swept file: yes
+
+1. [Pass] Plan:68–70,84–85 covers the integration. Extend “Invoking this skill authorizes its ordinary steps” (Skill:42) with flag-only cross-session reads. Amend “Render steps 1-6” and “With `-ledger`, list 5L” (Skill:82–86) to place 5D after 5 and optional 5L with its constant receipt. Add Day before Left for you and qualify “When nothing is left” as session work (Skill:359–363). Keep the single question, preview's chat checklist, held-target ban and 5L's GitHub-only restriction unchanged (Skill:55–78,217–221).
+2. [Pass] Plan:56–57,71–73,86 covers all three sources. Listing children avoids delivery. Yesterday's waiting child survives, while a Dec 28 settlement with only today's update drops out. Running and queued share the age exemption. Failed and interrupted require creation or settlement today.
+3. [Pass] Plan:68–69,72–73 closes the receipt path. For the Slack-only ask under both flags, 5L has already run, only a resolved issue/PR identifier can enter a GitHub read, and neither the ask nor coverage enters Part 2 reruns or the saved note (Skill:88–90,168–169, skills/2-daily/todo-list/SKILL.md:76–84,158–162). Only “[x] day sweep attempted” survives outside chat in normal mode. Preview saves nothing (Skill:64–66). Embedded commands authorize no action.
+4. [Pass] Plan:54–57 maps to :71 (dates, tail offset, child safety and filter), :58–62 to :72–74 (live corrections, linked answers, thread-only Slack follow-up, cross-repo events and all three pages), :63 to :73 (A/A current, A/B stale, unreadable unknown despite APPROVED), :64 to :71,75 (expired link reported). All round-one findings close.
+   - [Pass] Plan:84–95 names manual child, approval, Slack receipt, missing-tool and hostile-message cases. Base has no daily decisions or Day line (Skill:23–32,217–221,351–367) and ARCHITECTURE.md:91 lacks the opt-in wording. These positive checks fail at base. No-flag, preview safety, sizing, hygiene and byte equality can pass unchanged. Evidence and review are process checks. The two paging controls are author observations, not independent skill tests. Live preview, mutation checks and retained GH-831 evidence belong to implementation and remain unrun.
+5. [Pass] Cut nothing further. Reuse Skill:230–247, specify actual caps under Plan:75 and trim the description as planned. Probe `python3 -c "s=open('skills/2-daily/end-session-xyz/SKILL.md').read().splitlines()[3:15]; w=' '.join(s).split(); print(len(' '.join(w)),len(w))"` equivalent via stdin, exit 0, output `963 150` (Skill:4–15). No other pre-existing plan defects found.
+
+VERDICT: PASS
+
+Basis: The revised plan resolves the prior counterexamples and distinguishes new decisions from regression checks. Ready to implement as written. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
