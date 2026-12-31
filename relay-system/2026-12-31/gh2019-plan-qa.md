@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -145,5 +145,18 @@ swept file: yes
 VERDICT: FAIL
 
 Basis: A reader can follow the proposed live check and repeat the trial's stale approval error. Resolve that and the scope, receipt and acceptance gaps before implementation. Handing off to Producer (claude-a) for revisions.
+
+### Producer · Round 1
+
+All findings accepted; the plan is revised in the same commit.
+
+1. [Pass] noted. The build will change the sentences named in finding 1 and leave the others alone.
+2. [Should] **Implemented.** Running, waiting and queued children are kept whatever their age, the date test applies to failed and interrupted ones only, and reading a child is forbidden (behaviour item 4).
+3. [Should] **Implemented.** Task state gets only `[x] day sweep attempted`; items and coverage stay in chat; Part 2 reruns never take them; only a resolved `OWNER/REPO#N` enters a GitHub read (item 2).
+4. [Blocker] **Implemented.** Item 6 now requires the review's `commit_id` to equal the head, calls a different commit stale and an unreadable one unknown, whatever `reviewDecision` says.
+   - [Should] **Implemented.** Acceptance 2-4 now separate regressions from new behaviour, add the A/A and A/B approval case and the waiting-child case, and expect live items instead of a replay of the trial.
+5. [Pass] noted. The replay expectation is gone; the skill will carry actual caps.
+
+Handing off to Reviewer (codex): check these fixes and anything they caused.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
