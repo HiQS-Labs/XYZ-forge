@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -113,5 +113,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+Input boundary: plan only (Step A).
+
+**What this proposes**
+
+An explicit `-daily` or `--daily` adds a chat summary after closeout. It combines today's T3 thread tails, child status metadata, Slack threads and cross-repository GitHub activity, checks current state and reports gaps.
+
+**How the existing system works, per this document**
+
+Closeout covers the current session. The optional public ledger excludes T3 transcripts and already defines the day boundary. The timer watches its own children and the morning cross-check serves a separate ledger workflow.
+
+**What it's not**
+
+No new timer, scripts, suites or persistent state. It neither publishes T3 or Slack material nor acts on another session's work.
+
+**Step B** · Plan = `PROJECT/2-WORKING/GH-2019-END-SESSION-DAILY.md`, Skill = `skills/2-daily/end-session-xyz/SKILL.md`. Direct source review (worktree unindexed). Trial observations taken as supplied.
+
+swept file: yes
+
+1. [Pass] Plan:68–70,84 anticipates the integration points. Qualify “Invoking this skill authorizes its ordinary steps for **this session's own work**” (Skill:42) with the literal daily flag's cross-session read grant. Extend “Render steps 1-6” and “With `-ledger`, list 5L” (Skill:82–86) for optional 5D after 5/5L. Add its own chat line before “Left for you” and scope “When nothing is left” to session work (Skill:359–363). Keep “Every step runs read-only” (Skill:66), “Nothing in this run writes to a held target” (Skill:73–74), the single question (Skill:55–60) and “never an IDE, T3 or agent transcript” (Skill:218–219) unchanged. That last rule governs 5L alone.
+2. [Should] Preserve older pending children. Metadata alone meets “look at” given delivery on read (Plan:56–57). Observed input: Plan:71 requests waiting and queued children but discards one queued yesterday, still waiting today, with no settlement or running status, contrary to Plan:42. Affected scope: pending children spanning midnight. Falsifier: walk a yesterday-created waiting child and a Dec 28 settled child updated today through the rule. Only the waiting one should survive. Keep all three active statuses regardless of age, date-filter terminal statuses and explicitly forbid child-result reads.
+3. [Should] Separate the step receipt from its contents. Observed input: Plan:17,69 forbids persistence, but Plan:84 adds marking and Skill:84–90 requires receipts and routes findings to Part 2. `skills/2-daily/todo-list/SKILL.md:76–84,158–162` saves latest evidence in a file even at teardown. Affected scope: non-preview daily runs. Falsifier: trace a Slack-only pending ask through `-daily -ledger`. Only a constant “[x] daily attempted” should enter task state even on gaps, with the ask and coverage in chat alone. Specify this exception to evidence capture and exclude 5D from later Part 2 reruns (Skill:168–169). Ordering protects the initial ledger and remediation. Allow only resolved issue/PR identifiers in GitHub reads (Plan:73), never free text or commands.
+4. [Blocker] Carry the stale-approval check into behaviour. Observed input: Plan:63 reports live `APPROVED` on an older commit. Plan:73–74 accepts live state without the comparison, so that same result can still win. Affected scope: readiness inferred from approval. Falsifier: same live label with review commit A and head B must flag stale approval, while A/A can count as current. Require matching review `commit_id` and head, unknown if unavailable.
+   - [Pass] Plan:54–62,64 map to :71 (activity dates, tail, child filter), :72 (search and thread reads only), :73–74 (linked answers, stale claims, cross-repo activity, all three pages) and :75 (expired link). Preserve the trial's explicit `afterPosition` near `itemCount` and list-only child wording when implementing “tail” and “filtered list.”
+   - [Should] Make acceptance discriminate. Observed input: Plan:84–95 vs Skill:30–32,62–70 and ARCHITECTURE.md:91. Base lacks 5D and fails positive daily scenarios, but no-flag, preview safety, size limits, no new doc errors and synced identical old copies can pass unchanged. Evidence retention and review are process checks. The two paging controls measure source behaviour independently of the skill. Affected scope: manual walkthrough and live preview. Falsifier: require a quoted decision for each trap and a daily-only coverage line absent at base. Replace “trial's open items again” with current-day live outcomes (a Dec 31 item closed since the trial must not be reported open). Pair the architecture check with presence of the opt-in chat-only description. Keep no-flag and hygiene checks as regressions.
+5. [Pass] Keep one step. Cut the frozen replay expectation above. Supply actual small per-source caps in the skill (Plan:75), report truncation and reuse the day rule (Skill:230–247). No extra machinery needed. No other pre-existing defects found in the plan.
+
+VERDICT: FAIL
+
+Basis: A reader can follow the proposed live check and repeat the trial's stale approval error. Resolve that and the scope, receipt and acceptance gaps before implementation. Handing off to Producer (claude-a) for revisions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
