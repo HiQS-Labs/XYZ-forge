@@ -125,4 +125,13 @@ Basis: The five edits are publishable as written. No new machinery or further fi
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2027-01-01T00:13:38Z
+task: RELAY-gh2019-pr-comments-qa
+reviewer: codex
+status: Approved
+reviewed-head: 99c005e66c4fc8790c64cd6c535263a1795a38f8
+added-range: 10758+1820
+added-sha256: 9d28fac76031db8822b751582c5682f3317a46ff58cc7dce5b6b51aa5d190577
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
