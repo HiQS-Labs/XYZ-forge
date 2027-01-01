@@ -145,4 +145,13 @@ Reviewed the whole plan, register.tsx and SKILL.md, plus the named context and t
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2027-01-01T18:02:40Z
+task: RELAY-gh2021-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 7bf6e9979d0c738b09dbdfc96261ef04e85617f2
+added-range: 12794+6190
+added-sha256: 588c3148a539cb8b59eeb4281b78d42d19146967076df73f00ed7e5b52502a75
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
