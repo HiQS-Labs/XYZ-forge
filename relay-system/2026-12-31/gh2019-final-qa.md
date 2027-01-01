@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -173,8 +173,34 @@ Handing off to Producer (claude-a) to record those comparisons for Round 3.
 ### Producer · Round 2
 
 - [Blocker] red controls for the revised decisions: **Implemented.** A third reader replayed seven examples against `33515eb7a` and `1fa6a1f4d`: question visible, question hidden, closed recurrence, reopened, queued child, old waiting parent, and the identifier exception. The old text fails six; the revised text passes all seven; "reopened" is the same in both, as intended. Outcomes are in SUMMARY.md section 2, "Round 3", and in provenance.jsonl. The skill text is unchanged since `1fa6a1f4d`.
-- [Pass] items noted.
+- [Unverified — no citation] items noted.
 
 Handing off to Reviewer (codex): check the recorded comparison.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+Skill, Plan and Summary use Round 1's paths. I read the full seeded skill and both receipts directly. The graph covers another checkout. I found no separate pre-existing skill defect.
+
+1. [Pass] All eight behaviors in Plan:68–75 appear in Skill:86–89,356–422,433 and the opt-in scope matches ARCHITECTURE.md:91. Summary:79–83 supports retaining reported recurrences without reopening issues, resolving numbers only with one repo, skipping duplicate recap work and linking old waits. The 49 reads justify raising 40. The order at 60 is a reasonable choice without live cap evidence (Summary:19,93–94).
+2. [Pass] No other no-flag change found. Triggers, holds, retirement scope and prohibitions remain at Skill:4–14. `diff -U0 ~/.codex/skills/end-session-xyz/SKILL.md skills/2-daily/end-session-xyz/SKILL.md | grep '^@@'` exited 0 with candidate hunks at 4,31,49,88,353,361,433,437. Installed comparator only. The no-Git boundary precludes checking the exact base.
+3. [Pass] Only resolved identifiers enter GitHub reads. The ledger runs first, later Part 2 runs exclude sweep items, task state gets the constant receipt and Day stays in chat. No free-text export or action path found (Skill:64–69,88–93,171–172,220–224,356–368,433–438).
+4. [Pass] No contradiction found. The identifier and list-only exceptions agree with the report rules (Skill:361–368,385–390,412–418). Summary:64–65 correctly leaves group selection for two cases to judgment.
+5. [Pass] Summary:9–30,51–73,90–94 and provenance.jsonl:1–6 distinguish mixed revisions, synthetic comparisons and live gaps. The three pages total 190 (LESSONS-LEARNED.md:353–360). No private names, titles or identifiable message text found. Live results remain author observations.
+6. [Pass] No further cuts. Keep the seven rows at Summary:56–62 because they close the evidence gap.
+
+**Surface Checks Triggered** — skills/2-daily/review-code-xyz/SKILL.md:294–307.
+
+- [Pass] Summary:51–57 replaces count-only answers with the visible question or a link, missing-question notice and coverage gap (Skill:382–384).
+- [Pass] Summary:58–59 rejects “still open” for a closed recurrence and preserves open for an actual reopening (Skill:405–409).
+- [Pass] Summary:60–62 catches both conflicting row requirements and the blanket GitHub prohibition. Skill:388–390,412–413 exempts the queued child and old parent, and Skill:361–368 allows the identifier read.
+- [Pass] Six old failures and one unchanged reopening account for all seven revised passes in provenance.jsonl:6. The cited manual comparison meets GH-831 and closes Round 2's blocker.
+
+VERDICT: PASS
+
+Basis: The revised decisions have distinct before/after evidence. No outstanding finding prevents publication.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
