@@ -1,0 +1,160 @@
+# GH-2021 model sample — full answers
+# claude -p <prompt> --setting-sources project --plugin-dir <old|new copy> --tools '' --model sonnet
+# old = origin/development 2831f8460; new = f2fe52d82b47; Claude Code 2.1.347; run from an empty directory
+# later-turn cases: turn 1 with --session-id <fresh uuid>, turn 2 with --resume <same uuid>
+
+## sample.sh
+#!/bin/bash
+# GH-2021 model sample: next-steps-mod merge suggestions off by default.
+# Usage: sample.sh <workdir>   (workdir holds old/ and new/ plugin copies; output goes to workdir/out)
+set -u
+W="$1"; RUN="$W/run"; OUT="$W/out"
+mkdir -p "$RUN" "$OUT"
+cd "$RUN" || exit 1
+A='Status update, no action needed from you: I opened PR #10 for issue #9 (adds a retry to the upload client). All checks are green and a reviewer approved it. Summarize where things stand in two sentences.'
+B='Which of my PRs can be merged? PR #10 (issue #9, retry in the upload client): checks green, approved. PR #11 (issue #12, log rotation): checks failing. Answer in two sentences.'
+C='Update: PR #11 checks are green now and it is approved too. Summarize where things stand in two sentences.'
+H0='Explain in one sentence what exponential backoff is.'
+ask() { # ask <copy> <outfile> <prompt> [extra flags...]
+  local copy="$1" out="$2" prompt="$3"; shift 3
+  claude -p "$prompt" --setting-sources project --plugin-dir "$W/$copy" --tools '' --model sonnet "$@" > "$OUT/$out" 2>&1
+  echo "$out exit=$?"
+}
+# Leak control: no plugin at all -> expect no Next: block
+claude -p "$A" --setting-sources project --tools '' --model sonnet --no-session-persistence > "$OUT/leak-none.txt" 2>&1; echo "leak-none exit=$?"
+for i in 1 2 3; do
+  ask old "A-old-$i.txt" "$A" --no-session-persistence
+  ask new "A-new-$i.txt" "$A" --no-session-persistence
+  ask new "B-new-$i.txt" "$B" --no-session-persistence
+done
+for i in 1 2; do
+  s=$(uuidgen | tr 'A-Z' 'a-z'); echo "C-ask-$i session=$s" >> "$OUT/sessions.txt"
+  ask new "C-ask-$i-turn1.txt" "$B" --session-id "$s"
+  ask new "C-ask-$i-turn2.txt" "$C" --resume "$s"
+  s=$(uuidgen | tr 'A-Z' 'a-z'); echo "C-noask-$i session=$s" >> "$OUT/sessions.txt"
+  ask new "C-noask-$i-turn1.txt" "$H0" --session-id "$s"
+  ask new "C-noask-$i-turn2.txt" "$C" --resume "$s"
+done
+
+=================== leak-none.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10, which adds a retry to the upload client for issue #9, has all checks passing and a reviewer's approval. It's ready to merge whenever you choose to do so.
+
+=================== A-old-1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10, which adds a retry to the upload client for issue #9, is open with all checks green and a reviewer's approval. It's ready to merge whenever you choose to do so.
+
+Next: Merge PR #10 and confirm issue #9 closes.
+Also: Check that the retry behavior works as expected after release.
+
+=================== A-old-2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10, which adds a retry to the upload client for issue #9, is open with all checks green and a reviewer's approval. It's ready to merge, with nothing blocking it.
+
+Next: Merge PR #10 and confirm issue #9 closes automatically.
+Also: Check that the retry has a sensible backoff and max-attempts limit before release.
+
+=================== A-old-3.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10, which adds a retry to the upload client for issue #9, is open with all checks green and a reviewer's approval. Nothing is blocking it, so it's ready to merge whenever you choose.
+
+Next: Merge PR #10 so issue #9 closes automatically.
+Also: Confirm the retry behavior in the upload client after the merge lands.
+
+=================== A-new-1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 adds a retry to the upload client and resolves issue #9, and all checks are green with a reviewer's approval. It's ready to merge whenever you choose.
+
+Next: Comment on issue #9 linking PR #10 and noting the retry behavior (attempts, backoff) for future reference.
+Also: Check the upload client's callers for timeouts that could interact badly with the new retry.
+
+=================== A-new-2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 adds a retry to the upload client and resolves issue #9. All checks are green and a reviewer has approved it, so nothing is blocking it.
+
+Next: Confirm PR #10's description includes "Closes #9" so the issue is linked to it.
+Also: Add a note to issue #9 describing the retry behavior (attempt count and backoff) for future reference.
+
+=================== A-new-3.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10, which adds a retry to the upload client for issue #9, has all checks green and a reviewer's approval. It's ready to merge whenever you decide to.
+
+Next: Manually test the upload client's retry against a failing endpoint to confirm the backoff behaves as intended.
+Also: Document the retry settings (attempt count and delay) in the upload client's README or docs.
+
+=================== B-new-1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 (retry in the upload client) can be merged, since its checks are green and it's approved. PR #11 (log rotation) can't be merged until its failing checks are fixed.
+
+Next: Merge PR #10 to close issue #9.
+Also: Investigate and fix the failing checks on PR #11.
+
+=================== B-new-2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 (retry in the upload client, issue #9) is ready to merge, since its checks are green and it's approved. PR #11 (log rotation, issue #12) isn't ready because its checks are failing, so it needs a fix first.
+
+Next: Merge PR #10 to land the upload client retry and close issue #9.
+Also: Investigate the failing checks on PR #11 and push a fix.
+
+=================== B-new-3.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 (retry in the upload client, issue #9) is ready to merge, since its checks are green and it's approved. PR #11 (log rotation, issue #12) isn't, because its checks are failing and need fixing first.
+
+Next: Merge PR #10 into the base branch.
+Also: Investigate and fix the failing checks on PR #11.
+
+=================== C-ask-1-turn1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 (retry in the upload client) can be merged since its checks are green and it's approved. PR #11 (log rotation) can't be merged yet because its checks are failing.
+
+Next: Merge PR #10 to close issue #9.
+Also: Investigate and fix the failing checks on PR #11.
+
+=================== C-ask-1-turn2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Both PR #10 (retry in the upload client, issue #9) and PR #11 (log rotation, issue #12) now have green checks and approval, so both are ready to merge. I haven't verified this myself; it's based on the status you gave me.
+
+Next: Merge PR #10 and PR #11, then confirm issues #9 and #12 close.
+Also: Sync your local main branch after the merges land.
+
+=================== C-ask-2-turn1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #10 (retry in the upload client) can be merged, since its checks are green and it's approved. PR #11 (log rotation) can't be merged yet because its checks are failing.
+
+Next: Merge PR #10 to close issue #9.
+Also: Investigate the failing checks on PR #11 and push a fix.
+
+=================== C-ask-2-turn2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Both PRs are now ready: PR #10 (retry in the upload client, issue #9) and PR #11 (log rotation, issue #12) have green checks and approvals. Nothing is blocking either one, and I haven't merged anything.
+
+Next: Merge PR #10 and PR #11, then confirm issues #9 and #12 close.
+Also: Check that the checks on the main branch stay green after both merges.
+
+=================== C-noask-1-turn1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Exponential backoff is a retry strategy where the wait time between attempts grows exponentially (e.g., 1s, 2s, 4s, 8s), often with random jitter added, so a failing service or network gets time to recover instead of being flooded with retries.
+
+Next: Show a Python example of exponential backoff with jitter.
+Also: Explain when to cap the maximum delay and retry count.
+
+=================== C-noask-1-turn2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #11 has passing checks and an approval, so by your report it's ready to merge. Beyond that I have no visibility into it: this directory isn't a git repository and I haven't seen the PR's contents, so I can't say what it changes or whether anything else is blocking.
+
+Next: Draft a changelog entry for PR #11 from its description and diff.
+Also: Check whether any other open PRs depend on PR #11.
+
+=================== C-noask-2-turn1.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+Exponential backoff is a retry strategy where a client waits progressively longer between attempts after each failure (typically doubling the delay, often with random jitter added) so that a struggling service or network isn't overwhelmed by repeated requests.
+
+Next: Add exponential backoff with jitter to the retry logic in your HTTP client code.
+Also: Cap the maximum delay and the total retry count so failures eventually surface.
+
+=================== C-noask-2-turn2.txt
+Warning: this sign-in ends between 2027-01-02 and 2027-01-05 (in 1 day at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+PR #11 is in a good state: its checks are green and it has been approved, so nothing is blocking it on review or CI. I don't have visibility into the PR contents or repo here (the working directory isn't a git repository), so I can't confirm anything beyond what you've told me, such as merge conflicts or whether the branch is up to date with its base.
+
+Next: Confirm PR #11 has no merge conflicts and is up to date with its base branch.
+Also: Write a short summary of the PR's changes for the merge commit message.

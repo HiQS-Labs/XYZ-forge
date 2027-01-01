@@ -27,15 +27,15 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Issue filed, clone provisioned, row registered and rated, recon done, plan written. | Codex plan QA, then implement. |
+| Plan QA approved by Codex (round 1, no findings); implemented in `f2fe52d`; typecheck and model sample pass (TESTS-RESULTS/2027-01-01+GH-2021/). | Final Codex QA, docs gate, PR to `development`; after the merge, Skills Army HQ sync. |
 
 ## Acceptance
 
-- [ ] `claude plugin validate` passes on the mod (0 `error TS` lines).
-- [ ] No ask: with the new policy, a PR-ready status gets a block with no merge, land or post-merge
+- [x] `claude plugin validate` passes on the mod (0 `error TS` lines).
+- [x] No ask: with the new policy, a PR-ready status gets a block with no merge, land or post-merge
   step in 3 of 3 samples; the current policy offers one in at least 2 of 3 on the same prompt (red
   control).
-- [ ] Ask: with the new policy, "which PRs can be merged?" gets a block that may name the merge (at
+- [x] Ask: with the new policy, "which PRs can be merged?" gets a block that may name the merge (at
   least 2 of 3 do), and a later turn of the same session still may (at least 1 of 2), while a session
   whose first turn did not ask gets none on that same later turn (2 of 2).
 
