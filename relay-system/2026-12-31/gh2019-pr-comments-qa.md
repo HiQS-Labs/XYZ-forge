@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-31.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 1
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -109,5 +109,20 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: no
+
+Setup limits this review to the five post-approval edits. The prior sweep passed (relay-system/2026-12-31/gh2019-final-qa.md:200–204). I used section 4b for the baseline. References below are to skills/2-daily/end-session-xyz/ and TESTS-RESULTS/2026-12-31+GH-2019/.
+
+1. [Pass] All five fixes are scoped to their points. SKILL.md:382–385 omits the cursor through 30 items, preserving position zero and the long-thread rule. SKILL.md:423–426 discloses up to six hours of feed lag. SKILL.md:404–411 checks up to the newest 100 comments from today after closure, so a later “thanks” cannot hide a recurrence within that window. SKILL.md:370–375 stops new reads at ten minutes, requires shell timeouts and reports gaps. PROJECT/2-WORKING/GH-2019-END-SESSION-DAILY.md:31 records review progress and leaves merge and sync ahead.
+2. [Pass] No conflicting instruction or change without the flag found. The extra comments are bounded reads of already named items. The flag, chat-only output, identifier restriction and ban on action still apply (SKILL.md:356–375,401–405,437). The elapsed limit ends the sweep while a single failed read leaves other sources eligible within budget.
+3. [Pass] SUMMARY.md:85–101 and provenance.jsonl:7 agree on four changed outcomes and two unchanged controls. The live comparison covers zero versus omission. Negative cursor rejection and the six-hour figure were not independently measured by that replay. SUMMARY.md:108–114 discloses the missing full closeout, live cap and hanging-call coverage. The deadline governs starting reads and cannot interrupt a stalled host call.
+
+VERDICT: PASS
+Basis: The five edits are publishable as written. No new machinery or further fixes needed.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
