@@ -93,3 +93,7 @@ Read-only run on 2026-12-31. Details that identify private work are left out.
 - The skill at base: the reader finds no T3 or Slack step.
 - Reading a long thread without `afterPosition`: returns the first day's messages.
 - Stopping at the first old event: misses events on page 2.
+
+## Merge evidence
+
+- PR #2020 merged 2027-01-01 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
