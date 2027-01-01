@@ -18,8 +18,11 @@ Claude think one step ahead and say so, every turn, and puts the recommendation 
 1. **Every answer ends with a `Next:` block.** A `prompt.compose` hook appends one session-scope
    section to the system prompt: end every main-loop answer with `Next: <the one recommended step,
    pasteable as a prompt>` and up to two `Also:` (as well as Next) or `Or:` (instead of Next) lines; name the most valuable follow-up even
-   when nothing is pending; never close with "let me know" or a question back. This works under any
-   output style and under the short system prompt.
+   when nothing is pending; never close with "let me know" or a question back. Merge steps are off by
+   default: the block offers to merge or land a PR, or a step that needs the merge first, only after
+   you ask about merging in that session (which PRs can be merged, merge PR #N, `/merge-prepare`,
+   `/merge-cleanup`); then they stay on for the rest of it. This works under any output style and
+   under the short system prompt.
 2. **A band above the prompt** (terminal and Desktop). After each answer a `turn.complete` hook parses
    the `Next:`/`Also:`/`Or:` lines; the band shows them as buttons, a dim "or" before an `Or:` one (`1`, `2`, `3` hotkeys when the band has
    focus). Pressing one submits that step as your own prompt. The top step is also the dim
