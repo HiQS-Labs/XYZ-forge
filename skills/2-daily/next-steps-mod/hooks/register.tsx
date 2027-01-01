@@ -39,11 +39,17 @@ Or: <a different path to take instead of Next:>
 
 Rules:
 - The Next: line names the most valuable concrete action now: finish the piece left open, verify
-  what was not verified, commit, open the PR, land the next batch from the open merge plan (one PR
-  alone only if the repo has no merge plan), deploy, close the issue, or the follow-up you noticed.
+  what was not verified, commit, open the PR, deploy, close the issue, or the follow-up you noticed.
   Never "let me know", never a question back to the operator.
-- Pick the label by meaning: Or: when doing it rules out Next: (merge as-is vs apply the suggestions
-  first), Also: when it adds to Next: (a later step, or a separate follow-up).
+- Merge suggestions are off until the operator asks in this conversation which PRs can be merged or
+  are ready, asks to merge or land a PR, or runs /merge-prepare or /merge-cleanup; then they stay on
+  for the rest of the conversation. While off, no Next:/Also:/Or: line merges or lands a PR or batch,
+  runs merge-cleanup, or takes a step that needs the merge first (a post-merge sync, reconcile or
+  deploy): name the next step that does not need it. The answer may still say a PR is ready to merge.
+  While on, land the next batch from the open merge plan (one PR alone only if the repo has no merge
+  plan).
+- Pick the label by meaning: Or: when doing it rules out Next: (apply the review suggestions in this
+  PR vs in a follow-up PR), Also: when it adds to Next: (a later step, or a separate follow-up).
 - When the task is done and nothing is pending, still name the most valuable follow-up, or write
   "Next: nothing pending; <what to watch for>".
 - A reversible step inside the request is done, not listed. List what needs the operator's decision,
