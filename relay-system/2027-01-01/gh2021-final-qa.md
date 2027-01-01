@@ -130,4 +130,13 @@ Basis: Ready for a PR as is within the approved policy-text envelope. Read the e
 
 No later gate is assumed for approval. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2027-01-01T18:10:21Z
+task: RELAY-gh2021-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: a8b9c4ba528ab244a7986476341102c5f6d37c94
+added-range: 11941+3893
+added-sha256: b0b1345bfc12eb3951fc39e20908b36e396653b40053459d420cc273315dcbdd
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
