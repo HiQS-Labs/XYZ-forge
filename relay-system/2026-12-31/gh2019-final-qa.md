@@ -203,4 +203,13 @@ Basis: The revised decisions have distinct before/after evidence. No outstanding
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2027-01-01T00:00:43Z
+task: RELAY-gh2019-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 8f6c95bad8a3445840a40bddef09157b9984d363
+added-range: 20475+2868
+added-sha256: 2c0c004d0c6064246158f8b97184ef92a052d40b3b0ed1dd2dfe9f4f0022fb91
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
