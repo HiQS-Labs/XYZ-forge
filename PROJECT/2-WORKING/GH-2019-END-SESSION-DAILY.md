@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved by Codex in round 2; Step 5D is written, walked by two fresh readers and run once live, read-only ([results](../../TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md)). | Final Codex review, the PR, then the skill sync after merge. |
+| Codex approved the plan and the final change; PR #2020 is open and its review comments are answered. Step 5D is written, walked by two fresh readers and run once live, read-only ([results](../../TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md)). | Merge PR #2020, then sync the installed skill with `skills-army-hq`. |
 
 ## Quad Concepts
 

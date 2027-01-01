@@ -82,6 +82,24 @@ the agent.
 | Reader | This session's own work could be listed twice | Left out when the recap or report covers it |
 | Reader | An old top-level thread waiting on the operator was dropped | Kept, as a link |
 
+## 4b. PR review comments, before and after
+
+CodeRabbit raised five minor points on PR #2020. All were valid. A fourth reader followed the text
+before (`325d242c8`) and after on six examples:
+
+| Example | Before | After |
+|---|---|---|
+| Thread with 12 items | Sends a negative `afterPosition`, which the tool refuses | Leaves it out |
+| Thread with 502 items | About 472 | About 472 (unchanged, as intended) |
+| Issue closed in September; today "failing again", then "thanks" | Only the last comment is read, so it is dropped | Listed as "closed, reported again", `not verified` |
+| Issue closed at 2 PM, last comment at 1 PM | Dropped | Dropped (unchanged, as intended) |
+| Comment the event feed has not published yet | Not disclosed | Disclosed as a fixed limit |
+| Ten minutes gone, one source unread | No time limit | No new read; Step 6 runs; the gap is on the coverage line |
+
+Live check of the first row: a 12-item thread read with `afterPosition: 0` came back without its first
+message (position 0). Read without the parameter, it began at position 0. The fifth point was the plan's
+status row, now updated. Step 5D was also rewrapped; the words were compared and did not change.
+
 ## 5. Text checks
 
 - Description: 982 characters, 150 words (limits 1,024 and 150). Base: 963 and 150.
@@ -90,5 +108,7 @@ the agent.
 ## Not covered
 
 - A whole closeout with `-daily`; only the new step was run.
+- A T3 or Slack tool call that never returns. The ten-minute rule stops new reads, but the skill cannot
+  end a call the host leaves hanging.
 - A linked machine that answers, a kept sub-session, and a run that hits a cap. None existed today;
   the readers decided them from the text.
