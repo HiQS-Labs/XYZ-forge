@@ -1,8 +1,8 @@
 ---
 title: "GH-2019: end-session-xyz -daily, an optional read-only sweep of the day's T3, Slack and GitHub activity"
-status: In progress
+status: Complete
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 owner: operator (via /start-task)
 gh_issue: 2019
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/2019
@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Codex approved the plan and the final change; PR #2020 is open and its review comments are answered. Step 5D is written, walked by two fresh readers and run once live, read-only ([results](../../TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md)). | Merge PR #2020, then sync the installed skill with `skills-army-hq`. |
+| Merged in PR #2020 on 2027-01-01 and installed with `skills-army-hq`; all six app copies on the operator's Mac match the merged `SKILL.md` ([results](../../TESTS-RESULTS/2026-12-31+GH-2019/SUMMARY.md)). Issue #2019 is closed. | Nothing in this doc. The first full closeout with `-daily` will be its first use beyond the read-only run. |
 
 ## Quad Concepts
 
@@ -94,6 +94,12 @@ Read-only run on 2026-12-31. Details that identify private work are left out.
 - Reading a long thread without `afterPosition`: returns the first day's messages.
 - Stopping at the first old event: misses events on page 2.
 
+## Lessons Learned (For Future Agents)
+
+- Read every page of a GitHub user's event feed before filtering by time: see the entry in [LESSONS-LEARNED.md](../../LESSONS-LEARNED.md).
+- T3's `updatedAt` is not activity, and `t3_thread_read` starts at the first message. Page to the end before judging a thread.
+- A PR that says `Refs #N` does not move its doc at merge. After the issue is closed, `wave_reconcile.py --pr PR --delivered-issue N` moves the doc and its roadmap row together.
+
 ## Merge evidence
 
-- PR #2020 merged 2027-01-01 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+- PR #2020 merged 2027-01-01 — the issue stayed open until the installed skill was synced, and was closed the same day.
