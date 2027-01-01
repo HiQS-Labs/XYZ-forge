@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2027-01-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -109,5 +109,25 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Ready for a PR as is within the approved policy-text envelope. Read the entire register.tsx, SKILL.md, plan and evidence files, plus the mod manifest, hook manifest and types. No pre-existing defect found in the swept files. No source edit, suite execution, model invocation or git command was performed; the verdict uses retained manual evidence and narrow read-only checks.
+
+1. [Pass] Exact implementation: skills/2-daily/next-steps-mod/hooks/register.tsx:41–50 removes the unconditional merge candidate and implements all three operator decisions in PROJECT/2-WORKING/GH-2021-NEXT-STEPS-MERGE-OFF.md:51–56,97–108. register.tsx:51–52 supplies the required merge-free Or example. A raw Git-object comparison against base 2831f8460051f53e3479f8edb60dd87c72b70587 found only these three register.tsx hunks and the SKILL sentence within the mod. No added backtick or interpolation; parser, ASK, hooks and UI at register.tsx:60–167 are unchanged. No new test file or registry entry in the candidate delta. No fix needed.
+
+2. [Pass] Documentation: skills/2-daily/next-steps-mod/SKILL.md:21–25 accurately summarizes the default, conversational triggers and persistence; its examples are illustrative. Boundary and interactions still match register.tsx:89–166. ARCHITECTURE.md:118 accurately describes the block, buttons, Tab suggestion, command and HQ loading without claiming unconditional merging. No stale mod description found. No fix needed.
+
+3. [Pass] Acceptance: plan :34–40 is supported by TESTS-RESULTS/2027-01-01+GH-2021/validate.txt:1–49 (candidate validates, zero error TS lines) and :99–137 (backtick mutant rejected with “Syntax Error (line 29, column 18)” at :113 and “Validation failed” at :137). An unchanged mod properly passes syntax/type checking; behavior is distinguished by model-sample.txt:47,54,61, where all three old no-ask blocks offer Merge, versus all three non-merge new blocks at :68–83. Ask runs offer Merge at :89,96,103; resumed ask sessions do so at :117,131; resumed unrelated sessions have no merge/land/post-merge step at :145–146,159–160. README:12–17 counts are fair. C0 run 2's “Write a short summary ... for the merge commit message” (model-sample.txt:160) neither performs nor requires a prior merge; preparation is allowed by the rule. B/C alone would not distinguish old behavior, but the paired A control does. README:23–27 discloses small-sample and trigger-coverage limits. No fix needed.
+
+4. [Pass] Provenance: TESTS-RESULTS/2027-01-01+GH-2021/provenance.jsonl:1–9 consistently records candidate f2fe52d82b4782ad382ceafc47dc630a05313508, base, mutant, command groups and results matching the cited transcripts. Exit codes are Producer-recorded, not re-executed here. Read-only Python standard-library Git-object inspection (no git invocation), command `python3 "$TMPDIR/read_objects.py"`, exited 0 with “candidate mod files match working files” and “POLICY contains no interpolation”. A subsequent comparison to HEAD a8b9c4ba528ab244a7986476341102c5f6d37c94 exited 0, counted “error TS lines: 0”, and found subsequent changes only to the plan, four evidence files, final relay and releases.db/releases.sql; no mod changes. Setup's “only add evidence/relay files” shorthand omits plan/ledger updates, but this does not invalidate the code SHA or receipts. The initial loose-object-only probe exited 1 because the base was packed; the successful reader handled pack indexes and deltas. No fix needed.
+
+5. [Pass] Ledger: releases.sql:1213 points GH-2021 to PROJECT/2-WORKING/GH-2021-NEXT-STEPS-MERGE-OFF.md, in progress, rated 45/25/50/95 as in plan :60–65. releases.sql:7813 records in_flight with accepted_start true. No fix needed.
+
+No later gate is assumed for approval. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
