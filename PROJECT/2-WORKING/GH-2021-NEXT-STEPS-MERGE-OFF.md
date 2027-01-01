@@ -27,7 +27,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved by Codex (round 1, no findings); implemented in `f2fe52d`; typecheck and model sample pass (TESTS-RESULTS/2027-01-01+GH-2021/). | Final Codex QA, docs gate, PR to `development`; after the merge, Skills Army HQ sync. |
+| Plan QA and final QA approved by Codex (round 1 each, no findings); implemented in `f2fe52d`; typecheck and model sample pass (TESTS-RESULTS/2027-01-01+GH-2021/); docs gate clean. | PR to `development`; after the merge, Skills Army HQ sync. |
 
 ## Acceptance
 
