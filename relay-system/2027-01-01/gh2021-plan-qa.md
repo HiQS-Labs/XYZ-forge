@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2027-01-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -114,5 +114,35 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+The plan changes the mod's prompt policy so merge suggestions start off and turn on when the operator asks about PR readiness or merging, requests a merge/land, or invokes either named merge skill. Once enabled, suggestions remain enabled for that conversation, with batch merging retained; the skill description gains one sentence.
+
+**How the existing system works, per this document**
+The mod appends a fixed POLICY once per session through prompt.compose with a dedupe key. Its current candidate list and Or: example encourage merge suggestions; it has no stored mode, and the proposed behavior relies on the model reading conversation history.
+
+**What it's not**
+It does not add a toggle command, stored state, parser filtering, UI/type changes, new suites, or changes to the skills that perform merges. Inference: this is a model instruction rather than an enforced merge authorization boundary.
+
+Input boundary: plan doc only. Source-backed assessment follows below.
+
+swept file: yes
+
+Reviewed the whole plan, register.tsx and SKILL.md, plus the named context and types. No additional pre-existing defect found in those two source files within this review. Review-only, reversible relay annotation; no implementation changes or execution qualification claimed.
+
+1. [Pass] Recon is grounded: `hooks/register.tsx:29` defines POLICY; `:41–46` contains the two merge mentions; `:98–102` appends it with section-ID dedupe and session scope. `:26–27` stores steps/visibility, not merge mode; `:54` and `:59–77` do not implement merge policy. Strictly, “once per session” describes the section scope, not a once-only invocation of the callback. `SKILL.md:18–22` and `ARCHITECTURE.md:118` match the proposed scope. Graph coverage returned “project not found or not indexed”; source fallback command `rg -n 'next-steps-mod:policy|text: POLICY|# Next steps \(next-steps-mod\)|merge as-is vs apply|land the next batch from the open merge plan' skills utils relay-automation --glob '!**/CHANGELOG.md'` exited 0 and returned only register.tsx:29,42,45,101. This supports the bounded policy-text consumer claim, not an exhaustive proof about dynamic/external consumers.
+2. [Pass] Plan `:100–106` implements the three decisions at `:51–56`, also matching issue #2021's fetched “Decisions” section. “Then on for the rest of the conversation” covers later turns; “a step that needs the merge first” is clarified by the parenthesized post-merge examples and the instruction to choose a step that does not need it. Explicit prose permission avoids banning PR-ready status reporting. The first list's “deploy” is subject to the subsequent conditional rule, so independent deployment remains possible. No stored toggle is required.
+3. [Pass] Plan `:105–106` preserves the existing batch wording under the enabled mode. It remains consistent with start-day `SKILL.md:76–79` (sequence and acceptance) and merge-prepare `SKILL.md:160–182` (offer, exact selection, accepted cleanup). Enabling suggestions does not authorize execution: register.tsx `:49–50` still distinguishes work needing the operator's decision, and merge-prepare `:20–22` explicitly separates preparation from landing authority.
+4. [Pass] The retained format rule at register.tsx `:51–52` still demands line-start labels, Next first, block last. Plan `:107` provides a merge-free mutually exclusive Or example, preserving label semantics at register.tsx `:45–46`; plan `:108` expressly excludes template-literal delimiters/interpolation. Parser and UI remain untouched (`:59–77`, `:113–160`). No planned syntax or parse-rule conflict found.
+5. [Pass] Acceptance has distinct roles. Plan `:34` is a syntax/type regression check; the unchanged mod can pass it legitimately, and it does not establish changed behavior. Count diagnostics as specified at `:110`, not just exit/banner (LESSONS-LEARNED.md:344–348 records why). The behavior discriminator is `:35–37`: the same no-ask prompt must elicit forbidden steps from the old policy in at least 2/3 runs and none from the new in 3/3. An unchanged candidate behaving like that old control fails the candidate threshold; chance remains possible. Rejection is observed in the recorded answer blocks, manually graded per `:113–114`, including post-merge actions without merge keywords. Missing/empty blocks cannot satisfy “gets a block.” Ask samples at `:38–40` guard against simply suppressing all merges, and paired later-turn ask/no-ask histories distinguish remembered enablement from a fresh ask. `claude --help` (exit 0) describes `--session-id <uuid>` as “Use a specific session ID” and `--resume [value]` as “Resume a conversation by session ID or name”; the planned persistence method is supported. Use distinct fresh IDs per sample/history and the same later prompt as Acceptance requires; record exact prompts, IDs and old/new copies so the comparison can be inspected. These are adequate small acceptance samples, not statistical reliability evidence; `:119–123` already discloses probabilistic behavior, compaction and unsampled slash triggers. No future gate is assumed, and no model sample or validation command was executed here.
+6. [Pass] Plan `:60–65` grounds priority/severity/effort in the requested annoyance, one-press consequence and small text scope; appeal is explicitly neutral at 50. Register.tsx `:120–122` and `:145` support the required button press rather than automatic merging. “Most sessions” and historical recurrence are rationale/context, not measured frequency established by this review; neither is needed to justify this operator-requested change.
+
+**VERDICT: PASS**
+
+**Basis:** Ready to implement as written for the stated local, prompt-only envelope. The plan specifies the operator's default, triggers, duration and off-mode scope without adding machinery, preserves existing formatting and batch policy, and provides a discriminatory red control with appropriately limited model-sample claims. Implementation and execution evidence remain the Producer's next work.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
