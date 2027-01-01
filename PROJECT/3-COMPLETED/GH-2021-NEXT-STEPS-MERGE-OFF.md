@@ -2,7 +2,7 @@
 gh_issue: 2021
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/2021
 title: "next-steps-mod: merge suggestions off by default, on when the operator asks"
-status: Active
+status: Complete
 created: 2027-01-01
 updated: 2027-01-01
 owner: start-task (Claude Code orchestrator)
